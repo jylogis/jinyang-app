@@ -47,7 +47,7 @@
       <li class="step" id="s-install">
         <div class="step-head"><span class="num">1</span><span class="step-title">앱 설치하기</span><span class="state" id="st-install"></span></div>
         <p class="desc">설치하면 휴대폰 홈 화면에 <b>진양 로고 아이콘</b>이 생겨요.</p>
-        <button id="btn-install" class="btn gold-btn" type="button">📲 앱 설치하기</button>
+        <button id="btn-install" class="btn gold-btn" type="button">앱 설치하기</button>
         <div id="install-manual" class="manual" hidden>
           <p><b>설치 버튼이 안 보이면</b> 이렇게 해 주세요.</p>
           <ol>
@@ -61,7 +61,7 @@
       <li class="step" id="s-noti">
         <div class="step-head"><span class="num">2</span><span class="step-title">알림 허용하기 <em class="must">필수</em></span><span class="state" id="st-noti"></span></div>
         <p class="desc">배차·공지·감차 승인 소식을 알림으로 받아요. 꼭 <b>"허용"</b>을 눌러 주세요.</p>
-        <button id="btn-noti" class="btn gold-btn" type="button">🔔 알림 허용하기</button>
+        <button id="btn-noti" class="btn gold-btn" type="button">알림 허용하기</button>
         <div id="noti-denied" class="manual warn" hidden>
           <p><b>알림이 차단되어 있어요.</b> 이렇게 다시 켜 주세요.</p>
           <ol>
@@ -159,7 +159,7 @@
   $('btn-noti').onclick = function () {
     Notification.requestPermission().then(function (p) {
       refreshNoti();
-      toast(p === 'granted' ? '알림이 허용됐어요 🎉' : '알림이 허용되지 않았어요. 안내대로 다시 켜 주세요');
+      toast(p === 'granted' ? '알림이 허용됐어요' : '알림이 허용되지 않았어요. 안내대로 다시 켜 주세요');
       if (p === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(function (r) { r.showNotification('진양로지스틱스', { body: '알림이 켜졌어요. 배차·공지 소식을 알려드릴게요.', icon: 'icon-192.png', badge: 'badge-96.png' }); }).catch(function () {});
     });
   };

@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     if (body.test) {
       // 내 폰으로 시험 알림
-      const sent = await sendTo([u.user.id], { title: '진양로지스틱스', body: '알림 연결이 완료됐어요 ✅', url: './' }, keys);
+      const sent = await sendTo([u.user.id], { title: '진양로지스틱스', body: '알림 연결이 완료됐어요.', url: './' }, keys);
       await log({ kind: 'test', title: '알림 연결 시험', sent_by: u.user.id, drivers: 1, ...sent });
       return json({ ok: true, ...sent });
     }
@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
     const { data: ds } = await admin.from('drivers').select('id').eq('company_id', n.company_id).eq('status', '활성');
     const ids = (ds || []).map((d: { id: string }) => d.id);
     const text = String(n.body || '').replace(/\s+/g, ' ').slice(0, 120);
-    const sent = await sendTo(ids, { title: '📢 새 공지 · ' + n.title, body: text || '새 공지가 올라왔어요. 눌러서 확인해 주세요.', url: './?source=noti&notice=' + n.id, tag: 'notice-' + n.id }, keys);
+    const sent = await sendTo(ids, { title: '새 공지 · ' + n.title, body: text || '새 공지가 올라왔어요. 눌러서 확인해 주세요.', url: './?source=noti&notice=' + n.id, tag: 'notice-' + n.id }, keys);
     await log({ ...base, drivers: ids.length, ...sent });
     return json({ ok: true, drivers: ids.length, ...sent });
   } catch (e) {
@@ -109,7 +109,7 @@ async function dispatchPush(body: any, uid: string, userDb: any, keys: { pub: st
     }
     set.delete(uid);
     const ids = [...set];
-    const sent = await sendTo(ids, { title: '🙋 배차 신청 · ' + d.route_name, body: r.driver_name + ' ' + r.driver_rank + '님이 ' + md + ' ' + d.route_name + ' 배차를 신청했어요. 눌러서 배정해 주세요.', url, tag: 'dreq-' + r.id }, keys);
+    const sent = await sendTo(ids, { title: '배차 신청 · ' + d.route_name, body: r.driver_name + ' ' + r.driver_rank + '님이 ' + md + ' ' + d.route_name + ' 배차를 신청했어요. 눌러서 배정해 주세요.', url, tag: 'dreq-' + r.id }, keys);
     await log({ ...base, drivers: ids.length, ...sent });
     return { ok: true, people: ids.length, ...sent };
   }
@@ -117,7 +117,7 @@ async function dispatchPush(body: any, uid: string, userDb: any, keys: { pub: st
   const { data: can } = await userDb.rpc('can_assign_dispatch', { cid: r.company_id });
   if (!can) return { error: 'forbidden' };
   if (r.status !== '배정') return { ok: true, skipped: 'not assigned' };
-  const sent = await sendTo([r.driver_id], { title: '✅ 배차 확정 · ' + d.route_name, body: md + ' ' + d.route_name + ' 배차가 ' + r.driver_name + '님으로 확정됐어요.', url, tag: 'dok-' + r.id }, keys);
+  const sent = await sendTo([r.driver_id], { title: '배차 확정 · ' + d.route_name, body: md + ' ' + d.route_name + ' 배차가 ' + r.driver_name + '님으로 확정됐어요.', url, tag: 'dok-' + r.id }, keys);
   await log({ ...base, drivers: 1, ...sent });
   return { ok: true, people: 1, ...sent };
 }

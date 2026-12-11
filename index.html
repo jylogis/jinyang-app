@@ -105,7 +105,7 @@ a{color:#1E4FD8;text-decoration:none}
 <template v-if="v.isLogin">
   <div class="jy-login" style="height: 100dvh; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 32px 28px; background: #FFFFFF">
     <div style="display: flex; justify-content: center; margin-bottom: 4px"><img src="logo.png" alt="진양로지스틱스" style="width: min(42vw, 168px); height: auto"></div>
-    <h1 style="margin: 6px 0 8px; font-size: 24px; font-weight: 800; line-height: 1.4; color: #0D278D">기사님 전용 앱에<br>오신 걸 환영해요 <img :src="v.emo.wave" alt="" aria-hidden="true" class="e3d" style="width: 30px; height: 30px; vertical-align: -6px"></h1>
+    <h1 style="margin: 6px 0 8px; font-size: 24px; font-weight: 800; line-height: 1.4; color: #0D278D">기사님 전용 앱에<br>오신 걸 환영해요</h1>
     <div style="display: flex; flex-direction: column; gap: 4px">
       <label for="lg-phone" style="font-size: 13px; font-weight: 700; color: #374151">아이디 또는 휴대폰 번호</label>
       <input id="lg-phone" type="text" autocapitalize="off" autocomplete="username" :value="v.login.phone" @input="v.onLogin.phone" placeholder="010-0000-0000" style="min-height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px">
@@ -279,7 +279,7 @@ a{color:#1E4FD8;text-decoration:none}
       </button>
     </template>
     <button v-if="v.isRealAdmin" type="button" @click="v.openAddCo" style="min-height: 56px; border: 1px dashed #9CA3AF; border-radius: 16px; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer">+ 업체 추가</button>
-    <button v-if="v.isMgrMode" type="button" @click="v.toDriverMode" style="min-height: 52px; border: none; border-radius: 16px; background: linear-gradient(135deg,#FF7A45 0%,#F34720 45%,#DE0B0C 100%); color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">👤 기사 모드로 돌아가기</button>
+    <button v-if="v.isMgrMode" type="button" @click="v.toDriverMode" style="min-height: 52px; border: none; border-radius: 16px; background: linear-gradient(135deg,#FF7A45 0%,#F34720 45%,#DE0B0C 100%); color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">기사 모드로 돌아가기</button>
     <template v-if="v.addCoOpen"><div style="display: flex; gap: 8px"><input aria-label="새 업체 이름" :value="v.addCoName" @input="v.onAddCo" placeholder="업체 이름" style="flex: 1; min-width: 0; min-height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px"><button type="button" @click="v.saveCo" style="min-height: 48px; padding: 0 18px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">추가</button></div></template>
     <div style="flex: 1"></div>
     <button type="button" @click="v.logout" style="min-height: 44px; border: none; background: transparent; color: #374151; font-family: inherit; font-size: 14px; text-decoration: underline; cursor: pointer">로그아웃</button>
@@ -292,7 +292,6 @@ a{color:#1E4FD8;text-decoration:none}
     <div class="jy-head" style="flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 16px 20px 18px">
       <div style="display: flex; align-items: center; gap: 10px; min-width: 0; position: relative; z-index: 1">
         <span v-if="v.showCoBadge" class="jy-co" role="img" :aria-label="v.scopeName + ' 업체'"><span class="jy-co-t">{{ v.scopeName }}</span></span>
-        <img v-else :src="v.headerEmo" alt="" aria-hidden="true" class="e3d" style="width: 38px; height: 38px">
         <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
           <span v-if="!v.showCoBadge" class="jy-brand" style="font-size: 12px; font-weight: 800; letter-spacing: .02em">{{ v.scopeName }}</span>
           <h1 :style="v.headerTitleStyle">{{ v.headerTitle }}</h1>
@@ -300,7 +299,6 @@ a{color:#1E4FD8;text-decoration:none}
       </div>
       <template v-if="v.isAdminRole">
         <button type="button" @click="v.goPick" style="position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 14px; border: 1px solid #C7D0F0; border-radius: 22px; background: #F3F6FF; font-family: inherit; font-size: 13px; font-weight: 700; color: #0D278D; cursor: pointer; white-space: nowrap">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3M17 17H4l3 3"></path></svg>
           업체 변경
         </button>
       </template>
@@ -315,12 +313,10 @@ a{color:#1E4FD8;text-decoration:none}
       <template v-if="v.meMenu">
         <div style="display: flex; flex-direction: column; gap: 12px">
           <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-radius: 16px; padding: 16px">
-            <img :src="v.emo.user" alt="" aria-hidden="true" class="e3d" style="width: 44px; height: 44px">
             <span style="display: flex; flex-direction: column"><span style="font-size: 17px; font-weight: 800">{{ v.me.name }}</span><span style="font-size: 13px; color: #64748B">{{ v.me.rank }} · {{ v.me.center }}</span></span>
           </div>
           <div style="background: #FFFFFF; border-radius: 16px; padding: 0 16px">
             <button v-for="(mi, i) in v.meMenu" :key="mi.key" type="button" @click="mi.go" :style="mi.rowStyle">
-              <img :src="mi.emo" alt="" aria-hidden="true" class="e3d" style="width: 30px; height: 30px">
               <span style="flex: 1; display: flex; flex-direction: column; text-align: left"><span style="font-size: 16px; font-weight: 800; color: #0F172A">{{ mi.label }}</span><span style="font-size: 12px; color: #64748B">{{ mi.desc }}</span></span>
               <span style="font-size: 20px; color: #94A3B8">›</span>
             </button>
@@ -363,7 +359,7 @@ a{color:#1E4FD8;text-decoration:none}
             <button type="button" @click="v.goMe" style="text-align: left; background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 14px; padding: 12px 14px; font-family: inherit; font-size: 14px; color: #9A3412; font-weight: 700; cursor: pointer">감차 요청 승인 대기 중 · 승인되면 그날부터 60일 카운트가 시작돼요 ›</button>
           </template>
           <button v-if="v.openCount" type="button" @click="v.goOpen" style="display: flex; align-items: center; gap: 10px; text-align: left; background: linear-gradient(135deg,#FFF7ED,#FFEDD5); border: 1px solid #FDBA74; border-radius: 16px; padding: 12px 14px; font-family: inherit; cursor: pointer">
-            <span style="font-size: 26px" aria-hidden="true">🙋</span>
+            <span style="font-size: 26px" aria-hidden="true"></span>
             <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800; color: #9A3412">신청할 수 있는 배차 {{ v.openCount }}건</span><span style="font-size: 12px; color: #9A3412">미배정 배차를 신청하면 담당자에게 알림이 가요</span></span>
             <span aria-hidden="true" style="font-size: 18px; color: #9A3412">›</span>
           </button>
@@ -374,13 +370,12 @@ a{color:#1E4FD8;text-decoration:none}
                   <span style="font-size: 12px; font-weight: 800" :style="{ color: hd.accent }">{{ hd.label }}</span>
                   <span style="font-size: 11px; color: #64748B; white-space: nowrap">{{ hd.dateText }}</span>
                 </span>
-                <img :src="hd.emo" alt="" aria-hidden="true" class="e3d" style="width: 30px; height: 30px">
               </span>
               <template v-if="hd.items.length">
                 <span v-for="it in hd.items" :key="it.id" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding-top: 8px; border-top: 1px dashed #E2E8F0">
                   <span style="font-size: 17px; font-weight: 800; color: #0F172A; line-height: 1.3; word-break: keep-all; text-align: left">{{ it.route }}</span>
                   <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
-                    <span class="jy-pill" :style="it.statusStyle"><img :src="it.statusEmo" alt="" class="e3d" style="width: 16px; height: 16px">{{ it.statusText }}</span>
+                    <span class="jy-pill" :style="it.statusStyle">{{ it.statusText }}</span>
                     <span v-if="it.lastTime" style="font-size: 12px; font-weight: 800; color: #475569; font-variant-numeric: tabular-nums">{{ it.lastTime }}</span>
                   </span>
                 </span>
@@ -390,7 +385,7 @@ a{color:#1E4FD8;text-decoration:none}
           </div>
           <template v-if="v.homeNormal">
             <div style="background: #1E4FD8; border-radius: 20px; padding: 20px; color: #FFFFFF; display: flex; flex-direction: column; gap: 8px">
-              <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 14px; opacity: .9">{{ v.myPay.title }}</span><img :src="v.emo.money" alt="" aria-hidden="true" class="e3d" style="width: 46px; height: 46px"></div>
+              <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 14px; opacity: .9">{{ v.myPay.title }}</span></div>
               <span style="font-size: 13px">{{ v.myPay.label }}</span>
               <span style="font-size: 30px; font-weight: 800">{{ v.myPay.totalText }}</span>
               <button type="button" @click="v.goPay" style="align-self: flex-start; min-height: 44px; border: none; background: transparent; padding: 0; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">정산 자세히 보기 →</button>
@@ -398,19 +393,17 @@ a{color:#1E4FD8;text-decoration:none}
           </template>
           <template v-if="v.homeLease">
             <div style="background: #111827; border-radius: 20px; padding: 20px; color: #FFFFFF; display: flex; flex-direction: column; gap: 8px">
-              <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 14px; opacity: .9">넘버 임대 기사</span><img :src="v.emo.key" alt="" aria-hidden="true" class="e3d" style="width: 44px; height: 44px"></div>
+              <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 14px; opacity: .9">넘버 임대 기사</span></div>
               <span style="font-size: 13px">{{ v.lease.month }} 넘버 임대료</span>
               <span style="font-size: 30px; font-weight: 800">₩{{ v.lease.amountText }}</span>
               <span style="font-size: 13px">납부 기한 {{ v.lease.dueText }} · {{ v.lease.status }}</span>
               <button type="button" @click="v.goPay" style="align-self: flex-start; min-height: 44px; border: none; background: transparent; padding: 0; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">임대료 안내 보기 →</button>
             </div>
           </template>
-          <button v-if="v.latestMsg && !v.isDriverRole" type="button" @click="v.goTeams" style="text-align: left; display: flex; flex-direction: column; gap: 4px; position: relative; padding-right: 64px !important; background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 16px; padding: 14px 16px; font-family: inherit; color: #111827; cursor: pointer">
-            <img :src="v.emo.sat" alt="" aria-hidden="true" class="e3d" style="width: 40px; height: 40px; position: absolute; right: 14px; top: 14px"><span style="font-size: 12px; font-weight: 800; color: #C2410C">팀즈 감지 · {{ v.co.room }} · {{ v.latestMsg.time }}</span>
+          <button v-if="v.latestMsg && !v.isDriverRole" type="button" @click="v.goTeams" style="text-align: left; display: flex; flex-direction: column; gap: 4px; position: relative; padding-right: 64px !important; background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 16px; padding: 14px 16px; font-family: inherit; color: #111827; cursor: pointer"><span style="font-size: 12px; font-weight: 800; color: #C2410C">팀즈 감지 · {{ v.co.room }} · {{ v.latestMsg.time }}</span>
             <span style="font-size: 15px">"{{ v.latestMsg.text }}"</span>
           </button>
-          <button v-if="v.mustN" type="button" @click="v.goNotice" style="text-align: left; display: flex; align-items: center; gap: 8px; background: #FFFFFF; border: none; border-radius: 16px; padding: 16px; font-family: inherit; color: #111827; cursor: pointer">
-            <img :src="v.emo.mega" alt="" aria-hidden="true" class="e3d" style="width: 34px; height: 34px"><span style="font-size: 11px; font-weight: 800; color: #FFFFFF; background: linear-gradient(135deg,#F43F5E,#BE123C); padding: 3px 8px; border-radius: 999px">필독</span>
+          <button v-if="v.mustN" type="button" @click="v.goNotice" style="text-align: left; display: flex; align-items: center; gap: 8px; background: #FFFFFF; border: none; border-radius: 16px; padding: 16px; font-family: inherit; color: #111827; cursor: pointer"><span style="font-size: 11px; font-weight: 800; color: #FFFFFF; background: linear-gradient(135deg,#F43F5E,#BE123C); padding: 3px 8px; border-radius: 999px">필독</span>
             <span style="flex: 1; font-size: 15px; font-weight: 600">{{ v.mustN.title }}</span>
             <span style="font-size: 18px; color: #4B5563">›</span>
           </button>
@@ -421,10 +414,10 @@ a{color:#1E4FD8;text-decoration:none}
       <template v-if="v.aHome">
         <div style="display: flex; flex-direction: column; gap: 14px">
           <div v-if="v.anyStats" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-            <div v-if="v.stats.total" style="background: #FFFFFF; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; position: relative"><img :src="v.emo.user" alt="" aria-hidden="true" class="e3d" style="width: 30px; height: 30px; position: absolute; right: 10px; top: 10px"><span style="font-size: 12px; color: #4B5563">등록 기사</span><span style="font-size: 22px; font-weight: 800">{{ v.stats.total }}명</span></div>
-            <div v-if="v.stats.pending" style="background: #FFFFFF; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; position: relative"><img :src="v.emo.hour" alt="" aria-hidden="true" class="e3d" style="width: 30px; height: 30px; position: absolute; right: 10px; top: 10px"><span style="font-size: 12px; color: #4B5563">승인 대기</span><span style="font-size: 22px; font-weight: 800; color: #B45309">{{ v.stats.pending }}명</span></div>
-            <div v-if="v.stats.missing" style="background: #FFFFFF; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; position: relative"><img :src="v.emo.card" alt="" aria-hidden="true" class="e3d" style="width: 30px; height: 30px; position: absolute; right: 10px; top: 10px"><span style="font-size: 12px; color: #4B5563">서류 미비</span><span style="font-size: 22px; font-weight: 800; color: #B91C1C">{{ v.stats.missing }}명</span></div>
-            <div v-if="v.stats.reduce" style="background: #FFFFFF; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; position: relative"><img :src="v.emo.warn" alt="" aria-hidden="true" class="e3d" style="width: 30px; height: 30px; position: absolute; right: 10px; top: 10px"><span style="font-size: 12px; color: #4B5563">감차 요청</span><span style="font-size: 22px; font-weight: 800; color: #C2410C">{{ v.stats.reduce }}명</span></div>
+            <div v-if="v.stats.total" style="background: #FFFFFF; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; position: relative"><span style="font-size: 12px; color: #4B5563">등록 기사</span><span style="font-size: 22px; font-weight: 800">{{ v.stats.total }}명</span></div>
+            <div v-if="v.stats.pending" style="background: #FFFFFF; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; position: relative"><span style="font-size: 12px; color: #4B5563">승인 대기</span><span style="font-size: 22px; font-weight: 800; color: #B45309">{{ v.stats.pending }}명</span></div>
+            <div v-if="v.stats.missing" style="background: #FFFFFF; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; position: relative"><span style="font-size: 12px; color: #4B5563">서류 미비</span><span style="font-size: 22px; font-weight: 800; color: #B91C1C">{{ v.stats.missing }}명</span></div>
+            <div v-if="v.stats.reduce" style="background: #FFFFFF; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; position: relative"><span style="font-size: 12px; color: #4B5563">감차 요청</span><span style="font-size: 22px; font-weight: 800; color: #C2410C">{{ v.stats.reduce }}명</span></div>
           </div>
           <div v-if="!v.noReduce" style="background: #FFF7ED; border: 2px solid #FB923C; border-radius: 16px; padding: 6px 16px; display: flex; flex-direction: column">
             <h2 style="margin: 10px 0 4px; font-size: 16px; font-weight: 800; color: #9A3412">감차 요청 · 승인 필요</h2>
@@ -449,7 +442,7 @@ a{color:#1E4FD8;text-decoration:none}
               </button>
             </template>
           </div>
-          <div v-if="v.adminAllClear" style="background: #FFFFFF; border-radius: 16px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><img :src="v.emo.check" alt="" aria-hidden="true" class="e3d" style="width: 48px; height: 48px"><span style="font-size: 15px; font-weight: 800">처리할 일이 없어요</span><span style="font-size: 13px; color: #64748B">승인 대기·감차 요청이 생기면 여기에 바로 보여요</span></div>
+          <div v-if="v.adminAllClear" style="background: #FFFFFF; border-radius: 16px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><span style="font-size: 15px; font-weight: 800">처리할 일이 없어요</span><span style="font-size: 13px; color: #64748B">승인 대기·감차 요청이 생기면 여기에 바로 보여요</span></div>
           <button type="button" @click="v.goDriverList" style="min-height: 48px; border-radius: 14px; border: 1px solid #1E4FD8; background: #FFFFFF; color: #1E4FD8; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">전체 기사 정보 보기</button>
         </div>
       </template>
@@ -460,7 +453,6 @@ a{color:#1E4FD8;text-decoration:none}
           <div style="display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border-radius: 16px; padding: 4px">
             <button type="button" aria-label="전날" @click="v.dayPrev" style="width: 44px; height: 44px; border: none; background: transparent; font-size: 22px; cursor: pointer">‹</button>
             <div style="display: flex; align-items: center; gap: 8px">
-              <img :src="v.emo.cal" alt="" aria-hidden="true" class="e3d" style="width: 28px; height: 28px">
               <div style="display: flex; flex-direction: column; align-items: flex-start">
                 <span style="font-size: 16px; font-weight: 800; white-space: nowrap">{{ v.dispDateText }}</span>
                 <button v-if="!v.isToday" type="button" @click="v.dayToday" style="border: none; background: transparent; padding: 0; font-family: inherit; font-size: 12px; font-weight: 800; color: #2337B8; cursor: pointer">오늘로 이동</button>
@@ -472,31 +464,31 @@ a{color:#1E4FD8;text-decoration:none}
 
           <template v-if="v.isAdminRole">
             <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-              <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><img :src="v.emo.clip" alt="" aria-hidden="true" class="e3d" style="width: 26px; height: 26px"><span style="font-size: 12px; color: #4B5563">배차</span><span style="font-size: 18px; font-weight: 800">{{ v.dispStats.count }}건</span></div>
-              <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><img :src="v.emo.check" alt="" aria-hidden="true" class="e3d" style="width: 26px; height: 26px"><span style="font-size: 12px; color: #4B5563">완료</span><span style="font-size: 18px; font-weight: 800; color: #15803D">{{ v.dispStats.done }}건</span></div>
-              <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><img :src="v.emo.money" alt="" aria-hidden="true" class="e3d" style="width: 26px; height: 26px"><span style="font-size: 12px; color: #4B5563">배송료 합계</span><span style="font-size: clamp(14px, 4.2vw, 18px); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ v.dispStats.feeText }}</span></div>
+              <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 12px; color: #4B5563">배차</span><span style="font-size: 18px; font-weight: 800">{{ v.dispStats.count }}건</span></div>
+              <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 12px; color: #4B5563">완료</span><span style="font-size: 18px; font-weight: 800; color: #15803D">{{ v.dispStats.done }}건</span></div>
+              <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 12px; color: #4B5563">배송료 합계</span><span style="font-size: clamp(14px, 4.2vw, 18px); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ v.dispStats.feeText }}</span></div>
             </div>
             <button type="button" @click="v.openDispAdd" style="min-height: 52px; border: none; border-radius: 14px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer">+ 배차 추가</button>
             <template v-if="v.noRoutes"><p style="margin: 0; font-size: 13px; color: #92400E; background: #FEF3C7; border-radius: 12px; padding: 10px 12px">먼저 설정 → 노선 설정에서 노선을 만들어 주세요.</p></template>
           </template>
 
           <template v-if="!v.dispRows.length">
-            <div style="background: #FFFFFF; border-radius: 16px; padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 14px; color: #4B5563"><img :src="v.emo.truck" alt="" aria-hidden="true" class="e3d" style="width: 56px; height: 56px"><span>{{ v.isAdminRole ? '이 날짜에 배차가 없어요' : '이 날짜에 내 배차가 없어요' }}</span></div>
+            <div style="background: #FFFFFF; border-radius: 16px; padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 14px; color: #4B5563"><span>{{ v.isAdminRole ? '이 날짜에 배차가 없어요' : '이 날짜에 내 배차가 없어요' }}</span></div>
           </template>
 
           <div v-for="d in v.dispRows" :key="d.id" :style="d.cardStyle">
             <button type="button" @click="d.toggle" :aria-expanded="d.isOpen ? 'true' : 'false'" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 12px 14px; border: none; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
               <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
                 <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
-                  <span class="jy-pill" :style="d.badgeStyle"><span aria-hidden="true">{{ d.badgeIcon }}</span>{{ d.badgeText }}</span>
-                  <span v-if="d.reqCount" class="jy-pill" style="background: #FEE2E2; color: #B91C1C; padding: 4px 10px">🙋 신청 {{ d.reqCount }}명</span>
-                  <span v-if="d.myReqPending" class="jy-pill" style="background: #DBEAFE; color: #1D4ED8; padding: 4px 10px">✋ 신청함 · 대기</span>
+                  <span class="jy-pill" :style="d.badgeStyle">{{ d.badgeText }}</span>
+                  <span v-if="d.reqCount" class="jy-pill" style="background: #FEE2E2; color: #B91C1C; padding: 4px 10px">신청 {{ d.reqCount }}명</span>
+                  <span v-if="d.myReqPending" class="jy-pill" style="background: #DBEAFE; color: #1D4ED8; padding: 4px 10px">신청함 · 대기</span>
                 </span>
                 <span style="font-size: 16px; font-weight: 800; color: #0F172A; line-height: 1.35; word-break: keep-all">{{ d.route }}</span>
                 <span v-if="d.memo" style="font-size: 12px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ d.memo }}</span>
               </span>
               <span style="display: flex; flex-direction: column; align-items: center; gap: 3px; flex: none; min-width: 72px">
-                <span class="jy-pill" :style="d.statusStyle"><img :src="d.statusEmo" alt="" class="e3d" style="width: 18px; height: 18px">{{ d.statusText }}</span>
+                <span class="jy-pill" :style="d.statusStyle">{{ d.statusText }}</span>
                 <span v-if="d.lastTime" style="font-size: 12px; font-weight: 800; color: #475569; font-variant-numeric: tabular-nums; line-height: 1">{{ d.lastTime }}</span>
               </span>
               <span aria-hidden="true" :style="d.chevStyle">⌄</span>
@@ -505,7 +497,7 @@ a{color:#1E4FD8;text-decoration:none}
               <div style="padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px">
                 <template v-if="!d.assigned">
                   <div style="margin-top: 12px; background: linear-gradient(135deg,#FFF7ED,#FFEDD5); border: 1px solid #FDBA74; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
-                    <span style="font-size: 14px; font-weight: 800; color: #9A3412">🙋 배정 신청 {{ d.reqs.length }}명</span>
+                    <span style="font-size: 14px; font-weight: 800; color: #9A3412">배정 신청 {{ d.reqs.length }}명</span>
                     <span v-if="!d.reqs.length" style="font-size: 13px; color: #9A3412">아직 신청한 기사가 없어요</span>
                     <div v-for="r in d.reqs" :key="r.id" style="display: flex; align-items: center; gap: 8px; background: #FFFFFF; border-radius: 12px; padding: 8px 10px">
                       <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
@@ -515,13 +507,12 @@ a{color:#1E4FD8;text-decoration:none}
                       <button v-if="d.canAssign" type="button" @click="r.assign" :style="r.assignStyle">{{ r.armed ? '한 번 더 누르면 배정' : '배정하기' }}</button>
                     </div>
                   </div>
-                  <button v-if="d.canRequest" type="button" @click="d.request" style="min-height: 56px; border: none; border-radius: 14px; background: linear-gradient(135deg,#F97316,#EA580C); color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 12px 24px -14px rgba(234,88,12,.9)">🙋 이 배차 신청하기</button>
+                  <button v-if="d.canRequest" type="button" @click="d.request" style="min-height: 56px; border: none; border-radius: 14px; background: linear-gradient(135deg,#F97316,#EA580C); color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 12px 24px -14px rgba(234,88,12,.9)">이 배차 신청하기</button>
                   <button v-if="d.myReqPending" type="button" @click="d.cancelReq" style="min-height: 48px; border: 1px solid #D1D5DB; border-radius: 14px; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">신청 취소</button>
                 </template>
                 <div v-if="d.assigned" style="display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid #EEF2F7">
-                  <img :src="v.emo.user" alt="" aria-hidden="true" class="e3d" style="width: 30px; height: 30px">
                   <span style="font-size: 16px; font-weight: 800; color: #0F172A">{{ d.driverNameOnly }}</span>
-                  <a v-if="d.driverPhone" :href="'tel:' + d.driverPhone" style="margin-left: auto; display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: #ECFDF5; color: #047857; font-size: 13px; font-weight: 800; text-decoration: none; white-space: nowrap">📞 전화</a>
+                  <a v-if="d.driverPhone" :href="'tel:' + d.driverPhone" style="margin-left: auto; display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: #ECFDF5; color: #047857; font-size: 13px; font-weight: 800; text-decoration: none; white-space: nowrap">전화</a>
                 </div>
 
                 <div v-if="d.assigned">
@@ -529,7 +520,6 @@ a{color:#1E4FD8;text-decoration:none}
                   <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
                     <div v-for="st in d.steps" :key="st.key" class="jy-step" style="display: flex; flex-direction: column; gap: 4px">
                       <button type="button" @click="st.stamp" :disabled="!st.canTap" :aria-label="st.label + ' ' + (st.has ? st.timeText : '기록하기')" :style="st.style">
-                        <img :src="st.emo" alt="" class="e3d" style="width: 30px; height: 30px">
                         <span style="font-size: 12px; font-weight: 800">{{ st.label }}</span>
                         <span :style="st.textStyle">{{ st.timeText }}</span>
                       </button>
@@ -539,14 +529,13 @@ a{color:#1E4FD8;text-decoration:none}
                 </div>
 
                 <div style="background: linear-gradient(180deg,#F8FAFF,#F1F5FF); border: 1px solid #E0E7FF; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
-                  <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #1E3A8A"><img :src="v.emo.memo" alt="" aria-hidden="true" class="e3d" style="width: 22px; height: 22px">상세내용</span>
+                  <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #1E3A8A">상세내용</span>
                   <span v-if="d.memo" style="font-size: 14px; color: #1F2937; line-height: 1.6; white-space: pre-line; word-break: keep-all">{{ d.memo }}</span>
                   <span v-else style="font-size: 13px; color: #94A3B8">등록된 상세내용이 없어요</span>
                   <span v-if="d.routeMemo" style="font-size: 12px; color: #475569">노선 메모 · {{ d.routeMemo }}</span>
                 </div>
 
                 <div style="display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg,#FFFBEB,#FEF3C7); border-radius: 14px; padding: 12px 14px">
-                  <img :src="v.emo.money" alt="" aria-hidden="true" class="e3d" style="width: 30px; height: 30px">
                   <span style="font-size: 13px; font-weight: 700; color: #92400E">배송료</span>
                   <span style="margin-left: auto; font-size: clamp(17px, 5vw, 21px); font-weight: 800; color: #0F172A; white-space: nowrap">{{ d.feeText }}</span>
                 </div>
@@ -572,7 +561,7 @@ a{color:#1E4FD8;text-decoration:none}
               <button type="button" @click="v.openNotice" style="min-height: 50px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-weight: 800; cursor: pointer; font-size: 15px">+ {{ v.scopeName }} 공지 작성</button>
             </template>
             <template v-if="v.noNotices">
-              <div style="background: #FFFFFF; border-radius: 16px; padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 14px; color: #64748B"><img :src="v.emo.mega" alt="" aria-hidden="true" class="e3d" style="width: 52px; height: 52px"><span>{{ v.isAdminRole ? '등록된 공지가 없어요' : '지금 게시 중인 공지가 없어요' }}</span></div>
+              <div style="background: #FFFFFF; border-radius: 16px; padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 14px; color: #64748B"><span>{{ v.isAdminRole ? '등록된 공지가 없어요' : '지금 게시 중인 공지가 없어요' }}</span></div>
             </template>
             <button v-for="n in v.noticeList" :key="n.id" type="button" @click="n.open" :style="n.cardStyle">
               <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%">
@@ -600,19 +589,19 @@ a{color:#1E4FD8;text-decoration:none}
                 <span style="margin-left: auto; font-size: 12px; color: #64748B">{{ v.nd.dateText }} · {{ v.scopeName }}</span>
               </span>
               <h2 style="margin: 0; font-size: 20px; font-weight: 800; line-height: 1.4; word-break: keep-all">{{ v.nd.title }}</h2>
-              <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; background: #F1F5F9; border-radius: 10px; padding: 8px 10px"><img :src="v.emo.cal" alt="" aria-hidden="true" class="e3d" style="width: 18px; height: 18px">게시 기간 · {{ v.nd.periodText }}</span>
+              <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; background: #F1F5F9; border-radius: 10px; padding: 8px 10px">게시 기간 · {{ v.nd.periodText }}</span>
               <p style="margin: 0; font-size: 15px; line-height: 1.75; color: #1F2937; white-space: pre-line; word-break: keep-all">{{ v.nd.body || '내용이 없어요' }}</p>
             </article>
 
             <template v-if="v.isDriverRole">
               <button v-if="!v.nd.read" type="button" @click="v.nd.confirm" style="min-height: 56px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-weight: 800; cursor: pointer; font-size: 17px; border-radius: 16px">✓ 확인했어요</button>
-              <div v-else style="min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; background: linear-gradient(135deg,#D1FAE5,#A7F3D0); color: #065F46; font-size: 16px; font-weight: 800"><img :src="v.emo.check" alt="" aria-hidden="true" class="e3d" style="width: 24px; height: 24px">확인 완료 · {{ v.nd.readAt }}</div>
+              <div v-else style="min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; background: linear-gradient(135deg,#D1FAE5,#A7F3D0); color: #065F46; font-size: 16px; font-weight: 800">확인 완료 · {{ v.nd.readAt }}</div>
             </template>
 
             <template v-if="v.isAdminRole">
               <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-                <button type="button" @click="v.nd.edit" style="min-height: 48px; border: 1px solid #D1D5DB; border-radius: 12px; background: #FFFFFF; color: #374151; font-family: inherit; font-weight: 700; cursor: pointer; font-size: 14px">✏️ 수정</button>
-                <button type="button" @click="v.nd.toggleStatus" :style="v.nd.statusBtnStyle">📊 확인 현황</button>
+                <button type="button" @click="v.nd.edit" style="min-height: 48px; border: 1px solid #D1D5DB; border-radius: 12px; background: #FFFFFF; color: #374151; font-family: inherit; font-weight: 700; cursor: pointer; font-size: 14px">수정</button>
+                <button type="button" @click="v.nd.toggleStatus" :style="v.nd.statusBtnStyle">확인 현황</button>
                 <button v-if="!v.nd.delAsk" type="button" @click="v.nd.askDel" style="min-height: 48px; border: 1px solid #FCA5A5; border-radius: 12px; background: #FFFFFF; color: #B91C1C; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">삭제</button>
                 <button v-else type="button" @click="v.nd.del" style="min-height: 48px; border: none; border-radius: 12px; background: #B91C1C; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">정말 삭제</button>
               </div>
@@ -728,7 +717,6 @@ a{color:#1E4FD8;text-decoration:none}
       <template v-if="v.tMe">
         <div style="display: flex; flex-direction: column; gap: 14px">
           <div style="display: flex; align-items: center; gap: 8px; background: #EEF2FF; border-radius: 12px; padding: 10px 12px">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E4FD8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
             <span style="font-size: 13px; color: #1E3A8A">내 정보는 나와 {{ v.me.center }} 관리자만 볼 수 있어요</span>
           </div>
           <template v-if="v.me.pending">
@@ -847,7 +835,7 @@ a{color:#1E4FD8;text-decoration:none}
           <template v-if="v.ctr">
           <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
-              <h2 style="margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px"><img :src="v.emo.memo" alt="" aria-hidden="true" class="e3d" style="width: 24px; height: 24px">{{ v.ctr.heading }} <span style="font-size: 13px; font-weight: 500; color: #4B5563">{{ v.ctr.list.length }}건</span></h2>
+              <h2 style="margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px">{{ v.ctr.heading }} <span style="font-size: 13px; font-weight: 500; color: #4B5563">{{ v.ctr.list.length }}건</span></h2>
               <button v-if="v.ctr.canEdit" type="button" @click="v.ctr.add" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: none; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">+ 계약서 등록</button>
             </div>
             <template v-if="!v.ctr.list.length"><p style="margin: 0; font-size: 13px; color: #6B7280; text-align: center; padding: 10px 0">{{ v.ctr.empty }}</p></template>
@@ -879,37 +867,30 @@ a{color:#1E4FD8;text-decoration:none}
         <div style="display: flex; flex-direction: column; gap: 12px">
           <div style="background: #FFFFFF; border-radius: 16px; padding: 4px 16px; display: flex; flex-direction: column">
             <button type="button" @click="v.goDriverList" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; border-bottom: 1px solid #E5E7EB; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
-              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E4FD8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"></circle><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11h5M19.5 8.5v5"></path></svg>
               <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700; color: #111827">기사 정보 관리</span><span style="font-size: 12px; color: #4B5563">업체별 기사 명단·개인정보·서류</span></span>
               <span style="font-size: 18px; color: #4B5563">›</span>
             </button>
             <button type="button" @click="v.goRoutes" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; border-bottom: 1px solid #E5E7EB; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
-              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E4FD8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"></circle><circle cx="18" cy="5" r="2"></circle><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"></path></svg>
               <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700; color: #111827">노선 설정</span><span style="font-size: 12px; color: #4B5563">배차에 쓰는 노선 이름·기본 배송료</span></span>
               <span style="font-size: 18px; color: #4B5563">›</span>
             </button>
             <button v-if="v.isRealAdmin" type="button" @click="v.goTabs" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; border-bottom: 1px solid #E5E7EB; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
-              <img :src="v.emo.gear" alt="" aria-hidden="true" class="e3d" style="width: 24px; height: 24px">
               <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700; color: #111827">탭 관리</span><span style="font-size: 12px; color: #4B5563">탭별 사용·알림, 직급별 보기·수정 권한</span></span>
               <span style="font-size: 18px; color: #4B5563">›</span>
             </button>
             <button v-if="v.isRealAdmin" type="button" @click="v.goPerms" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; border-bottom: 1px solid #E5E7EB; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
-              <img :src="v.emo.crown" alt="" aria-hidden="true" class="e3d" style="width: 24px; height: 24px">
               <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700; color: #111827">직급 권한</span><span style="font-size: 12px; color: #4B5563">총괄·이사·팀장·조장·기사별 기록 취소</span></span>
               <span style="font-size: 18px; color: #4B5563">›</span>
             </button>
             <button v-if="v.isRealAdmin" type="button" @click="v.goCompanies" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; border-bottom: 1px solid #E5E7EB; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
-              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"></path></svg>
               <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700; color: #111827">업체·센터 관리</span><span style="font-size: 12px; color: #4B5563">업체 추가·이름 수정, 업체별 관리 권한자 보기</span></span>
               <span style="font-size: 18px; color: #4B5563">›</span>
             </button>
             <button type="button" @click="v.soon" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; border-bottom: 1px solid #E5E7EB; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
-              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle></svg>
               <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700; color: #111827">팀즈 감지 설정</span><span style="font-size: 12px; color: #4B5563">감지할 방·키워드</span></span>
               <span style="font-size: 18px; color: #4B5563">›</span>
             </button>
             <button type="button" @click="v.soon" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
-              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"></path></svg>
               <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700; color: #111827">급여 업로드</span><span style="font-size: 12px; color: #4B5563">정산 프로그램 연동</span></span>
               <span style="font-size: 18px; color: #4B5563">›</span>
             </button>
@@ -953,8 +934,8 @@ a{color:#1E4FD8;text-decoration:none}
       <template v-if="v.sCompanies">
         <div style="display: flex; flex-direction: column; gap: 12px">
           <button type="button" @click="v.goMenu" style="align-self: flex-start; min-height: 40px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 14px; color: #374151; cursor: pointer">‹ 설정</button>
-          <div style="display: flex; align-items: center; gap: 10px"><img :src="v.emo.office" alt="" aria-hidden="true" class="e3d" style="width: 34px; height: 34px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">업체·센터 관리</h2></div>
-          <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">업체마다 관리 권한을 가진 사람이 보여요. 권한을 주거나 빼려면 <b>설정 → 기사 정보 관리 → 사람 선택 → 🛡️ 관리 권한 설정</b>에서 하면 돼요.</p>
+          <div style="display: flex; align-items: center; gap: 10px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">업체·센터 관리</h2></div>
+          <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">업체마다 관리 권한을 가진 사람이 보여요. 권한을 주거나 빼려면 <b>설정 → 기사 정보 관리 → 사람 선택 → 관리 권한 설정</b>에서 하면 돼요.</p>
           <div v-if="v.allManagers.length" style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: linear-gradient(135deg,#FFFBEB,#FEF3C7)">
             <span style="font-size: 13px; font-weight: 800; color: #92400E">전체 관리 권한</span>
             <span style="display: flex; flex-wrap: wrap; gap: 6px"><span v-for="m in v.allManagers" :key="m" class="jy-pill" style="background: #FFFFFF; color: #92400E; padding-left: 10px">{{ m }}</span></span>
@@ -969,7 +950,7 @@ a{color:#1E4FD8;text-decoration:none}
                 <button type="button" @click="c.saveName" style="min-height: 44px; padding: 0 14px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-weight: 800; cursor: pointer; font-size: 14px">저장</button></div>
             </template>
             <span style="font-size: 12px; font-weight: 700; color: #475569">관리 권한자</span>
-            <span v-if="c.managers.length" style="display: flex; flex-wrap: wrap; gap: 6px"><span v-for="m in c.managers" :key="m" class="jy-pill" style="background: linear-gradient(135deg,#E0E7FF,#C7D2FE); color: #1E3A8A; padding-left: 10px">🛡️ {{ m }}</span></span>
+            <span v-if="c.managers.length" style="display: flex; flex-wrap: wrap; gap: 6px"><span v-for="m in c.managers" :key="m" class="jy-pill" style="background: linear-gradient(135deg,#E0E7FF,#C7D2FE); color: #1E3A8A; padding-left: 10px">{{ m }}</span></span>
             <span v-else style="font-size: 13px; color: #94A3B8">지정된 사람이 없어요 (관리자만 관리)</span>
             <button type="button" @click="c.toggleEdit" style="align-self: flex-start; min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">{{ c.editing ? '취소' : '이름 수정' }}</button>
           </div>
@@ -980,18 +961,17 @@ a{color:#1E4FD8;text-decoration:none}
       <template v-if="v.sTabs">
         <div style="display: flex; flex-direction: column; gap: 12px">
           <button type="button" @click="v.goMenu" style="align-self: flex-start; min-height: 40px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 14px; color: #374151; cursor: pointer">‹ 설정</button>
-          <div style="display: flex; align-items: center; gap: 10px"><img :src="v.emo.gear" alt="" aria-hidden="true" class="e3d" style="width: 34px; height: 34px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">탭 관리</h2></div>
-          <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">탭마다 <b>사용</b>과 <b>알림</b>을 켜고 끌 수 있어요. ⚙️를 누르면 직급별로 <b>보기</b>·<b>수정</b> 권한을 줄 수 있어요. 관리자는 항상 모든 권한이 있어요.</p>
+          <div style="display: flex; align-items: center; gap: 10px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">탭 관리</h2></div>
+          <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">탭마다 <b>사용</b>과 <b>알림</b>을 켜고 끌 수 있어요. 를 누르면 직급별로 <b>보기</b>·<b>수정</b> 권한을 줄 수 있어요. 관리자는 항상 모든 권한이 있어요.</p>
           <div style="background: #FFFFFF; border-radius: 16px; padding: 0 14px">
             <div v-for="tr in v.tabRows" :key="tr.key" :style="tr.rowStyle">
               <div style="display: flex; align-items: center; gap: 10px; min-height: 66px">
-                <img :src="tr.emo" alt="" aria-hidden="true" class="e3d" style="width: 30px; height: 30px">
                 <span style="flex: 1; min-width: 0; font-size: 16px; font-weight: 800">{{ tr.label }}</span>
                 <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 10px; font-weight: 700; color: #64748B">사용</span>
                   <button type="button" role="switch" :aria-checked="tr.enabled ? 'true' : 'false'" :aria-label="tr.label + ' 탭 사용'" @click="tr.toggleEnabled" class="jy-switch" :style="tr.enStyle"><span :style="tr.knob"></span></button></span>
                 <span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 10px; font-weight: 700; color: #64748B">알림</span>
                   <button type="button" role="switch" :aria-checked="tr.notify ? 'true' : 'false'" :aria-label="tr.label + ' 알림'" @click="tr.toggleNotify" class="jy-switch" :style="tr.ntStyle"><span :style="tr.knob"></span></button></span>
-                <button type="button" @click="tr.toggleOpen" :aria-expanded="tr.open ? 'true' : 'false'" :aria-label="tr.label + ' 권한 설정'" :style="tr.gearStyle"><img :src="v.emo.gear" alt="" aria-hidden="true" class="e3d" style="width: 22px; height: 22px"></button>
+                <button type="button" @click="tr.toggleOpen" :aria-expanded="tr.open ? 'true' : 'false'" :aria-label="tr.label + ' 권한 설정'" :style="tr.gearStyle"></button>
               </div>
               <template v-if="tr.open">
                 <div style="margin: 0 0 14px; padding: 12px; border-radius: 14px; background: linear-gradient(180deg,#F8FAFF,#F1F5FF); border: 1px solid #E0E7FF; display: flex; flex-direction: column; gap: 10px">
@@ -1019,7 +999,7 @@ a{color:#1E4FD8;text-decoration:none}
       <template v-if="v.sPerms">
         <div style="display: flex; flex-direction: column; gap: 12px">
           <button type="button" @click="v.goMenu" style="align-self: flex-start; min-height: 40px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 14px; color: #374151; cursor: pointer">‹ 설정</button>
-          <div style="display: flex; align-items: center; gap: 10px"><img :src="v.emo.crown" alt="" aria-hidden="true" class="e3d" style="width: 36px; height: 36px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">직급 권한</h2></div>
+          <div style="display: flex; align-items: center; gap: 10px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">직급 권한</h2></div>
           <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">관리자는 모든 권한이 있어요. 아래에서 켠 직급만 배차 시간 <b>기록 취소</b>를 할 수 있어요.</p>
           <div style="background: #FFFFFF; border-radius: 16px; padding: 0 16px">
             <div style="display: flex; align-items: center; gap: 10px; min-height: 60px; border-bottom: 1px solid #EEF2F7">
@@ -1075,7 +1055,6 @@ a{color:#1E4FD8;text-decoration:none}
           </div>
           <div v-if="v.isRealAdmin" style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
             <div style="display: flex; align-items: center; gap: 10px">
-              <img :src="v.emo.shield" alt="" aria-hidden="true" class="e3d" style="width: 30px; height: 30px">
               <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800">관리 권한</span><span style="font-size: 12px; color: #64748B">{{ v.mgr.summary }}</span></span>
               <button type="button" @click="v.mgr.toggle" :aria-expanded="v.mgr.open ? 'true' : 'false'" style="min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid #C7D2FE; background: #EEF2FF; color: #1E3A8A; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{ v.mgr.open ? '닫기' : '관리 권한 설정' }}</button>
             </div>
@@ -1172,7 +1151,7 @@ a{color:#1E4FD8;text-decoration:none}
           <template v-if="v.ctr">
           <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
-              <h2 style="margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px"><img :src="v.emo.memo" alt="" aria-hidden="true" class="e3d" style="width: 24px; height: 24px">{{ v.ctr.heading }} <span style="font-size: 13px; font-weight: 500; color: #4B5563">{{ v.ctr.list.length }}건</span></h2>
+              <h2 style="margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px">{{ v.ctr.heading }} <span style="font-size: 13px; font-weight: 500; color: #4B5563">{{ v.ctr.list.length }}건</span></h2>
               <button v-if="v.ctr.canEdit" type="button" @click="v.ctr.add" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: none; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">+ 계약서 등록</button>
             </div>
             <template v-if="!v.ctr.list.length"><p style="margin: 0; font-size: 13px; color: #6B7280; text-align: center; padding: 10px 0">{{ v.ctr.empty }}</p></template>
@@ -1223,8 +1202,7 @@ a{color:#1E4FD8;text-decoration:none}
     <nav class="jy-nav" aria-label="하단 메뉴" style="flex: none; display: flex; gap: 2px; background: #FFFFFF; border-top: 1px solid #E5E7EB; padding: 6px 6px calc(10px + env(safe-area-inset-bottom))">
       <template v-for="(t, $index) in v.tabs" :key="$index">
         <button type="button" @click="t.go" :style="t.style" :aria-current="t.on ? 'page' : null">
-          <span :style="t.iconWrap"><img :src="t.emo" alt="" aria-hidden="true" :style="t.emoStyle"></span>
-          <span style="white-space: nowrap">{{ t.label }}</span>
+          <span :style="t.iconWrap">{{ t.label }}</span>
           <span v-if="t.on" aria-hidden="true" style="position: absolute; bottom: 2px; width: 18px; height: 3px; border-radius: 2px; background: linear-gradient(90deg,#DE0B0C,#FF7A45)"></span>
         </button>
       </template>
@@ -1352,9 +1330,9 @@ a{color:#1E4FD8;text-decoration:none}
       </div>
       <span style="font-size: 13px; font-weight: 700; color: #374151">계약서 파일 * <span style="font-weight: 500; color: #6B7280">(스캔 사진 여러 장 또는 PDF)</span></span>
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-        <label for="ctr-cam" style="min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px; background: #0B1533; color: #FFFFFF; font-size: 14px; font-weight: 800; cursor: pointer">📷 카메라로 스캔</label>
+        <label for="ctr-cam" style="min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px; background: #0B1533; color: #FFFFFF; font-size: 14px; font-weight: 800; cursor: pointer">카메라로 스캔</label>
         <input id="ctr-cam" type="file" accept="image/*" capture="environment" @change="v.ctrF.addFiles" style="display: none">
-        <label for="ctr-file" style="min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px; background: #EEF2FF; color: #1E3A8A; font-size: 14px; font-weight: 800; cursor: pointer">📎 파일 선택</label>
+        <label for="ctr-file" style="min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px; background: #EEF2FF; color: #1E3A8A; font-size: 14px; font-weight: 800; cursor: pointer">파일 선택</label>
         <input id="ctr-file" type="file" accept="application/pdf,image/*" multiple @change="v.ctrF.addFiles" style="display: none">
       </div>
       <template v-if="!v.ctrF.files.length"><p style="margin: 0; font-size: 13px; color: #6B7280; text-align: center; background: #F8FAFC; border-radius: 12px; padding: 14px">계약서를 한 장씩 찍거나, PDF·사진 파일을 골라 주세요.<br>여러 장이면 순서대로 한 계약서로 묶여요.</p></template>
@@ -1402,7 +1380,6 @@ a{color:#1E4FD8;text-decoration:none}
 <template v-if="v.notiPop">
   <div style="position: absolute; inset: 0; z-index: 50; background: rgba(5,7,15,0.72); display: flex; align-items: center; justify-content: center; padding: 20px">
     <div role="dialog" aria-modal="true" aria-labelledby="np-title" style="width: 100%; box-sizing: border-box; background: #FFFFFF; border-radius: 24px; padding: 24px 20px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; box-shadow: 0 30px 60px -20px rgba(0,0,0,.6)">
-      <img :src="v.emo.bell" alt="" aria-hidden="true" class="e3d" style="width: 64px; height: 64px">
       <h2 id="np-title" style="margin: 0; font-size: 20px; font-weight: 800">{{ v.notiPop.title }}</h2>
       <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #334155; white-space: pre-line">{{ v.notiPop.body }}</p>
       <ol v-if="v.notiPop.steps" style="margin: 0; padding: 12px 14px 12px 32px; width: 100%; box-sizing: border-box; text-align: left; font-size: 14px; line-height: 1.7; color: #0F172A; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px">
@@ -1772,7 +1749,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v22 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v23 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -1995,7 +1972,7 @@ function build() {
     return { label: t[1], d: ICONS[t[0]],
       on: on, emo: TAB_EMO[t[0]],
       style: { position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', minHeight: '60px', padding: '4px 0 6px', border: 'none', borderRadius: '16px', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', fontSize: '11.5px', fontWeight: on ? 800 : 600, color: on ? '#0B1533' : '#94A3B8' },
-      iconWrap: { width: '40px', height: '32px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .2s',
+      iconWrap: { minWidth: '44px', height: '36px', padding: '0 10px', boxSizing: 'border-box', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .2s', whiteSpace: 'nowrap', fontSize: '14px', fontWeight: 800, color: on ? '#FFFFFF' : '#64748B',
         background: on ? 'linear-gradient(135deg,#1E2E9E,#0B1533)' : 'transparent', boxShadow: on ? '0 8px 16px -8px rgba(11,21,51,.8)' : 'none', transform: on ? 'translateY(-2px)' : 'none' },
       emoStyle: { width: on ? '24px' : '22px', height: on ? '24px' : '22px', objectFit: 'contain', filter: on ? 'drop-shadow(0 2px 3px rgba(0,0,0,.35))' : 'grayscale(.85) opacity(.55)' },
       go: function () { S.tab = t[0]; if (t[0] === 'settings') S.adminView = 'menu'; if (t[0] === 'me') S.meSub = 'menu'; if (t[0] === 'dispatch') S.dispSel = null; if (t[0] === 'notice') { S.noticeSel = null; S.noticeStatusOpen = false; S.noticeDelAsk = false; } S.armKey = null; S.editMe = false; S.showRrn = false; S.delAsk = null; } };
@@ -2092,9 +2069,9 @@ function build() {
     var assigned = !!d.driver_id, dv = assigned ? s.drivers.find(function (x) { return x.id === d.driver_id; }) : null, mine = assigned && d.driver_id === s.uid;
     var reqs = assigned ? [] : s.dreqs.filter(function (r) { return r.dispatch_id === d.id && r.status === '대기'; });
     var myReq = reqs.find(function (r) { return r.driver_id === s.uid; });
-    var badge = !assigned ? ['⚠️', '미배정', { background: 'linear-gradient(135deg,#F97316,#EA580C)', color: '#FFFFFF', padding: '4px 10px', boxShadow: '0 6px 14px -8px rgba(234,88,12,.9)' }]
-      : (mine ? ['🚚', '내 배차', { background: 'linear-gradient(135deg,#1E2E9E,#0B1533)', color: '#FFFFFF', padding: '4px 10px' }]
-        : ['👤', (dv ? dv.name + ' ' + (dv.rank || '기사') : '배정됨'), { background: 'linear-gradient(135deg,#E0E7FF,#C7D2FE)', color: '#1E3A8A', padding: '4px 10px' }]);
+    var badge = !assigned ? ['', '미배정', { background: 'linear-gradient(135deg,#F97316,#EA580C)', color: '#FFFFFF', padding: '4px 10px', boxShadow: '0 6px 14px -8px rgba(234,88,12,.9)' }]
+      : (mine ? ['', '내 배차', { background: 'linear-gradient(135deg,#1E2E9E,#0B1533)', color: '#FFFFFF', padding: '4px 10px' }]
+        : ['', (dv ? dv.name + ' ' + (dv.rank || '기사') : '배정됨'), { background: 'linear-gradient(135deg,#E0E7FF,#C7D2FE)', color: '#1E3A8A', padding: '4px 10px' }]);
     var rt = s.routes.find(function (r) { return r.id === d.route_id; });
     return {
       id: d.id, route: d.route_name, driverText: driverName(d.driver_id), driverNameOnly: driverShort(d.driver_id), driverRank: (function () { var x = s.drivers.find(function (y) { return y.id === d.driver_id; }); return x ? (x.rank || '기사') : ''; })(), driverPhone: (function () { var x = s.drivers.find(function (y) { return y.id === d.driver_id; }); return x && !isDriver ? x.phone : ''; })(), title: driverShort(d.driver_id) + ' / ' + d.route_name, feeText: '₩' + won(d.fee), memo: d.memo, routeMemo: rt ? rt.memo : '',
@@ -2227,7 +2204,7 @@ function build() {
     companyCards: s.companies.filter(function (c) { return !s.mgrMode || !s.myMgr || s.myMgr.scope === 'all' || (s.myMgr.company_ids || []).indexOf(c.id) >= 0; }).map(function (c) {
       var ds = s.drivers.filter(function (d) { return d.company_id === c.id; });
       var p = ds.filter(function (d) { return d.status === '승인 대기'; }).length;
-      return { name: c.name, initial: c.name.charAt(0), camp: c.camp || '캠프 미지정', total: ds.length, pending: p, hasPending: p > 0,
+      return { name: c.name, initial: c.name.charAt(0), camp: (c.camp && c.camp !== '[캠프명]') ? c.camp : c.name, total: ds.length, pending: p, hasPending: p > 0,
         pick: function () { S.company = c.id; S.screen = 'app'; S.tab = 'home'; S.adminView = 'menu'; S.search = ''; S.selId = null; applyNav(); } };
     }),
     noCompanies: s.companies.length === 0,
@@ -2251,7 +2228,7 @@ function build() {
     },
 
     // 공통 머리
-    scopeName: scopeName, company: scopeName, co: { room: co.teams_room || '[캠프명] Teams방' },
+    scopeName: scopeName, company: scopeName, co: { room: co.teams_room || (scopeName + ' Teams방') },
     showMeBadge: isDriver && s.tab !== 'home',
     showCoBadge: s.tab === 'home',
     headerTitleStyle: { margin: 0, fontSize: s.tab === 'home' ? '18px' : '22px', fontWeight: 800, color: '#0D278D', whiteSpace: 'nowrap' }, coInitial: (scopeName || '?').charAt(0),
@@ -2500,14 +2477,14 @@ function build() {
       if (e.perm === 'denied') return { title: '알림이 꺼져 있어요', body: '배차·공지 소식을 받으려면 알림을 켜 주세요.',
         steps: e.isIOS ? ['아이폰 설정 앱을 열어요', '아래로 내려 "진양" 앱을 눌러요', '알림 → "알림 허용"을 켜요'] : ['주소창 왼쪽 설정(자물쇠) 아이콘을 눌러요 (설치한 앱이면 휴대폰 설정 → 애플리케이션 → 진양)', '권한(또는 사이트 설정) → 알림', '"허용"으로 바꿔요'],
         primary: { label: '켰어요, 다시 확인', go: function () {
-          var done = function () { checkNoti(); if (Notification.permission === 'granted') flash('알림이 허용됐어요 🎉'); else flash('아직 알림이 꺼져 있어요. 위 순서대로 "허용"으로 바꾼 뒤 다시 눌러 주세요'); };
+          var done = function () { checkNoti(); if (Notification.permission === 'granted') flash('알림이 허용됐어요'); else flash('아직 알림이 꺼져 있어요. 위 순서대로 "허용"으로 바꾼 뒤 다시 눌러 주세요'); };
           if (Notification.permission === 'default') Notification.requestPermission().then(done); else done();
         } }, later: later };
       return { title: '알림을 허용해 주세요', body: '배차·공지·감차 승인 소식을\n바로 알려드릴게요.', steps: null,
-        primary: { label: '🔔 알림 허용하기', go: function () {
+        primary: { label: '알림 허용하기', go: function () {
           Notification.requestPermission().then(function (p) {
             checkNoti();
-            if (p === 'granted') { flash('알림이 허용됐어요 🎉'); pushSubscribe(); }
+            if (p === 'granted') { flash('알림이 허용됐어요'); pushSubscribe(); }
           });
         } }, later: later };
     })(),
