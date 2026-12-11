@@ -40,6 +40,7 @@ a{color:#1E4FD8;text-decoration:none}
 .jy-head{background:#FFFFFF;color:#0D278D;border-radius:0 0 22px 22px;border-bottom:1px solid #EEF0F5;box-shadow:0 10px 24px -20px rgba(13,39,141,.45);position:relative;overflow:hidden}
 .jy-head:after{content:none}
 .jy-brand{color:#E2361A}
+.jy-datepick:hover,.jy-datepick:focus-within{background:#F3F6FF}
 .jy-nav{background:rgba(255,255,255,.92) !important;backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-top:1px solid rgba(15,23,42,.06) !important;box-shadow:0 -8px 24px -18px rgba(15,23,42,.35)}
 .jy-pill{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:800;padding:4px 10px 4px 6px;border-radius:999px}
 .jy-time{font-variant-numeric:tabular-nums;font-size:15px;font-weight:800;color:#0B1533;white-space:nowrap}
@@ -453,12 +454,14 @@ a{color:#1E4FD8;text-decoration:none}
         <div style="display: flex; flex-direction: column; gap: 12px">
           <div style="display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border-radius: 16px; padding: 4px">
             <button type="button" aria-label="전날" @click="v.dayPrev" style="width: 44px; height: 44px; border: none; background: transparent; font-size: 22px; cursor: pointer">‹</button>
-            <div style="display: flex; align-items: center; gap: 8px">
-              <div style="display: flex; flex-direction: column; align-items: flex-start">
+            <div style="flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px">
+              <label class="jy-datepick" style="position: relative; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border-radius: 12px; cursor: pointer">
                 <span style="font-size: 16px; font-weight: 800; white-space: nowrap">{{ v.dispDateText }}</span>
-                <button v-if="!v.isToday" type="button" @click="v.dayToday" style="border: none; background: transparent; padding: 0; font-family: inherit; font-size: 12px; font-weight: 800; color: #2337B8; cursor: pointer">오늘로 이동</button>
-                <span v-else style="font-size: 12px; font-weight: 700; color: #2337B8">오늘</span>
-              </div>
+                <span aria-hidden="true" style="font-size: 11px; color: #64748B">▼</span>
+                <input type="date" :value="v.dispDate" @change="v.dayPick" @click="v.openPicker" aria-label="날짜 고르기" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: none; padding: 0; margin: 0">
+              </label>
+              <button v-if="!v.isToday" type="button" @click="v.dayToday" style="flex: none; min-height: 30px; padding: 0 10px; border: 1px solid #C7D0F0; border-radius: 999px; background: #F3F6FF; font-family: inherit; font-size: 12px; font-weight: 800; color: #2337B8; cursor: pointer; white-space: nowrap">오늘</button>
+              <span v-else style="flex: none; font-size: 11px; font-weight: 800; color: #FFFFFF; background: #2337B8; border-radius: 999px; padding: 4px 9px">오늘</span>
             </div>
             <button type="button" aria-label="다음날" @click="v.dayNext" style="width: 44px; height: 44px; border: none; background: transparent; font-size: 22px; cursor: pointer">›</button>
           </div>
@@ -1987,7 +1990,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v28 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v29 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -3332,6 +3335,9 @@ function build() {
       });
     },
     dispFormIsList: !!(s.dispForm.id && (s.dispatches.find(function (x) { return x.id === s.dispForm.id; }) || {}).list_id),
+    dispDate: s.dispDate,
+    dayPick: function (e) { var d = e.target.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d === S.dispDate) return; S.dispDate = d; S.dispSel = null; run(loadDispatches); },
+    openPicker: function (e) { try { if (e.target.showPicker) { e.preventDefault(); e.target.showPicker(); } } catch (x) {} },
     dayPrev: function () { shiftDay(-1); }, dayNext: function () { shiftDay(1); }, dayToday: function () { S.dispDate = iso(today0()); S.dispSel = null; run(loadDispatches); },
     dispStats: { count: dayDisp.length, done: dayDisp.filter(function (d) { return d.done_at; }).length, feeText: wonShort(dayDisp.reduce(function (a, d) { return a + Number(s.dfees[d.id] || 0); }, 0)), cbmText: cbm2(dayDisp.reduce(function (a, d) { return a + Number(d.total_cbm || 0); }, 0)), hasCbm: dayDisp.some(function (d) { return d.list_id; }) },
     todayDisp: todayRaw ? dispView(todayRaw) : null,
