@@ -44,6 +44,7 @@ a{color:#1E4FD8;text-decoration:none}
 .jy-pill{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:800;padding:4px 10px 4px 6px;border-radius:999px}
 .jy-time{font-variant-numeric:tabular-nums;font-size:15px;font-weight:800;color:#0B1533;white-space:nowrap}
 .jy-step{min-width:0}
+.jy-aud{display:block;font-size:11px;line-height:1.45;color:#94A3B8;font-weight:500;text-align:left;word-break:keep-all}
 .jy-step *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .jy-login{background:#FFFFFF !important;color:#0D278D}
 .jy-login label{color:#374151 !important}
@@ -263,7 +264,7 @@ a{color:#1E4FD8;text-decoration:none}
 
 <template v-if="v.isPick">
   <div style="height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 40px 24px 24px; background: #FFFFFF">
-    <span style="font-size: 13px; font-weight: 800; color: #1E4FD8; letter-spacing: 1px">JINYANG LOGISTICS · 관리자</span>
+    <span style="font-size: 13px; font-weight: 800; color: #1E4FD8; letter-spacing: 1px">JINYANG LOGISTICS · {{ v.adminLabel }}</span>
     <h1 style="margin: 0; font-size: 24px; font-weight: 800; line-height: 1.4">관리할 업체를<br>선택하세요</h1>
     <p style="margin: 0 0 6px; font-size: 14px; color: #4B5563; line-height: 1.6">업체마다 공지사항, 급여, 팀즈 감지, 기사 정보가 따로 관리돼요.</p>
     <template v-if="v.noCompanies"><p style="margin: 0; font-size: 14px; color: #4B5563">등록된 업체가 없어요. 아래에서 업체를 추가해 주세요.</p></template>
@@ -485,6 +486,7 @@ a{color:#1E4FD8;text-decoration:none}
                   <span v-if="d.myReqPending" class="jy-pill" style="background: #DBEAFE; color: #1D4ED8; padding: 4px 10px">신청함 · 대기</span>
                 </span>
                 <span style="font-size: 16px; font-weight: 800; color: #0F172A; line-height: 1.35; word-break: keep-all">{{ d.route }}</span>
+                <span v-if="v.aud('dispatches', d.id)" class="jy-aud">{{ v.aud('dispatches', d.id) }}</span>
                 <span v-if="d.memo" style="font-size: 12px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ d.memo }}</span>
               </span>
               <span style="display: flex; flex-direction: column; align-items: center; gap: 3px; flex: none; min-width: 72px">
@@ -502,7 +504,7 @@ a{color:#1E4FD8;text-decoration:none}
                     <div v-for="r in d.reqs" :key="r.id" style="display: flex; align-items: center; gap: 8px; background: #FFFFFF; border-radius: 12px; padding: 8px 10px">
                       <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
                         <span style="font-size: 15px; font-weight: 800; color: #0F172A">{{ r.name }} <span style="font-size: 12px; font-weight: 700; color: #64748B">{{ r.rank }}</span><span v-if="r.mine" style="font-size: 12px; font-weight: 800; color: #1D4ED8"> · 나</span></span>
-                        <span style="font-size: 12px; color: #64748B">{{ r.when }} 신청</span>
+                        <span style="font-size: 12px; color: #64748B">{{ r.when }} 신청</span><span v-if="v.aud('dispatch_requests', r.id)" class="jy-aud">{{ v.aud('dispatch_requests', r.id) }}</span>
                       </span>
                       <button v-if="d.canAssign" type="button" @click="r.assign" :style="r.assignStyle">{{ r.armed ? '한 번 더 누르면 배정' : '배정하기' }}</button>
                     </div>
@@ -571,6 +573,7 @@ a{color:#1E4FD8;text-decoration:none}
                 <span style="margin-left: auto; font-size: 12px; color: #64748B">{{ n.dateText }}</span>
               </span>
               <span style="font-size: 16px; font-weight: 800; color: #0F172A; text-align: left; word-break: keep-all; width: 100%">{{ n.title }}</span>
+              <span v-if="v.aud('notices', n.id)" class="jy-aud">{{ v.aud('notices', n.id) }}</span>
               <span v-if="n.preview" style="font-size: 13px; color: #64748B; text-align: left; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ n.preview }}</span>
               <span style="display: flex; align-items: center; justify-content: space-between; width: 100%">
                 <span style="font-size: 12px; color: #64748B">{{ n.periodText }}</span>
@@ -590,6 +593,7 @@ a{color:#1E4FD8;text-decoration:none}
               </span>
               <h2 style="margin: 0; font-size: 20px; font-weight: 800; line-height: 1.4; word-break: keep-all">{{ v.nd.title }}</h2>
               <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; background: #F1F5F9; border-radius: 10px; padding: 8px 10px">게시 기간 · {{ v.nd.periodText }}</span>
+              <span v-if="v.aud('notices', v.nd.id)" class="jy-aud">{{ v.aud('notices', v.nd.id) }}</span>
               <p style="margin: 0; font-size: 15px; line-height: 1.75; color: #1F2937; white-space: pre-line; word-break: keep-all">{{ v.nd.body || '내용이 없어요' }}</p>
             </article>
 
@@ -769,7 +773,7 @@ a{color:#1E4FD8;text-decoration:none}
               <button v-if="!v.lv.editing" type="button" @click="v.lv.edit" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #1E4FD8; background: #FFFFFF; color: #1E4FD8; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">수정</button>
             </div>
             <template v-if="!v.lv.editing">
-              <div v-for="r in v.lv.rows" :key="r.label" style="display: flex; justify-content: space-between; gap: 16px; font-size: 14px"><span style="color: #4B5563; flex: none">{{ r.label }}</span><span :style="r.style">{{ r.value }}</span></div>
+              <div v-for="r in v.lv.rows" :key="r.label" style="display: flex; justify-content: space-between; gap: 16px; font-size: 14px"><span style="color: #4B5563; flex: none">{{ r.label }}</span><span :style="r.style">{{ r.value }}</span></div><span v-if="v.aud('driver_licenses', v.lv.id)" class="jy-aud">{{ v.aud('driver_licenses', v.lv.id) }}</span><span v-if="v.aud('driver_vehicles', v.lv.id)" class="jy-aud">{{ v.aud('driver_vehicles', v.lv.id) }}</span>
             </template>
             <template v-if="v.lv.editing">
               <div style="display: flex; flex-direction: column; gap: 12px">
@@ -843,7 +847,7 @@ a{color:#1E4FD8;text-decoration:none}
               <button type="button" @click="c.open" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: none; background: transparent; padding: 0; font-family: inherit; text-align: left; cursor: pointer">
                 <span style="font-size: 15px; font-weight: 800; color: #111827">{{ c.title }}</span>
                 <span style="font-size: 13px; color: #374151">계약 기간 {{ c.period }}</span>
-                <span style="font-size: 12px; color: #6B7280">{{ c.meta }}</span>
+                <span style="font-size: 12px; color: #6B7280">{{ c.meta }}</span><span v-if="v.aud('driver_contracts', c.id)" class="jy-aud">{{ v.aud('driver_contracts', c.id) }}</span>
               </button>
               <div style="display: flex; gap: 6px; flex-wrap: wrap">
                 <button type="button" @click="c.open" style="flex: 1; min-width: 64px; min-height: 40px; border: 1px solid #C7D2FE; border-radius: 10px; background: #EEF2FF; color: #1E3A8A; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">보기</button>
@@ -866,6 +870,14 @@ a{color:#1E4FD8;text-decoration:none}
       <template v-if="v.sMenu">
         <div style="display: flex; flex-direction: column; gap: 12px">
           <div style="background: #FFFFFF; border-radius: 16px; padding: 4px 16px; display: flex; flex-direction: column">
+            <button v-if="v.hasAdminAcc" type="button" @click="v.goMyAcc" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; border-bottom: 1px solid #E5E7EB; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
+              <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700; color: #111827">내 계정</span><span style="font-size: 12px; color: #4B5563">아이디·이름 확인, 비밀번호 변경</span></span>
+              <span style="font-size: 18px; color: #4B5563">›</span>
+            </button>
+            <button v-if="v.isSuper" type="button" @click="v.goAdmins" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; border-bottom: 1px solid #E5E7EB; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
+              <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700; color: #111827">관리자 계정</span><span style="font-size: 12px; color: #4B5563">관리자 아이디 만들기·비밀번호 초기화·삭제 (총관리자)</span></span>
+              <span style="font-size: 18px; color: #4B5563">›</span>
+            </button>
             <button type="button" @click="v.goDriverList" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; border-bottom: 1px solid #E5E7EB; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
               <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700; color: #111827">기사 정보 관리</span><span style="font-size: 12px; color: #4B5563">업체별 기사 명단·개인정보·서류</span></span>
               <span style="font-size: 18px; color: #4B5563">›</span>
@@ -901,6 +913,61 @@ a{color:#1E4FD8;text-decoration:none}
       </template>
 
       
+
+      <template v-if="v.sMyAcc && v.acc">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <button type="button" @click="v.goMenu" style="align-self: flex-start; min-height: 40px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 14px; color: #374151; cursor: pointer">‹ 설정</button>
+          <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 700">내 계정</h2>
+            <div style="display: flex; justify-content: space-between; gap: 16px; font-size: 14px"><span style="color: #4B5563">아이디</span><span style="font-weight: 700">{{ v.acc.login }}</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 16px; font-size: 14px"><span style="color: #4B5563">이름</span><span style="font-weight: 700">{{ v.acc.name }}</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 16px; font-size: 14px"><span style="color: #4B5563">권한</span><span style="font-weight: 700">{{ v.acc.role }}</span></div>
+          </div>
+          <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 700">비밀번호 변경</h2>
+            <div style="display: flex; flex-direction: column; gap: 4px"><label for="acc-cur" style="font-size: 13px; font-weight: 700; color: #374151">지금 비밀번호</label><input id="acc-cur" type="password" autocomplete="current-password" :value="v.acc.pw.cur" @input="v.acc.on.cur" style="min-height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px; width: 100%"></div>
+            <div style="display: flex; flex-direction: column; gap: 4px"><label for="acc-new" style="font-size: 13px; font-weight: 700; color: #374151">새 비밀번호 (6자리 이상)</label><input id="acc-new" type="password" autocomplete="new-password" :value="v.acc.pw.next" @input="v.acc.on.next" style="min-height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px; width: 100%"></div>
+            <div style="display: flex; flex-direction: column; gap: 4px"><label for="acc-new2" style="font-size: 13px; font-weight: 700; color: #374151">새 비밀번호 확인</label><input id="acc-new2" type="password" autocomplete="new-password" :value="v.acc.pw.next2" @input="v.acc.on.next2" style="min-height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px; width: 100%"></div>
+            <template v-if="v.acc.err"><span role="alert" style="font-size: 13px; font-weight: 700; color: #B91C1C">{{ v.acc.err }}</span></template>
+            <button type="button" @click="v.acc.save" style="min-height: 50px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">비밀번호 바꾸기</button>
+          </div>
+        </div>
+      </template>
+
+      <template v-if="v.sAdmins">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <button type="button" @click="v.goMenu" style="align-self: flex-start; min-height: 40px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 14px; color: #374151; cursor: pointer">‹ 설정</button>
+          <button type="button" @click="v.adm.open" style="min-height: 50px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">{{ v.adm.form ? '닫기' : '+ 관리자 계정 만들기' }}</button>
+          <div v-if="v.adm.form" style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 700">새 관리자 계정</h2>
+            <div style="display: flex; flex-direction: column; gap: 4px"><label for="adm-login" style="font-size: 13px; font-weight: 700; color: #374151">아이디 (한글·영문·숫자 2~20자)</label><input id="adm-login" type="text" autocomplete="off" :value="v.adm.form.login" @input="v.adm.on.login" placeholder="예: 김상섭" style="min-height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px; width: 100%"></div>
+            <div style="display: flex; flex-direction: column; gap: 4px"><label for="adm-name" style="font-size: 13px; font-weight: 700; color: #374151">이름</label><input id="adm-name" type="text" :value="v.adm.form.name" @input="v.adm.on.name" style="min-height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px; width: 100%"></div>
+            <div style="display: flex; flex-direction: column; gap: 4px"><label for="adm-pw" style="font-size: 13px; font-weight: 700; color: #374151">처음 비밀번호 (6자리 이상)</label><input id="adm-pw" type="text" autocomplete="off" :value="v.adm.form.pw" @input="v.adm.on.pw" style="min-height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px; width: 100%"></div>
+            <button type="button" @click="v.adm.toggleSuper" :aria-pressed="v.adm.form.isSuper ? 'true' : 'false'" :style="{ minHeight: '48px', borderRadius: '12px', fontFamily: 'inherit', fontSize: '14px', fontWeight: 800, cursor: 'pointer', border: v.adm.form.isSuper ? '2px solid #1E4FD8' : '1px solid #D1D5DB', background: v.adm.form.isSuper ? '#EEF2FF' : '#FFFFFF', color: v.adm.form.isSuper ? '#1E3A8A' : '#374151' }">{{ v.adm.form.isSuper ? '총관리자로 만들기 (선택됨)' : '일반 관리자로 만들기 (누르면 총관리자)' }}</button>
+            <p style="margin: 0; font-size: 12px; color: #4B5563; line-height: 1.6">관리자는 모든 업체·기사를 관리할 수 있어요. 총관리자는 여기에 더해 변경 기록을 보고 관리자 계정을 관리해요.</p>
+            <template v-if="v.adm.form.err"><span role="alert" style="font-size: 13px; font-weight: 700; color: #B91C1C">{{ v.adm.form.err }}</span></template>
+            <button type="button" @click="v.adm.save" style="min-height: 50px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">계정 만들기</button>
+          </div>
+          <div v-for="a in v.adm.list" :key="a.id" style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+              <span style="font-size: 16px; font-weight: 800">{{ a.name }}</span>
+              <span class="jy-pill" :style="{ background: a.isSuper ? '#0D278D' : '#E0E7FF', color: a.isSuper ? '#FFFFFF' : '#1E3A8A', padding: '4px 10px' }">{{ a.role }}</span>
+              <span v-if="a.isMe" class="jy-pill" style="background: #FEF3C7; color: #92400E; padding: 4px 10px">나</span>
+            </div>
+            <span style="font-size: 13px; color: #4B5563">아이디 {{ a.login }} · {{ a.since }} 등록</span>
+            <span v-if="a.aud" class="jy-aud">{{ a.aud }}</span>
+            <div style="display: flex; gap: 8px">
+              <button type="button" @click="a.openReset" style="flex: 1; min-height: 44px; border: 1px solid #D1D5DB; border-radius: 12px; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">비밀번호 초기화</button>
+              <button v-if="a.canDel" type="button" @click="a.del" :style="{ flex: 1, minHeight: '44px', borderRadius: '12px', fontFamily: 'inherit', fontSize: '14px', fontWeight: 700, cursor: 'pointer', border: a.delAsk ? 'none' : '1px solid #FCA5A5', background: a.delAsk ? '#B91C1C' : '#FFFFFF', color: a.delAsk ? '#FFFFFF' : '#B91C1C' }">{{ a.delAsk ? '정말 삭제' : '삭제' }}</button>
+            </div>
+            <div v-if="a.resetting" style="display: flex; flex-direction: column; gap: 8px">
+              <label :for="'rs-' + a.id" style="font-size: 13px; font-weight: 700; color: #374151">새 비밀번호 (6자리 이상)</label>
+              <div style="display: flex; gap: 8px"><input :id="'rs-' + a.id" type="text" autocomplete="off" :value="a.resetPw" @input="a.onReset" style="min-height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px; width: 100%; flex: 1; min-width: 0"><button type="button" @click="a.saveReset" style="flex: none; min-height: 48px; padding: 0 16px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-weight: 800; cursor: pointer">저장</button></div>
+              <template v-if="a.resetErr"><span role="alert" style="font-size: 13px; font-weight: 700; color: #B91C1C">{{ a.resetErr }}</span></template>
+            </div>
+          </div>
+        </div>
+      </template>
       <template v-if="v.sRoutes">
         <div style="display: flex; flex-direction: column; gap: 12px">
           <button type="button" @click="v.goMenu" style="align-self: flex-start; min-height: 40px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 14px; color: #374151; cursor: pointer">‹ 설정</button>
@@ -921,7 +988,7 @@ a{color:#1E4FD8;text-decoration:none}
           <template v-if="v.noRoutes"><div style="background: #FFFFFF; border-radius: 16px; padding: 24px 16px; text-align: center; font-size: 14px; color: #4B5563">아직 등록된 노선이 없어요</div></template>
           <div v-if="!v.noRoutes" style="background: #FFFFFF; border-radius: 16px; padding: 0 16px">
             <div v-for="(r, i) in v.routeRows" :key="r.id" :style="r.rowStyle">
-              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">{{ r.name }}</span><span style="font-size: 12px; color: #4B5563">기본 배송료 {{ r.feeText }}<template v-if="r.memo"> · {{ r.memo }}</template></span></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">{{ r.name }}</span><span style="font-size: 12px; color: #4B5563">기본 배송료 {{ r.feeText }}<template v-if="r.memo"> · {{ r.memo }}</template></span><span v-if="v.aud('routes', r.id)" class="jy-aud">{{ v.aud('routes', r.id) }}</span></span>
               <button type="button" @click="r.edit" style="min-height: 40px; padding: 0 12px; border: 1px solid #D1D5DB; border-radius: 12px; background: #FFFFFF; color: #374151; font-family: inherit; font-weight: 700; cursor: pointer; font-size: 13px">수정</button>
               <button v-if="!r.delAsk" type="button" @click="r.askDel" style="min-height: 40px; padding: 0 12px; border: 1px solid #FCA5A5; border-radius: 12px; background: #FFFFFF; color: #B91C1C; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">삭제</button>
               <button v-else type="button" @click="r.del" style="min-height: 40px; padding: 0 12px; border: none; border-radius: 12px; background: #B91C1C; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">정말 삭제</button>
@@ -945,6 +1012,7 @@ a{color:#1E4FD8;text-decoration:none}
               <span class="jy-co" style="animation: none"><span class="jy-co-t">{{ c.name }}</span></span>
               <span style="margin-left: auto; font-size: 12px; color: #64748B; white-space: nowrap">기사 {{ c.total }}명</span>
             </div>
+            <span v-if="v.aud('companies', c.id)" class="jy-aud">{{ v.aud('companies', c.id) }}</span>
             <template v-if="c.editing">
               <div style="display: flex; gap: 6px"><input :aria-label="c.name + ' 새 이름'" :value="c.editName" @input="c.onName" style="flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 12px; font-family: inherit; font-size: 15px">
                 <button type="button" @click="c.saveName" style="min-height: 44px; padding: 0 14px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-weight: 800; cursor: pointer; font-size: 14px">저장</button></div>
@@ -1025,7 +1093,7 @@ a{color:#1E4FD8;text-decoration:none}
                 <span style="width: 40px; height: 40px; border-radius: 20px; background: #E0E7FF; color: #1E3A8A; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none">{{ r.initial }}</span>
                 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
                   <span style="display: flex; align-items: center; gap: 6px"><span style="font-size: 15px; font-weight: 700; color: #111827">{{ r.name }}</span><span style="display: inline-block; width: fit-content; align-self: flex-start; font-size: 11px; font-weight: 800; color: #1E3A8A; background: linear-gradient(135deg,#E0E7FF,#C7D2FE); padding: 2px 8px; border-radius: 999px; margin-left: 4px">{{ r.rank }}</span><template v-if="r.pending"><span style="font-size: 11px; font-weight: 700; color: #92400E; background: #FEF3C7; padding: 1px 6px; border-radius: 6px">승인 대기</span></template><template v-if="r.reduce"><span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #C2410C; padding: 1px 6px; border-radius: 6px">감차 요청</span></template></span>
-                  <span style="font-size: 12px; color: #4B5563">{{ r.phone }}</span>
+                  <span style="font-size: 12px; color: #4B5563">{{ r.phone }}</span><span v-if="v.aud('drivers', r.id)" class="jy-aud">{{ v.aud('drivers', r.id) }}</span>
                 </span>
                 <span :style="r.docStyle">{{ r.docText }}</span>
                 <span style="font-size: 18px; color: #4B5563">›</span>
@@ -1044,7 +1112,7 @@ a{color:#1E4FD8;text-decoration:none}
             <span style="width: 52px; height: 52px; border-radius: 26px; background: #E0E7FF; color: #1E3A8A; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ v.sel.initial }}</span>
             <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
               <span style="font-size: 18px; font-weight: 800">{{ v.sel.name }}</span>
-              <span style="font-size: 13px; color: #4B5563">{{ v.sel.rank }} · {{ v.sel.center }} · {{ v.sel.status }}</span>
+              <span style="font-size: 13px; color: #4B5563">{{ v.sel.rank }} · {{ v.sel.center }} · {{ v.sel.status }}</span><span v-if="v.aud('drivers', v.selIdRaw)" class="jy-aud">{{ v.aud('drivers', v.selIdRaw) }}</span>
             </div>
           </div>
           <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
@@ -1087,7 +1155,7 @@ a{color:#1E4FD8;text-decoration:none}
               <button v-if="!v.lv.editing" type="button" @click="v.lv.edit" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #1E4FD8; background: #FFFFFF; color: #1E4FD8; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">수정</button>
             </div>
             <template v-if="!v.lv.editing">
-              <div v-for="r in v.lv.rows" :key="r.label" style="display: flex; justify-content: space-between; gap: 16px; font-size: 14px"><span style="color: #4B5563; flex: none">{{ r.label }}</span><span :style="r.style">{{ r.value }}</span></div>
+              <div v-for="r in v.lv.rows" :key="r.label" style="display: flex; justify-content: space-between; gap: 16px; font-size: 14px"><span style="color: #4B5563; flex: none">{{ r.label }}</span><span :style="r.style">{{ r.value }}</span></div><span v-if="v.aud('driver_licenses', v.lv.id)" class="jy-aud">{{ v.aud('driver_licenses', v.lv.id) }}</span><span v-if="v.aud('driver_vehicles', v.lv.id)" class="jy-aud">{{ v.aud('driver_vehicles', v.lv.id) }}</span>
             </template>
             <template v-if="v.lv.editing">
               <div style="display: flex; flex-direction: column; gap: 12px">
@@ -1159,7 +1227,7 @@ a{color:#1E4FD8;text-decoration:none}
               <button type="button" @click="c.open" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: none; background: transparent; padding: 0; font-family: inherit; text-align: left; cursor: pointer">
                 <span style="font-size: 15px; font-weight: 800; color: #111827">{{ c.title }}</span>
                 <span style="font-size: 13px; color: #374151">계약 기간 {{ c.period }}</span>
-                <span style="font-size: 12px; color: #6B7280">{{ c.meta }}</span>
+                <span style="font-size: 12px; color: #6B7280">{{ c.meta }}</span><span v-if="v.aud('driver_contracts', c.id)" class="jy-aud">{{ v.aud('driver_contracts', c.id) }}</span>
               </button>
               <div style="display: flex; gap: 6px; flex-wrap: wrap">
                 <button type="button" @click="c.open" style="flex: 1; min-width: 64px; min-height: 40px; border: 1px solid #C7D2FE; border-radius: 10px; background: #EEF2FF; color: #1E3A8A; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">보기</button>
@@ -1540,7 +1608,7 @@ function lvView(id) {
     ['차량명', V.car_name], ['차량연식', V.car_year ? V.car_year + '년식' : ''], ['차량번호', V.car_no]].map(function (x) {
     return { label: x[0], value: x[1] || '미입력', style: { fontWeight: x[1] ? 600 : 700, color: x[1] ? '#111827' : '#B91C1C', textAlign: 'right' } };
   });
-  return { rows: rows, missing: rows.filter(function (r) { return r.value === '미입력'; }).length, editing: !!dx, f: dx || {}, err: dx ? dx.err : '',
+  return { id: id, rows: rows, missing: rows.filter(function (r) { return r.value === '미입력'; }).length, editing: !!dx, f: dx || {}, err: dx ? dx.err : '',
     on: dx ? { licType: function (t) { dx.licType = t; }, licNo: function (e) { dx.licNo = fmtLic(e.target.value); }, cargoNo: function (e) { dx.cargoNo = e.target.value; },
       certDate: function (e) { dx.certDate = e.target.value; }, carName: function (e) { dx.carName = e.target.value; }, carYear: function (e) { dx.carYear = digits(e.target.value).slice(0, 4); },
       carNo: function (e) { dx.carNo = e.target.value; } } : {},
@@ -1689,6 +1757,7 @@ var S = Vue.reactive({
   noticeOpen: false, noticeErr: '', noticeForm: { id: null, title: '', body: '', must: false, starts: iso(today0()), ends: '' },
   addCoOpen: false, addCoName: '',
   splash: true, splashOut: false,
+  adminMe: null, adminList: [], audit: {}, accPw: { cur: '', next: '', next2: '', err: '' }, admForm: null, admReset: null, admDel: null,
   routes: [], dispatches: [], dreqs: [], dispDate: iso(today0()), dispSel: null, delAsk: null, reqArm: null,
   dispOpen: false, dispErr: '', dispForm: { id: null, work_date: iso(today0()), route_id: '', driver_id: '', fee: '', memo: '' },
   routeForm: { id: null, name: '', fee: '', memo: '' }, routeErr: '', routeDel: null,
@@ -1749,7 +1818,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v23 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v24 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -1778,6 +1847,7 @@ async function loadAll() {
   var lic = {}; res[9].forEach(function (r) { lic[r.driver_id] = r; }); S.lic = lic;
   var veh = {}; res[10].forEach(function (r) { veh[r.driver_id] = r; }); S.veh = veh;
   S.contracts = res[11];
+  await loadAdminInfo();
   S.drivers = res[0];
   var rrn = {}; res[1].forEach(function (r) { rrn[r.driver_id] = r.rrn; }); S.rrn = rrn;
   var docs = {}; res[2].forEach(function (r) { (docs[r.driver_id] = docs[r.driver_id] || {})[r.kind] = r.path; }); S.docs = docs;
@@ -1841,6 +1911,84 @@ function applyNav() {
   S.tab = 'dispatch'; if (/^\d{4}-\d{2}-\d{2}$/.test(NAV.date || '')) S.dispDate = NAV.date; S.dispSel = null;
   NAV = {}; try { history.replaceState(null, '', location.pathname); } catch (e) {}
   run(loadDispatches);
+}
+// ---------- 관리자 계정 · 변경 기록 ----------
+async function loadAdminInfo() {
+  S.adminMe = null; S.adminList = []; S.audit = {};
+  if (S.role !== 'admin' || S.mgrMode) return;
+  var r = await sb.from('admin_accounts').select('user_id,login_id,name,is_super,created_at').order('created_at');
+  if (r.error) return;
+  S.adminList = r.data; S.adminMe = r.data.find(function (a) { return a.user_id === S.uid; }) || null;
+  if (S.adminMe && S.adminMe.is_super) await loadAudit();
+}
+async function loadAudit() {
+  var r = await sb.rpc('audit_latest'); if (r.error) return;
+  var m = {}; (r.data || []).forEach(function (x) { m[x.table_name + ':' + x.row_id] = x; }); S.audit = m;
+}
+var FIELD_KO = { driver_id: '담당 기사', route_id: '노선', route_name: '노선', fee: '배송료', memo: '상세내용', work_date: '날짜', arrive_at: '입차', pickup_at: '픽업', done_at: '완료',
+  title: '제목', body: '내용', must: '필독', starts_at: '시작일', ends_at: '종료일', status: '상태', rank: '직급', name: '이름', phone: '전화번호', sub_phone: '서브폰', address: '주소',
+  company_id: '소속', license_type: '면허종류', license_no: '면허번호', cargo_cert_no: '자격번호', cert_date: '취득일', car_name: '차량명', car_year: '연식', car_no: '차량번호',
+  files: '파일', start_date: '시작일', end_date: '종료일', enabled: '사용', notify: '알림', perms: '권한', rrn: '주민번호', path: '파일', camp: '캠프', teams_room: '팀즈방',
+  scope: '관리범위', company_ids: '관리업체', is_super: '총관리자', login_id: '아이디', decided_at: '처리', decided_by: '처리자', sort: '순서' };
+function atText(t) { if (!t) return ''; var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function audText(table, id) {
+  var a = S.audit[table + ':' + id]; if (!a) return '';
+  var out = [];
+  if (a.c_name) out.push('등록 ' + a.c_name + ' ' + atText(a.c_at));
+  if (a.u_name) {
+    var f = (a.u_fields || []).map(function (k) { return FIELD_KO[k] || k; }).filter(function (x, i, arr) { return arr.indexOf(x) === i; });
+    out.push('수정 ' + a.u_name + ' ' + atText(a.u_at) + (f.length ? ' (' + f.slice(0, 4).join(', ') + (f.length > 4 ? ' 외' : '') + ')' : ''));
+  }
+  return out.join(' · ');
+}
+var ADMIN_FN = SB_URL + '/functions/v1/admin-accounts';
+async function adminFn(body) {
+  try { var r = await fetch(ADMIN_FN, { method: 'POST', headers: await pushHeaders(), body: JSON.stringify(body) }); var j = await r.json(); if (!r.ok && !j.error) j.error = 'HTTP ' + r.status; return j; }
+  catch (e) { return { error: '서버에 연결하지 못했어요' }; }
+}
+async function changeMyPw() {
+  var f = S.accPw; f.err = '';
+  if (!f.cur) { f.err = '지금 비밀번호를 입력해 주세요'; return; }
+  if (f.next.length < 6) { f.err = '새 비밀번호는 6자리 이상으로 정해 주세요'; return; }
+  if (f.next !== f.next2) { f.err = '새 비밀번호 두 칸이 서로 달라요'; return; }
+  await run(async function () {
+    var u = (await sb.auth.getUser()).data.user;
+    var chk = await sb.auth.signInWithPassword({ email: u.email, password: f.cur });
+    if (chk.error) { f.err = '지금 비밀번호가 맞지 않아요'; return; }
+    var r = await sb.auth.updateUser({ password: f.next });
+    if (r.error) { f.err = '바꾸지 못했어요: ' + r.error.message; return; }
+    S.accPw = { cur: '', next: '', next2: '', err: '' }; flash('비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 써 주세요');
+  });
+}
+async function saveNewAdmin() {
+  var f = S.admForm; f.err = '';
+  if (!/^[0-9A-Za-z가-힣._-]{2,20}$/.test(f.login.trim())) { f.err = '아이디는 한글·영문·숫자 2~20자로 정해 주세요'; return; }
+  if (/^[0-9-]+$/.test(f.login.trim())) { f.err = '숫자만으로 된 아이디는 쓸 수 없어요 (기사 휴대폰 번호와 겹쳐요)'; return; }
+  if (!f.name.trim()) { f.err = '이름을 입력해 주세요'; return; }
+  if (f.pw.length < 6) { f.err = '비밀번호는 6자리 이상으로 정해 주세요'; return; }
+  await run(async function () {
+    var r = await adminFn({ action: 'create', login_id: f.login.trim(), name: f.name.trim(), password: f.pw, is_super: f.isSuper });
+    if (r.error) { f.err = r.error; return; }
+    S.admForm = null; await loadAdminInfo(); flash(f.name.trim() + ' 관리자 계정을 만들었어요');
+  });
+}
+async function resetAdminPw(a) {
+  var f = S.admReset; f.err = '';
+  if (f.pw.length < 6) { f.err = '비밀번호는 6자리 이상으로 정해 주세요'; return; }
+  await run(async function () {
+    var r = await adminFn({ action: 'reset_password', user_id: a.user_id, password: f.pw });
+    if (r.error) { f.err = r.error; return; }
+    S.admReset = null; flash(a.name + ' 비밀번호를 바꿨어요');
+  });
+}
+async function deleteAdmin(a) {
+  if (S.admDel !== a.user_id) { S.admDel = a.user_id; setTimeout(function () { if (S.admDel === a.user_id) S.admDel = null; }, 4000); return; }
+  S.admDel = null;
+  await run(async function () {
+    var r = await adminFn({ action: 'delete', user_id: a.user_id });
+    if (r.error) { flash(r.error); return; }
+    await loadAdminInfo(); flash(a.name + ' 관리자 계정을 지웠어요');
+  });
 }
 function openNoticeDetail(id) { S.noticeSel = id; S.noticeStatusOpen = false; S.noticeDelAsk = false; }
 async function loadNoticePeople(id) {
@@ -1933,7 +2081,7 @@ function docItems(docsMap, prefix, onSet) {
 function rowOf(d) {
   var n = docCount(d.id), rr = latestReduce(d.id);
   return {
-    name: d.name, rank: d.rank || '기사', initial: (d.name || '?').charAt(0), phone: d.phone,
+    id: d.id, name: d.name, rank: d.rank || '기사', initial: (d.name || '?').charAt(0), phone: d.phone,
     pending: d.status === '승인 대기', reduce: !!rr && rr.status === '요청',
     docText: '서류 ' + n + '/4', docStyle: { fontSize: '12px', fontWeight: 700, color: n === 4 ? '#15803D' : '#B91C1C' },
     open: function () { S.tab = 'settings'; S.adminView = 'detail'; S.selId = d.id; S.showRrn = false; S.mgrOpen = false; S.dx = null; S.ctrDel = null; }
@@ -2132,6 +2280,30 @@ function build() {
 
   return {
     busy: s.busy, splash: s.splash, splashOut: s.splashOut, appVersion: APP_VERSION,
+    isSuper: !!(s.adminMe && s.adminMe.is_super) && s.role === 'admin' && !s.mgrMode,
+    aud: function (t, id) { return (s.adminMe && s.adminMe.is_super && s.role === 'admin' && !s.mgrMode && id) ? audText(t, id) : ''; },
+    adminLabel: s.adminMe ? s.adminMe.name + ' ' + (s.adminMe.is_super ? '총관리자' : '관리자') : '관리자',
+    selIdRaw: s.selId,
+    sMyAcc: !isDriver && s.tab === 'settings' && s.adminView === 'myacc',
+    sAdmins: !isDriver && s.tab === 'settings' && s.adminView === 'admins' && !!(s.adminMe && s.adminMe.is_super),
+    hasAdminAcc: !!s.adminMe,
+    goMyAcc: function () { S.adminView = 'myacc'; S.accPw = { cur: '', next: '', next2: '', err: '' }; },
+    goAdmins: function () { S.adminView = 'admins'; S.admForm = null; S.admReset = null; S.admDel = null; run(loadAdminInfo); },
+    acc: s.adminMe ? { login: s.adminMe.login_id, name: s.adminMe.name, role: s.adminMe.is_super ? '총관리자' : '관리자', pw: s.accPw, err: s.accPw.err,
+      on: ['cur', 'next', 'next2'].reduce(function (o, k) { o[k] = function (e) { S.accPw[k] = e.target.value; S.accPw.err = ''; }; return o; }, {}), save: changeMyPw } : null,
+    adm: {
+      list: s.adminList.map(function (a) {
+        var isMe = a.user_id === s.uid, resetting = s.admReset && s.admReset.id === a.user_id;
+        return { id: a.user_id, name: a.name, login: a.login_id, role: a.is_super ? '총관리자' : '관리자', isSuper: a.is_super, isMe: isMe, since: dotD(a.created_at),
+          canDel: !isMe && a.login_id !== 'admin001', delAsk: s.admDel === a.user_id, resetting: resetting, resetPw: resetting ? s.admReset.pw : '', resetErr: resetting ? s.admReset.err : '',
+          aud: (s.adminMe && s.adminMe.is_super) ? audText('admin_accounts', a.user_id) : '',
+          openReset: function () { S.admReset = resetting ? null : { id: a.user_id, pw: '', err: '' }; },
+          onReset: function (e) { S.admReset.pw = e.target.value; S.admReset.err = ''; }, saveReset: function () { resetAdminPw(a); }, del: function () { deleteAdmin(a); } };
+      }),
+      form: s.admForm, open: function () { S.admForm = s.admForm ? null : { login: '', name: '', pw: '', isSuper: false, err: '' }; },
+      on: ['login', 'name', 'pw'].reduce(function (o, k) { o[k] = function (e) { S.admForm[k] = e.target.value; S.admForm.err = ''; }; return o; }, {}),
+      toggleSuper: function () { S.admForm.isSuper = !S.admForm.isSuper; }, save: saveNewAdmin
+    },
     isBoot: s.screen === 'boot', isLogin: s.screen === 'login', isSignup: s.screen === 'signup',
     isPick: s.screen === 'pick', isApp: s.screen === 'app' && (s.role === 'admin' ? !!s.company : !!meD),
 
@@ -2142,7 +2314,9 @@ function build() {
       S.loginErr = '';
       if (S.login.phone.trim().length < 3 || !S.login.pw) { S.loginErr = '아이디(휴대폰 번호)와 비밀번호를 입력해 주세요'; return; }
       run(async function () {
-        var r = await sb.auth.signInWithPassword({ email: loginEmail(S.login.phone), password: S.login.pw });
+        var id = S.login.phone.trim(), email = loginEmail(id);
+        if (/[^0-9\s-]/.test(id)) { var m = await sb.rpc('admin_login_email', { p_login: id }); if (!m.error && m.data) email = m.data; }
+        var r = await sb.auth.signInWithPassword({ email: email, password: S.login.pw });
         if (r.error) { S.loginErr = '아이디(휴대폰 번호) 또는 비밀번호가 맞지 않아요'; return; }
         S.login.pw = '';
         try { await afterAuth(r.data.user); } catch (e) { fail(e, '정보를 불러오지 못했어요'); }
@@ -2232,7 +2406,7 @@ function build() {
     showMeBadge: isDriver && s.tab !== 'home',
     showCoBadge: s.tab === 'home',
     headerTitleStyle: { margin: 0, fontSize: s.tab === 'home' ? '18px' : '22px', fontWeight: 800, color: '#0D278D', whiteSpace: 'nowrap' }, coInitial: (scopeName || '?').charAt(0),
-    headerTitle: s.tab === 'home' ? (isDriver ? (meD ? meD.name + ' ' + (meD.rank || '기사') + '님' : '홈') : '관리자') : titles[s.tab], isAdminRole: !isDriver, isDriverRole: isDriver, tabs: tabs,
+    headerTitle: s.tab === 'home' ? (isDriver ? (meD ? meD.name + ' ' + (meD.rank || '기사') + '님' : '홈') : (s.adminMe ? s.adminMe.name + ' ' + (s.adminMe.is_super ? '총관리자' : '관리자') : '관리자')) : titles[s.tab], isAdminRole: !isDriver, isDriverRole: isDriver, tabs: tabs,
     dHome: isDriver && s.tab === 'home', aHome: !isDriver && s.tab === 'home',
     lv: (function () { var id = (!isDriver && s.tab === 'settings' && s.adminView === 'detail' && s.selId) || (isDriver && s.tab === 'me' && s.meSub === 'info' && meD && meD.id); return id ? lvView(id) : null; })(),
     ctr: (function () {
