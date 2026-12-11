@@ -1054,21 +1054,25 @@ a{color:#1E4FD8;text-decoration:none}
                 <div style="background: #FEF2F2; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column"><span style="font-size: 11px; color: #64748B">차감 합계</span><span style="font-size: 15px; font-weight: 800; color: #B91C1C">{{ v.setInfo.totalDed }}</span></div>
                 <div style="background: #EEF2FF; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column"><span style="font-size: 11px; color: #64748B">지급 예정</span><span style="font-size: 15px; font-weight: 800; color: #1E3A8A">{{ v.setInfo.totalPay }}</span></div>
               </div>
-              <button v-if="!v.setInfo.empty" type="button" @click="v.openBulk" style="min-height: 46px; border: none; border-radius: 12px; background: #B91C1C; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">{{ v.bulk ? '일괄 차감 닫기' : '일괄 차감 (여러 기사 한 번에)' }}</button>
+              <div v-if="!v.setInfo.empty" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px">
+                <button type="button" @click="v.openBulk" :style="{ minHeight: '46px', border: v.bulkMode === 'all' ? '2px solid #7F1D1D' : 'none', borderRadius: '12px', background: '#B91C1C', color: '#FFFFFF', fontFamily: 'inherit', fontSize: '15px', fontWeight: 800, cursor: 'pointer' }">{{ v.bulkMode === 'all' ? '일괄 차감 닫기' : '일괄 차감' }}</button>
+                <button type="button" @click="v.openDayDed" :style="{ minHeight: '46px', border: '2px solid #B91C1C', borderRadius: '12px', background: v.bulkMode === 'day' ? '#FEE2E2' : '#FFFFFF', color: '#B91C1C', fontFamily: 'inherit', fontSize: '15px', fontWeight: 800, cursor: 'pointer' }">{{ v.bulkMode === 'day' ? '근무일자별 차감 닫기' : '근무일자별 차감' }}</button>
+              </div>
               <div v-if="v.bulk" style="display: flex; flex-direction: column; gap: 8px; background: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 14px; padding: 12px">
+                <span style="font-size: 15px; font-weight: 800; color: #7F1D1D">{{ v.bulk.title }}</span>
                 <span style="font-size: 14px; font-weight: 800; color: #7F1D1D">1) 차감 항목</span>
                 <div style="display: flex; flex-wrap: wrap; gap: 6px"><button v-for="t in v.bulk.types" :key="t.id" type="button" @click="t.pick" :style="t.style">{{ t.name }}</button></div>
                 <div style="display: flex; gap: 8px">
-                  <input type="text" inputmode="numeric" :value="v.bulk.amount" @input="v.bulk.onAmount" placeholder="1명당 금액(원)" aria-label="일괄 차감 금액" style="flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 10px; font-family: inherit; font-size: 15px">
+                  <input type="text" inputmode="numeric" :value="v.bulk.amount" @input="v.bulk.onAmount" :placeholder="v.bulk.perDay ? '근무 1일당 금액(원)' : '1명당 금액(원)'" aria-label="일괄 차감 금액" style="flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 10px; font-family: inherit; font-size: 15px">
                   <input type="text" :value="v.bulk.memo" @input="v.bulk.onMemo" placeholder="메모(선택)" aria-label="일괄 차감 메모" style="flex: 1.2; min-width: 0; min-height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 10px; font-family: inherit; font-size: 15px">
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 14px; font-weight: 800; color: #7F1D1D; flex: 1">2) 기사 선택 ({{ v.bulk.n }}명)</span>
                   <button type="button" @click="v.bulk.toggleAll" style="min-height: 36px; padding: 0 12px; border: 1px solid #B91C1C; border-radius: 999px; background: #FFFFFF; color: #B91C1C; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{ v.bulk.all ? '전체 해제' : '전체 선택' }}</button></div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px">
-                  <button v-for="d in v.bulk.drivers" :key="d.id" type="button" @click="d.toggle" :aria-pressed="d.on ? 'true' : 'false'" :style="d.style"><span :style="{ width: '20px', height: '20px', flex: 'none', borderRadius: '6px', border: '2px solid #B91C1C', background: d.on ? '#B91C1C' : '#FFFFFF', color: '#FFFFFF', fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center' }">{{ d.on ? '✓' : '' }}</span>{{ d.name }}</button>
+                  <button v-for="d in v.bulk.drivers" :key="d.id" type="button" @click="d.toggle" :aria-pressed="d.on ? 'true' : 'false'" :style="d.style"><span :style="{ width: '20px', height: '20px', flex: 'none', borderRadius: '6px', border: '2px solid #B91C1C', background: d.on ? '#B91C1C' : '#FFFFFF', color: '#FFFFFF', fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center' }">{{ d.on ? '✓' : '' }}</span><span style="display: flex; flex-direction: column; min-width: 0"><span>{{ d.name }}</span><span v-if="d.sub" style="font-size: 12px; font-weight: 700; color: #7F1D1D">{{ d.sub }}</span></span></button>
                 </div>
                 <span v-if="v.bulk.err" role="alert" style="font-size: 13px; font-weight: 700; color: #B91C1C">{{ v.bulk.err }}</span>
-                <button type="button" @click="v.bulk.save" style="min-height: 48px; border: none; border-radius: 12px; background: #B91C1C; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">{{ v.bulk.n }}명에게 {{ v.bulk.name || '항목' }} 일괄 차감</button>
+                <button type="button" @click="v.bulk.save" style="min-height: 48px; border: none; border-radius: 12px; background: #B91C1C; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">{{ v.bulk.n }}명에게 {{ v.bulk.name || '항목' }} {{ v.bulk.perDay ? '근무일자별' : '일괄' }} 차감 (합계 {{ v.bulk.totText }})</button>
               </div>
               <span v-if="v.setInfo.empty" style="font-size: 13px; color: #64748B">이 달에 배정된 배차가 없어요</span>
               <div v-for="r in v.setInfo.rows" :key="r.id" style="border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px">
@@ -2003,7 +2007,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v30 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v31 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -3429,12 +3433,17 @@ function build() {
     bulk: s.bulkDed && s.settleInfo ? (function () {
       var b = s.bulkDed, rows = (s.settleInfo.ds || []).reduce(function (a, d) { if (a.indexOf(d.driver_id) < 0) a.push(d.driver_id); return a; }, []);
       var list = rows.map(function (id) { var dv = s.drivers.find(function (x) { return x.id === id; }); return { id: id, name: dv ? dv.name + ' ' + (dv.rank || '기사') : '(삭제된 기사)' }; }).sort(function (a, c) { return a.name.localeCompare(c.name, 'ko'); });
+      var wd = {}; (s.settleInfo.ds || []).forEach(function (d) { var k = d.ship_date || d.work_date; (wd[d.driver_id] = wd[d.driver_id] || {})[k] = 1; });
+      var daysOf = function (id) { return Object.keys(wd[id] || {}).sort(); }, perDay = b.mode === 'day';
       var n = list.filter(function (x) { return b.sel[x.id]; }).length, all = list.length && n === list.length;
-      return { name: b.name, amount: b.amount, memo: b.memo, err: b.err, n: n, all: all,
+      var tot = list.filter(function (x) { return b.sel[x.id]; }).reduce(function (a, x) { return a + (perDay ? daysOf(x.id).length * (+b.amount || 0) : (+b.amount || 0)); }, 0);
+      return { name: b.name, amount: b.amount, memo: b.memo, err: b.err, n: n, all: all, perDay: perDay, totText: won(tot) + '원',
+        title: perDay ? '근무일자별 차감 (1일당 금액 × 근무일수)' : '일괄 차감 (1명당 같은 금액)',
         types: s.settleInfo.types.map(function (t) { var on = b.name === t.name; return { id: t.id, name: t.name,
           style: { minHeight: '38px', padding: '0 12px', borderRadius: '10px', border: on ? '2px solid #1E4FD8' : '1px solid #D1D5DB', background: on ? '#EEF2FF' : '#FFFFFF', color: on ? '#1E3A8A' : '#374151', fontFamily: 'inherit', fontSize: '14px', fontWeight: 700, cursor: 'pointer' },
           pick: function () { S.bulkDed.name = t.name; if (t.default_amount && !S.bulkDed.amount) S.bulkDed.amount = String(t.default_amount); } }; }),
-        drivers: list.map(function (x) { var on = !!b.sel[x.id]; return { id: x.id, name: x.name, on: on,
+        drivers: list.map(function (x) { var on = !!b.sel[x.id], dn = daysOf(x.id).length; return { id: x.id, name: x.name, on: on,
+          sub: perDay ? '근무 ' + dn + '일' + (+b.amount ? ' × ' + won(b.amount) + ' = ' + won(dn * b.amount) + '원' : '') : '',
           style: { display: 'flex', alignItems: 'center', gap: '10px', minHeight: '44px', padding: '0 12px', borderRadius: '10px', border: on ? '2px solid #B91C1C' : '1px solid #E5E7EB', background: on ? '#FEF2F2' : '#FFFFFF', fontFamily: 'inherit', fontSize: '15px', fontWeight: 700, color: '#111827', cursor: 'pointer', textAlign: 'left' },
           toggle: function () { S.bulkDed.sel[x.id] = !S.bulkDed.sel[x.id]; } }; }),
         toggleAll: function () { var v2 = !all; list.forEach(function (x) { S.bulkDed.sel[x.id] = v2; }); },
@@ -3446,13 +3455,23 @@ function build() {
           if (!ids.length) { f.err = '차감할 기사를 골라 주세요'; return; }
           run(async function () {
             try {
-              await q(sb.from('settle_deductions').insert(ids.map(function (id) { return { company_id: S.company, driver_id: id, month: S.settleMonth, name: f.name, amount: +f.amount, memo: f.memo.trim() }; })));
-              S.bulkDed = null; await loadSettleInfo(); flash('기사 ' + ids.length + '명에게 ' + f.name + ' ' + won(f.amount) + '원씩 차감했어요');
+              var rows = ids.map(function (id) {
+                if (!perDay) return { company_id: S.company, driver_id: id, month: S.settleMonth, name: f.name, amount: +f.amount, memo: f.memo.trim() };
+                var ds2 = daysOf(id);
+                return { company_id: S.company, driver_id: id, month: S.settleMonth, name: f.name, amount: ds2.length * (+f.amount), per_day: +f.amount, days: ds2.length, work_dates: ds2,
+                  memo: ('근무 ' + ds2.length + '일 × ' + won(f.amount) + '원' + (f.memo.trim() ? ' · ' + f.memo.trim() : '')) };
+              }).filter(function (r) { return r.amount > 0; });
+              if (!rows.length) { S.bulkDed.err = '고른 기사들의 이 달 근무일이 없어요'; return; }
+              await q(sb.from('settle_deductions').insert(rows));
+              S.bulkDed = null; await loadSettleInfo();
+              flash(perDay ? '기사 ' + rows.length + '명에게 근무일자별 ' + f.name + ' 차감했어요 (합계 ' + won(rows.reduce(function (a, r) { return a + r.amount; }, 0)) + '원)' : '기사 ' + ids.length + '명에게 ' + f.name + ' ' + won(f.amount) + '원씩 차감했어요');
             } catch (e) { fail(e, '저장하지 못했어요'); }
           });
         } };
     })() : null,
-    openBulk: function () { S.dedForm = null; S.bulkDed = S.bulkDed ? null : { name: '', amount: '', memo: '', sel: {}, err: '' }; },
+    openBulk: function () { S.dedForm = null; S.bulkDed = S.bulkDed && S.bulkDed.mode !== 'day' ? null : { mode: 'all', name: '', amount: '', memo: '', sel: {}, err: '' }; },
+    openDayDed: function () { S.dedForm = null; S.bulkDed = S.bulkDed && S.bulkDed.mode === 'day' ? null : { mode: 'day', name: '', amount: '', memo: '', sel: {}, err: '' }; },
+    bulkMode: s.bulkDed ? s.bulkDed.mode : '',
     onDed: { amount: function (e) { S.dedForm.amount = digits(e.target.value); }, memo: function (e) { S.dedForm.memo = e.target.value; } },
     saveDed: function () {
       var f = S.dedForm; if (!f.name) { f.err = '차감 항목을 골라 주세요'; return; }
