@@ -1,7 +1,10 @@
 // 진양 기사앱 서비스워커: 항상 최신 버전을 먼저 받고, 인터넷이 끊기면 저장해 둔 화면을 보여줘요.
-var CACHE = 'jinyang-app-v21';
+var CACHE = 'jinyang-app-v22';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
-self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
+self.addEventListener('activate', function (e) {
+  // 예전 버전 저장본은 지우기
+  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
+});
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   e.respondWith(
