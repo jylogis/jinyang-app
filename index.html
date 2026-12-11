@@ -72,7 +72,7 @@ a{color:#1E4FD8;text-decoration:none}
   animation:jySub 1.1s ease .75s both,jyShine 2.6s linear .9s infinite}
 .jy-line{width:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#DE0B0C,#FF7A45,transparent);animation:jyLine 1s cubic-bezier(.2,.7,.2,1) .6s forwards}
 .jy-logo-in{width:min(46vw,200px);height:auto;position:relative;animation:jyLogo 1.1s cubic-bezier(.2,.8,.2,1) both}
-.jy-name{font-size:clamp(17px,4.8vw,22px);font-weight:800;letter-spacing:.32em;padding-left:.32em;color:#0D278D;animation:jySub 1s ease .8s both}
+.jy-name{font-size:clamp(16px,4.6vw,22px);font-weight:800;letter-spacing:.2em;padding-left:.2em;white-space:nowrap;color:#0D278D;animation:jySub 1s ease .8s both}
 @keyframes jyLogo{0%{opacity:0;transform:scale(.6) rotate(-14deg)}60%{opacity:1;transform:scale(1.05) rotate(2deg)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.jy-logo-in,.jy-name,.jy-line{animation:none;opacity:1;width:120px}}
 .jy-glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(243,71,32,.10) 0%,rgba(243,71,32,0) 65%);animation:jyGlow 3s ease-in-out infinite}
@@ -1818,7 +1818,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v24 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v25 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
