@@ -294,7 +294,7 @@ a{color:#1E4FD8;text-decoration:none}
       <div style="display: flex; align-items: center; gap: 10px; min-width: 0; position: relative; z-index: 1">
         <span v-if="v.showCoBadge" class="jy-co" role="img" :aria-label="v.scopeName + ' 업체'"><span class="jy-co-t">{{ v.scopeName }}</span></span>
         <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
-          <span v-if="!v.showCoBadge" class="jy-brand" style="font-size: 12px; font-weight: 800; letter-spacing: .02em">{{ v.scopeName }}</span>
+          <span style="display: flex; align-items: baseline; gap: 6px"><span v-if="!v.showCoBadge" class="jy-brand" style="font-size: 12px; font-weight: 800; letter-spacing: .02em">{{ v.scopeName }}</span><span style="font-size: 11px; font-weight: 700; color: #94A3B8">{{ v.appVerShort }}</span></span>
           <h1 :style="v.headerTitleStyle">{{ v.headerTitle }}</h1>
         </div>
       </div>
@@ -1987,7 +1987,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v27 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v28 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2726,7 +2726,7 @@ function build() {
   function setF(obj, key, trans) { return function (e) { var v = e.target.value; obj[key] = trans ? trans(v) : v; }; }
 
   return {
-    busy: s.busy, splash: s.splash, splashOut: s.splashOut, appVersion: APP_VERSION,
+    busy: s.busy, splash: s.splash, splashOut: s.splashOut, appVersion: APP_VERSION, appVerShort: APP_VERSION.split(' ')[0],
     isSuper: !!(s.adminMe && s.adminMe.is_super) && s.role === 'admin' && !s.mgrMode,
     aud: function (t, id) { return (s.adminMe && s.adminMe.is_super && s.role === 'admin' && !s.mgrMode && id) ? audText(t, id) : ''; },
     adminLabel: s.adminMe ? s.adminMe.name + ' ' + (s.adminMe.is_super ? '총관리자' : '관리자') : '관리자',
@@ -3427,7 +3427,21 @@ Vue.createApp({
 }).mount('#app');
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      // 앱을 다시 볼 때마다 새 버전이 있는지 확인
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reg.update().catch(function () {}); });
+      setInterval(function () { reg.update().catch(function () {}); }, 30 * 60 * 1000);
+    }).catch(function () {});
+  });
+  // 새 버전이 설치되면 한 번 새로고침해서 바로 새 화면으로 (이미 열려 있던 앱도)
+  var hadCtrl = !!navigator.serviceWorker.controller, reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadCtrl) { hadCtrl = true; return; }
+    if (reloaded) return; reloaded = true;
+    if (S.busy || S.yimp || S.dispOpen || S.noticeOpen) { flash('새 버전이 나왔어요. 작업을 마친 뒤 앱을 다시 열면 적용돼요'); return; }
+    location.reload();
+  });
 }
 </script>
 </body>
