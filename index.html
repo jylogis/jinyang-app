@@ -467,7 +467,7 @@ a{color:#1E4FD8;text-decoration:none}
           </div>
 
           <template v-if="v.isAdminRole">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px">
+            <div v-if="v.showFee" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px">
               <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 12px; color: #4B5563">배차</span><span style="font-size: 18px; font-weight: 800">{{ v.dispStats.count }}건</span></div>
               <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 12px; color: #4B5563">완료</span><span style="font-size: 18px; font-weight: 800; color: #15803D">{{ v.dispStats.done }}건</span></div>
               <div v-if="v.dispStats.hasCbm" style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 12px; color: #4B5563">CBM 합계</span><span style="font-size: 18px; font-weight: 800; color: #0D278D">{{ v.dispStats.cbmText }}</span></div>
@@ -480,15 +480,6 @@ a{color:#1E4FD8;text-decoration:none}
             <template v-if="v.noRoutes"><p style="margin: 0; font-size: 13px; color: #92400E; background: #FEF3C7; border-radius: 12px; padding: 10px 12px">먼저 설정 → 노선 설정에서 노선을 만들어 주세요.</p></template>
           </template>
 
-          <div v-if="v.hasListToday && v.cbmByDriver.length" style="background: #FFFFFF; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
-            <span style="font-size: 14px; font-weight: 800; color: #0F172A">{{ v.isAdminRole ? '기사별 배차 · 합산 CBM' : '내 배차 · 합산 CBM' }}</span>
-            <div v-for="g in v.cbmByDriver" :key="g.key" style="display: flex; align-items: center; gap: 8px; min-height: 36px; border-top: 1px solid #EEF2F7; padding-top: 6px">
-              <span :style="{ fontSize: '15px', fontWeight: 800, color: g.none ? '#C2410C' : '#0F172A' }">{{ g.name }}</span>
-              <span style="font-size: 13px; color: #64748B">{{ g.count }}건</span>
-              <span style="margin-left: auto; font-size: 17px; font-weight: 800; color: #0D278D; font-variant-numeric: tabular-nums">{{ g.cbmText }} <span style="font-size: 12px; font-weight: 700; color: #64748B">CBM</span></span>
-            </div>
-          </div>
-
           <template v-if="!v.dispRows.length">
             <div style="background: #FFFFFF; border-radius: 16px; padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 14px; color: #4B5563"><span>{{ v.isAdminRole ? '이 날짜에 배차가 없어요' : '이 날짜에 내 배차가 없어요' }}</span></div>
           </template>
@@ -497,7 +488,8 @@ a{color:#1E4FD8;text-decoration:none}
             <button type="button" @click="d.toggle" :aria-expanded="d.isOpen ? 'true' : 'false'" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 12px 14px; border: none; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
               <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
                 <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
-                  <span class="jy-pill" :style="d.badgeStyle">{{ d.badgeText }}</span>
+                  <span v-if="d.isList && d.assigned" :style="{ fontSize: 'clamp(18px, 5vw, 21px)', fontWeight: 800, color: d.mine ? '#E2361A' : '#0D278D', marginRight: '4px', lineHeight: 1.2 }">{{ d.driverNameOnly }}</span>
+                  <span v-else class="jy-pill" :style="d.badgeStyle">{{ d.badgeText }}</span>
                   <span v-if="d.reqCount" class="jy-pill" style="background: #FEE2E2; color: #B91C1C; padding: 4px 10px">신청 {{ d.reqCount }}명</span>
                   <span v-if="d.myReqPending" class="jy-pill" style="background: #DBEAFE; color: #1D4ED8; padding: 4px 10px">신청함 · 대기</span>
                   <template v-if="d.isList">
@@ -508,8 +500,7 @@ a{color:#1E4FD8;text-decoration:none}
                 </span>
                 <span v-if="!d.isList" style="font-size: 16px; font-weight: 800; color: #0F172A; line-height: 1.35; word-break: keep-all">{{ d.route }}</span>
                 <template v-else>
-                  <span style="font-size: 15px; font-weight: 800; color: #0F172A; line-height: 1.45; word-break: keep-all">{{ d.storeLine }}</span>
-                  <span style="font-size: 12px; font-weight: 700; color: #475569">{{ d.shipText }}<template v-if="d.loadNote"> · {{ d.loadNote }}</template></span>
+                  <span style="font-size: 16px; font-weight: 800; color: #0F172A; line-height: 1.45; word-break: keep-all">{{ d.storeLine }}</span>
                 </template>
                 <span v-if="v.aud('dispatches', d.id)" class="jy-aud">{{ v.aud('dispatches', d.id) }}</span>
                 <span v-if="d.memo" style="font-size: 12px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ d.memo }}</span>
@@ -545,19 +536,20 @@ a{color:#1E4FD8;text-decoration:none}
 
                 <div v-if="d.listDriverNote" style="font-size: 12px; color: #92400E; background: #FFFBEB; border-radius: 10px; padding: 6px 10px">{{ d.listDriverNote }}</div>
                 <div v-if="d.isList" style="display: flex; flex-direction: column; gap: 8px">
+                  <span style="font-size: 12px; font-weight: 700; color: #475569">{{ d.shipText }}<template v-if="d.loadNote"> · {{ d.loadNote }}</template></span>
                   <span style="font-size: 12px; font-weight: 800; color: #475569">매장별 배송 ({{ d.stops.length }}곳 · 합산 {{ d.cbmText }} CBM)</span>
                   <div v-for="st in d.stops" :key="st.id" :style="st.boxStyle">
                     <div style="display: flex; align-items: flex-start; gap: 8px">
                       <span style="flex: none; width: 26px; height: 26px; border-radius: 13px; background: #0D278D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ st.no }}</span>
-                      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                      <span style="flex: 1; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px">
                         <span style="font-size: 16px; font-weight: 800; color: #0F172A; word-break: keep-all">{{ st.store }}</span>
-                        <span style="font-size: 12px; color: #475569">{{ st.time || '시간 미정' }} · {{ st.shift }} · {{ st.kind }}<template v-if="d.ton"> · {{ d.ton }}</template></span>
+                        <span v-if="st.arrive" style="font-size: 13px; font-weight: 700; color: #C2410C; white-space: nowrap">{{ st.arrive }}</span>
                       </span>
                       <span style="flex: none; text-align: right; line-height: 1.1"><span style="display: block; font-size: 16px; font-weight: 800; color: #0D278D; font-variant-numeric: tabular-nums">{{ st.cbm }}</span><span style="font-size: 10px; font-weight: 800; color: #64748B">CBM</span></span>
                     </div>
                     <div v-if="d.assigned" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
                       <div v-for="x in st.steps" :key="x.key" style="display: flex; flex-direction: column; gap: 2px">
-                        <button type="button" @click="x.stamp" :disabled="!x.canTap" :aria-label="st.store + ' ' + x.label" :style="x.style"><span style="font-size: 12px; font-weight: 800">{{ x.label }}</span><span :style="x.textStyle">{{ x.text }}</span></button>
+                        <button type="button" @click="x.stamp" :disabled="!x.canTap" :aria-label="st.store + ' ' + x.label" :style="x.style"><span style="font-size: 13px; font-weight: 800">{{ x.btnText }}</span><span v-if="x.has" style="font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums">{{ x.text }}</span></button>
                         <button v-if="x.has && v.canClear" type="button" @click="x.clear" style="min-height: 26px; border: none; background: transparent; font-family: inherit; font-size: 11px; color: #64748B; text-decoration: underline; cursor: pointer">기록 취소</button>
                       </div>
                     </div>
@@ -1062,6 +1054,22 @@ a{color:#1E4FD8;text-decoration:none}
                 <div style="background: #FEF2F2; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column"><span style="font-size: 11px; color: #64748B">차감 합계</span><span style="font-size: 15px; font-weight: 800; color: #B91C1C">{{ v.setInfo.totalDed }}</span></div>
                 <div style="background: #EEF2FF; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column"><span style="font-size: 11px; color: #64748B">지급 예정</span><span style="font-size: 15px; font-weight: 800; color: #1E3A8A">{{ v.setInfo.totalPay }}</span></div>
               </div>
+              <button v-if="!v.setInfo.empty" type="button" @click="v.openBulk" style="min-height: 46px; border: none; border-radius: 12px; background: #B91C1C; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">{{ v.bulk ? '일괄 차감 닫기' : '일괄 차감 (여러 기사 한 번에)' }}</button>
+              <div v-if="v.bulk" style="display: flex; flex-direction: column; gap: 8px; background: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 14px; padding: 12px">
+                <span style="font-size: 14px; font-weight: 800; color: #7F1D1D">1) 차감 항목</span>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px"><button v-for="t in v.bulk.types" :key="t.id" type="button" @click="t.pick" :style="t.style">{{ t.name }}</button></div>
+                <div style="display: flex; gap: 8px">
+                  <input type="text" inputmode="numeric" :value="v.bulk.amount" @input="v.bulk.onAmount" placeholder="1명당 금액(원)" aria-label="일괄 차감 금액" style="flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 10px; font-family: inherit; font-size: 15px">
+                  <input type="text" :value="v.bulk.memo" @input="v.bulk.onMemo" placeholder="메모(선택)" aria-label="일괄 차감 메모" style="flex: 1.2; min-width: 0; min-height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 10px; font-family: inherit; font-size: 15px">
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 14px; font-weight: 800; color: #7F1D1D; flex: 1">2) 기사 선택 ({{ v.bulk.n }}명)</span>
+                  <button type="button" @click="v.bulk.toggleAll" style="min-height: 36px; padding: 0 12px; border: 1px solid #B91C1C; border-radius: 999px; background: #FFFFFF; color: #B91C1C; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{ v.bulk.all ? '전체 해제' : '전체 선택' }}</button></div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px">
+                  <button v-for="d in v.bulk.drivers" :key="d.id" type="button" @click="d.toggle" :aria-pressed="d.on ? 'true' : 'false'" :style="d.style"><span :style="{ width: '20px', height: '20px', flex: 'none', borderRadius: '6px', border: '2px solid #B91C1C', background: d.on ? '#B91C1C' : '#FFFFFF', color: '#FFFFFF', fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center' }">{{ d.on ? '✓' : '' }}</span>{{ d.name }}</button>
+                </div>
+                <span v-if="v.bulk.err" role="alert" style="font-size: 13px; font-weight: 700; color: #B91C1C">{{ v.bulk.err }}</span>
+                <button type="button" @click="v.bulk.save" style="min-height: 48px; border: none; border-radius: 12px; background: #B91C1C; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">{{ v.bulk.n }}명에게 {{ v.bulk.name || '항목' }} 일괄 차감</button>
+              </div>
               <span v-if="v.setInfo.empty" style="font-size: 13px; color: #64748B">이 달에 배정된 배차가 없어요</span>
               <div v-for="r in v.setInfo.rows" :key="r.id" style="border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px">
                 <div style="display: flex; align-items: center; gap: 8px">
@@ -1472,7 +1480,7 @@ a{color:#1E4FD8;text-decoration:none}
         <h2 id="yi-title" style="margin: 0; font-size: 19px; font-weight: 800; flex: 1">용차리스트 올리기</h2>
         <button type="button" @click="v.closeYimp" aria-label="닫기" style="width: 44px; height: 44px; border: none; background: transparent; font-size: 22px; cursor: pointer; color: #475569">✕</button>
       </div>
-      <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">다이소에서 받은 엑셀을 골라 주세요. 여러 파일·여러 시트를 한 번에 올려도 시트 1장을 하루치 리스트 1개로 봐요. 같은 날짜를 다시 올리면 새 파일로 바꿔요.</p>
+      <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">다이소에서 받은 엑셀을 골라 주세요. 여러 파일·여러 시트를 한 번에 올려도 시트 1장을 하루치 리스트 1개로 봐요. 배차가 바뀌어 같은 날짜를 다시 올리면, 기존과 비교해서 바뀐 배차만 반영해요.</p>
       <label style="position: relative; display: flex; align-items: center; justify-content: center; min-height: 56px; border: 2px dashed #94A3B8; border-radius: 14px; background: #FFFFFF; font-size: 15px; font-weight: 800; color: #1E3A8A; cursor: pointer">
         {{ v.yimp.reading ? '엑셀 읽는 중…' : (v.yimp.has ? '다른 파일 고르기' : '엑셀 파일 고르기') }}
         <input type="file" accept=".xlsx,.xls" multiple @change="v.pickYongcha" style="position: absolute; width: 1px; height: 1px; opacity: 0">
@@ -1495,12 +1503,17 @@ a{color:#1E4FD8;text-decoration:none}
           <span style="font-size: 12px; color: #475569">{{ l.outText }}</span>
           <span style="font-size: 12px; color: #475569">{{ l.drvText }}</span>
           <span v-for="w in l.warn" :key="w" style="font-size: 12px; font-weight: 700; color: #C2410C; background: #FFF7ED; border-radius: 8px; padding: 6px 8px">{{ w }}</span>
-          <span v-if="l.exists" style="font-size: 12px; font-weight: 700; color: #92400E; background: #FEF3C7; border-radius: 8px; padding: 6px 8px">이미 올린 날짜예요. 저장하면 이 파일로 바꿔요 (그날 배차·기록이 새로 만들어져요)</span>
+          <div v-if="l.diff" style="display: flex; flex-direction: column; gap: 4px; background: #FEF3C7; border-radius: 8px; padding: 8px 10px">
+            <span style="font-size: 12px; font-weight: 800; color: #92400E">{{ l.diff.head }}</span>
+            <span v-if="l.diff.none" style="font-size: 12px; color: #92400E">바뀐 게 없어서 저장하지 않아요</span>
+            <span v-for="(t, k) in l.diff.lines" :key="k" style="font-size: 12px; color: #7C2D12; line-height: 1.5">{{ t }}</span>
+            <span v-if="!l.diff.none" style="font-size: 11px; color: #92400E">바뀐 배차만 고치고, 그대로인 배차의 기사 배정·입차 기록·배송료는 그대로 둬요</span>
+          </div>
         </div>
       </template>
       <span v-if="v.yimp.err" role="alert" style="font-size: 13px; font-weight: 700; color: #B91C1C">{{ v.yimp.err }}</span>
       <span v-if="v.yimp.progress" style="font-size: 13px; font-weight: 700; color: #1E3A8A">{{ v.yimp.progress }}</span>
-      <button v-if="v.yimp.has" type="button" @click="v.yimp.save" :disabled="!v.yimp.count" style="min-height: 54px; border: none; border-radius: 14px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer">리스트 {{ v.yimp.count }}개 · 배차 {{ v.yimp.runs }}건 넣기</button>
+      <button v-if="v.yimp.has" type="button" @click="v.yimp.save" :disabled="!v.yimp.count" style="min-height: 54px; border: none; border-radius: 14px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer">리스트 {{ v.yimp.count }}개 · 배차 {{ v.yimp.runs }}건 반영하기</button>
     </div>
   </div>
 </template>
@@ -1929,7 +1942,7 @@ var S = Vue.reactive({
   addCoOpen: false, addCoName: '',
   splash: true, splashOut: false,
   adminMe: null, adminList: [], audit: {}, accPw: { cur: '', next: '', next2: '', err: '' }, admForm: null, admReset: null, admDel: null,
-  stops: [], dfees: {}, rfees: {}, yimp: null, settle: null, settleInfo: null, settleMonth: iso(addDays(new Date(today0().getFullYear(), today0().getMonth(), 1), -1)).slice(0, 7), dedForm: null, dedDel: null, dtypeName: '', setFilter: '',
+  stops: [], dfees: {}, rfees: {}, yimp: null, settle: null, settleInfo: null, settleMonth: iso(addDays(new Date(today0().getFullYear(), today0().getMonth(), 1), -1)).slice(0, 7), dedForm: null, dedDel: null, bulkDed: null, dtypeName: '', setFilter: '',
   routes: [], dispatches: [], dreqs: [], dispDate: iso(today0()), dispSel: null, delAsk: null, reqArm: null,
   dispOpen: false, dispErr: '', dispForm: { id: null, work_date: iso(today0()), route_id: '', driver_id: '', fee: '', memo: '' },
   routeForm: { id: null, name: '', fee: '', memo: '' }, routeErr: '', routeDel: null,
@@ -1990,7 +2003,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v29 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v30 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2124,7 +2137,7 @@ async function pickYongcha(e) {
   S.yimp = { lists: [], auto: true, err: '', reading: true };
   try {
     var have = await q(sb.from('yongcha_lists').select('id,list_date').eq('company_id', S.company));
-    var haveSet = {}; have.forEach(function (x) { haveSet[x.list_date] = true; });
+    var haveMap = {}; have.forEach(function (x) { haveMap[x.list_date] = x.id; });
     var lists = [], prev = '';
     for (var i = 0; i < files.length; i++) {
       var wb = await readBook(files[i]);
@@ -2133,20 +2146,93 @@ async function pickYongcha(e) {
         if (!p.runs.length) return;
         var d = p.mmdd ? mmddToIso(p.mmdd) : '', warn = [];
         if (!d) { d = prev ? nextWork(prev) : ''; warn.push('제목에 날짜가 없어 앞 리스트 다음 날로 넣었어요. 맞는지 확인해 주세요'); }
-        else if (prev && d <= prev) { warn.push('제목 날짜(' + p.mmdd + ')가 앞 리스트보다 빨라 ' + (prev ? nextWork(prev).slice(5).replace('-', '') : '') + '로 바꿨어요. 맞는지 확인해 주세요'); d = nextWork(prev); }
+        else if (prev && d <= prev) { warn.push('제목 날짜(' + p.mmdd + ')가 앞 리스트보다 빨라 ' + nextWork(prev).slice(5).replace('-', '') + '로 바꿨어요. 맞는지 확인해 주세요'); d = nextWork(prev); }
         if (d) prev = d;
         var nStores = p.runs.reduce(function (a, r) { return a + r.stores.length; }, 0);
         lists.push({ key: files[i].name + '/' + nm, src: (files.length > 1 || wb.SheetNames.length > 1) ? files[i].name.replace(/\.xlsx?$/i, '') + ' · ' + nm : files[i].name, title: p.title, date: d, runs: p.runs, nStores: nStores,
-          cbm: p.runs.reduce(function (a, r) { return a + r.total_cbm; }, 0), warn: warn, include: true, exists: !!haveSet[d] });
+          cbm: p.runs.reduce(function (a, r) { return a + r.total_cbm; }, 0), warn: warn, include: true, exists: !!haveMap[d], diff: null });
       });
     }
-    S.yimp = { lists: lists, auto: true, err: lists.length ? '' : '용차리스트 형식의 시트를 찾지 못했어요', reading: false };
+    for (var k = 0; k < lists.length; k++) await diffList(lists[k], haveMap);
+    S.yimp = { lists: lists, auto: true, err: lists.length ? '' : '용차리스트 형식의 시트를 찾지 못했어요', reading: false, haveMap: haveMap };
   } catch (err) { console.error(err); S.yimp = { lists: [], auto: true, err: '엑셀 파일을 읽지 못했어요', reading: false }; }
+}
+// 이미 올린 날짜면: 기존 배차와 비교해서 바뀐 것만 골라 둠
+function runLabel(rn) { return rn.cha + ' ' + rn.shift + ' ' + rn.stores.map(function (x) { return x.store; }).join('→'); }
+async function diffList(l, haveMap) {
+  l.exists = !!haveMap[l.date]; l.diff = null;
+  if (!l.exists) return;
+  var ds = await q(sb.from('dispatches').select('*').eq('list_id', haveMap[l.date]).order('seq'));
+  var ids = ds.map(function (d) { return d.id; }), st = [];
+  for (var i = 0; i < ids.length; i += 150) st = st.concat(await q(sb.from('dispatch_stops').select('*').in('dispatch_id', ids.slice(i, i + 150)).order('seq')));
+  var old = ds.map(function (d) { var ss = st.filter(function (x) { return x.dispatch_id === d.id; }); return { d: d, stops: ss, set: ss.map(function (x) { return x.store; }).slice().sort().join('|') }; });
+  var pool = old.slice(), pairs = [], added = [];
+  l.runs.forEach(function (rn) { rn._set = rn.stores.map(function (x) { return x.store; }).slice().sort().join('|'); });
+  // 1) 매장 묶음이 똑같은 것끼리
+  l.runs.forEach(function (rn) {
+    var i = pool.findIndex(function (o) { return o.set === rn._set && o.d.shift === rn.shift; });
+    if (i < 0) i = pool.findIndex(function (o) { return o.set === rn._set; });
+    if (i >= 0) { pairs.push([rn, pool.splice(i, 1)[0]]); rn._done = 1; }
+  });
+  // 2) 매장이 일부 바뀐 것 (같은 주/야간, 겹치는 매장이 가장 많은 것)
+  l.runs.forEach(function (rn) {
+    if (rn._done) return;
+    var best = -1, bn = 0;
+    pool.forEach(function (o, i) {
+      if (o.d.shift !== rn.shift) return;
+      var n = rn.stores.filter(function (x) { return o.stops.some(function (y) { return y.store === x.store; }); }).length;
+      if (n > bn) { bn = n; best = i; }
+    });
+    if (best >= 0) { pairs.push([rn, pool.splice(best, 1)[0]]); rn._done = 1; } else added.push(rn);
+  });
+  var same = 0, changed = [];
+  pairs.forEach(function (pr) {
+    var rn = pr[0], o = pr[1], d = o.d, ch = [];
+    if (d.list_driver !== rn.driver) ch.push('기사 ' + (d.list_driver || '없음') + ' → ' + (rn.driver || '없음'));
+    if (Math.abs(Number(d.total_cbm || 0) - rn.total_cbm) > 0.005) ch.push('CBM ' + cbm2(d.total_cbm) + ' → ' + cbm2(rn.total_cbm));
+    if (d.cha !== rn.cha) ch.push('차수 ' + d.cha + ' → ' + rn.cha);
+    if (d.shift !== rn.shift) ch.push(d.shift + ' → ' + rn.shift);
+    if ((d.ton || '') !== (rn.ton || '')) ch.push('톤수 ' + (d.ton || '-') + ' → ' + (rn.ton || '-'));
+    if ((d.load_note || '') !== (rn.load_note || '')) ch.push('상차 ' + (d.load_note || '-') + ' → ' + (rn.load_note || '-'));
+    var oldNames = o.stops.map(function (x) { return x.store; }), newNames = rn.stores.map(function (x) { return x.store; });
+    var plus = newNames.filter(function (x) { return oldNames.indexOf(x) < 0; }), minus = oldNames.filter(function (x) { return newNames.indexOf(x) < 0; });
+    if (plus.length) ch.push('매장 추가 ' + plus.join(', '));
+    if (minus.length) ch.push('매장 빠짐 ' + minus.join(', '));
+    if (!plus.length && !minus.length && oldNames.join('|') !== newNames.join('|')) ch.push('매장 순서 변경');
+    rn.stores.forEach(function (x) {
+      var y = o.stops.find(function (z) { return z.store === x.store; }); if (!y) return;
+      if ((y.time_text || '') !== (x.note || '')) ch.push(x.store + ' 시간 ' + (y.time_text || '-') + ' → ' + (x.note || '-'));
+      else if (Math.abs(Number(y.cbm || 0) - x.cbm) > 0.005 && !ch.some(function (c) { return c.indexOf('CBM') === 0; })) ch.push(x.store + ' CBM ' + cbm2(y.cbm) + ' → ' + cbm2(x.cbm));
+    });
+    if (ch.length) changed.push({ rn: rn, o: o, text: runLabel(rn) + ' — ' + ch.join(', ') }); else same++;
+  });
+  var removed = pool.map(function (o) {
+    var rec = !!(o.d.arrive_at || o.d.pickup_at || o.d.done_at || o.stops.some(function (x) { return x.arrive_at || x.pickup_at || x.done_at; }));
+    return { o: o, rec: rec, text: o.d.cha + ' ' + o.d.shift + ' ' + o.stops.map(function (x) { return x.store; }).join('→') + (o.d.list_driver ? ' (' + o.d.list_driver + ')' : '') + (rec ? ' — 이미 기록이 있어 지우지 않고 "리스트에서 빠짐" 표시만 해요' : '') };
+  });
+  l.diff = { same: same, changed: changed, added: added, removed: removed, listId: haveMap[l.date] };
+  if (!changed.length && !added.length && !removed.length) l.include = false;
 }
 function matchDriver(name, cid) {
   if (!name) return null;
   var c = S.drivers.filter(function (d) { return d.name === name && d.company_id === cid; });
   return c.length === 1 ? c[0].id : null;
+}
+function runRow(rn, l, cid, out, listId, seq, drv) {
+  return { company_id: cid, route_id: null, route_name: rn.cha + ' ' + rn.shift + ' · ' + rn.stores[0].store + (rn.stores.length > 1 ? ' 외 ' + (rn.stores.length - 1) + '곳' : ''),
+    driver_id: drv, work_date: l.date, memo: '', list_id: listId, seq: seq, cha: rn.cha, shift: rn.shift, ton: rn.ton, load_note: rn.load_note,
+    total_cbm: Math.round(rn.total_cbm * 1e4) / 1e4, list_driver: rn.driver, out_date: out, ship_date: rn.shift === '야간' ? out : l.date };
+}
+function stopRow(st, did, j) { return { dispatch_id: did, seq: j + 1, store: st.store, time_text: st.note, shift: st.shift, kind: st.kind, cbm: Math.round(st.cbm * 1e4) / 1e4 }; }
+async function insertRuns(runs, l, cid, out, listId, auto, seqOf) {
+  if (!runs.length) return 0;
+  var n = 0;
+  var rows = runs.map(function (rn) { var drv = auto ? matchDriver(rn.driver, cid) : null; if (drv) n++; return runRow(rn, l, cid, out, listId, seqOf(rn), drv); });
+  var ins = await q(sb.from('dispatches').insert(rows).select('id,seq'));
+  var bySeq = {}; ins.forEach(function (x) { bySeq[x.seq] = x.id; });
+  var stops = []; runs.forEach(function (rn) { rn.stores.forEach(function (st, j) { stops.push(stopRow(st, bySeq[seqOf(rn)], j)); }); });
+  if (stops.length) await q(sb.from('dispatch_stops').insert(stops));
+  return n;
 }
 async function saveYongcha() {
   var im = S.yimp, pick = im.lists.filter(function (l) { return l.include; });
@@ -2156,27 +2242,45 @@ async function saveYongcha() {
   if (dup) { im.err = dup.date + ' 날짜가 두 번 있어요. 날짜를 확인해 주세요'; return; }
   await run(async function () {
     try {
-      var cid = S.company, nRuns = 0, nAuto = 0;
+      var cid = S.company, nNew = 0, nUpd = 0, nDel = 0, nAuto = 0;
       for (var i = 0; i < pick.length; i++) {
-        var l = pick[i], out = prevWork(l.date);
+        var l = pick[i], out = prevWork(l.date), seqOf = function (rn) { return l.runs.indexOf(rn) + 1; };
         S.yimp.err = ''; S.yimp.progress = (i + 1) + ' / ' + pick.length + ' 저장 중';
-        await q(sb.from('yongcha_lists').delete().eq('company_id', cid).eq('list_date', l.date));
-        var lr = await q(sb.from('yongcha_lists').insert({ company_id: cid, list_date: l.date, out_date: out, title: l.title, source: l.src, runs: l.runs.length, stores: l.nStores, total_cbm: Math.round(l.cbm * 1e4) / 1e4 }).select('id').single());
-        var rows = l.runs.map(function (rn, k) {
-          var drv = im.auto ? matchDriver(rn.driver, cid) : null; if (drv) nAuto++;
-          return { company_id: cid, route_id: null, route_name: rn.cha + ' ' + rn.shift + ' · ' + rn.stores[0].store + (rn.stores.length > 1 ? ' 외 ' + (rn.stores.length - 1) + '곳' : ''),
-            driver_id: drv, work_date: l.date, memo: '', list_id: lr.id, seq: k + 1, cha: rn.cha, shift: rn.shift, ton: rn.ton, load_note: rn.load_note,
-            total_cbm: Math.round(rn.total_cbm * 1e4) / 1e4, list_driver: rn.driver, out_date: out, ship_date: rn.shift === '야간' ? out : l.date };
-        });
-        var ins = await q(sb.from('dispatches').insert(rows).select('id,seq'));
-        var bySeq = {}; ins.forEach(function (x) { bySeq[x.seq] = x.id; });
-        var stops = [];
-        l.runs.forEach(function (rn, k) { rn.stores.forEach(function (st, j) { stops.push({ dispatch_id: bySeq[k + 1], seq: j + 1, store: st.store, time_text: st.note, shift: st.shift, kind: st.kind, cbm: Math.round(st.cbm * 1e4) / 1e4 }); }); });
-        if (stops.length) await q(sb.from('dispatch_stops').insert(stops));
-        nRuns += rows.length;
+        var head = { title: l.title, source: l.src, runs: l.runs.length, stores: l.nStores, total_cbm: Math.round(l.cbm * 1e4) / 1e4, out_date: out };
+        if (!l.diff) {
+          var lr = await q(sb.from('yongcha_lists').insert(Object.assign({ company_id: cid, list_date: l.date }, head)).select('id').single());
+          nAuto += await insertRuns(l.runs, l, cid, out, lr.id, im.auto, seqOf); nNew += l.runs.length;
+          continue;
+        }
+        // 바뀐 것만 반영
+        var df = l.diff, lid = df.listId;
+        await q(sb.from('yongcha_lists').update(head).eq('id', lid));
+        for (var c = 0; c < df.changed.length; c++) {
+          var rn = df.changed[c].rn, o = df.changed[c].o, d = o.d;
+          var up = runRow(rn, l, cid, out, lid, seqOf(rn), d.driver_id); delete up.company_id; delete up.route_id; delete up.memo;
+          if (d.list_driver !== rn.driver && im.auto) { var nd = matchDriver(rn.driver, cid); if (nd) { up.driver_id = nd; nAuto++; } }
+          await q(sb.from('dispatches').update(up).eq('id', d.id));
+          var keep = [];
+          for (var j = 0; j < rn.stores.length; j++) {
+            var stn = rn.stores[j], y = o.stops.find(function (z) { return z.store === stn.store && keep.indexOf(z.id) < 0; });
+            var row = stopRow(stn, d.id, j);
+            if (y) { keep.push(y.id); delete row.dispatch_id; await q(sb.from('dispatch_stops').update(row).eq('id', y.id)); }
+            else await q(sb.from('dispatch_stops').insert(row));
+          }
+          var gone = o.stops.filter(function (z) { return keep.indexOf(z.id) < 0; }).map(function (z) { return z.id; });
+          if (gone.length) await q(sb.from('dispatch_stops').delete().in('id', gone));
+          nUpd++;
+        }
+        nAuto += await insertRuns(df.added, l, cid, out, lid, im.auto, seqOf); nNew += df.added.length;
+        for (var r = 0; r < df.removed.length; r++) {
+          var x = df.removed[r];
+          if (x.rec) await q(sb.from('dispatches').update({ memo: '[변경 리스트에서 빠짐] ' + (x.o.d.memo || ''), seq: 900 + r }).eq('id', x.o.d.id));
+          else await q(sb.from('dispatches').delete().eq('id', x.o.d.id));
+          nDel++;
+        }
       }
       S.yimp = null; S.dispDate = pick[pick.length - 1].date; S.dispSel = null; await loadDispatches();
-      flash('용차리스트 ' + pick.length + '개 · 배차 ' + nRuns + '건을 넣었어요' + (nAuto ? ' (기사 ' + nAuto + '건 자동 배정)' : ''));
+      flash('리스트 ' + pick.length + '개 반영 · 새 배차 ' + nNew + '건' + (nUpd ? ' · 바뀐 배차 ' + nUpd + '건' : '') + (nDel ? ' · 빠진 배차 ' + nDel + '건' : '') + (nAuto ? ' (기사 ' + nAuto + '건 자동 배정)' : ''));
     } catch (e) { S.yimp.progress = ''; S.yimp.err = '저장하지 못했어요: ' + (e.message || ''); console.error(e); }
   });
 }
@@ -2672,7 +2776,7 @@ function build() {
       steps: STEPS.map(function (x) {
         var t = d[x[0]], em = { arrive_at: EMO.truck, pickup_at: EMO.pkg, done_at: EMO.check }[x[0]];
         var tap = canStamp && !t, armKey = d.id + ':' + x[0], armed = tap && s.armKey === armKey;
-        return { key: x[0], label: x[1], has: !!t, emo: em, canTap: tap, timeText: t ? hm(t) : (armed ? '한 번 더!' : (canStamp ? '두 번 눌러 기록' : '대기')),
+        return { key: x[0], label: x[1], has: !!t, emo: em, canTap: tap, timeText: t ? hm(t) : (armed ? '한 번 더' : ''),
           textStyle: t ? { fontSize: '18px', fontWeight: 800, fontVariantNumeric: 'tabular-nums' } : (armed ? { fontSize: '13px', fontWeight: 800, color: '#C2410C' } : { fontSize: '11px', fontWeight: 600, color: '#64748B' }),
           style: { width: '100%', minHeight: '92px', padding: '8px 4px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', borderRadius: '14px', fontFamily: 'inherit', cursor: tap ? 'pointer' : 'default',
             border: t ? '2px solid #4F6BFF' : (armed ? '2px solid #F97316' : '1.5px dashed #CBD5E1'), background: t ? 'linear-gradient(180deg,#EEF2FF,#E0E7FF)' : (armed ? 'linear-gradient(180deg,#FFF7ED,#FFEDD5)' : '#FFFFFF'), color: t ? '#1E3A8A' : '#334155', opacity: 1,
@@ -2684,7 +2788,7 @@ function build() {
           },
           clear: function () { setTime(d, x[0], null); } };
       }),
-      isList: !!d.list_id, cha: d.cha, shift: d.shift, ton: d.ton ? d.ton + '톤' : '', loadNote: d.load_note,
+      mine: mine, isList: !!d.list_id, cha: d.cha, shift: d.shift, ton: d.ton ? d.ton + '톤' : '', loadNote: d.load_note,
       cbmText: d.total_cbm != null ? cbm2(d.total_cbm) : '',
       shiftStyle: d.shift === '야간' ? { background: '#0D278D', color: '#FFFFFF', padding: '4px 10px' } : { background: '#FEF3C7', color: '#92400E', padding: '4px 10px' },
       shipText: d.list_id ? ('배송 ' + mmddLabel(d.ship_date || d.work_date) + ' · ' + d.work_date.slice(5).replace('-', '') + ' 리스트') : '',
@@ -2692,13 +2796,14 @@ function build() {
       storeLine: (function () { var st = s.stops.filter(function (x) { return x.dispatch_id === d.id; }); return st.map(function (x) { return x.store; }).join(' → '); })(),
       stops: s.stops.filter(function (x) { return x.dispatch_id === d.id; }).map(function (st, i) {
         var doneAll = st.done_at, cur = doneAll ? '완료' : (st.pickup_at ? '픽업' : (st.arrive_at ? '입차' : ''));
-        return { id: st.id, no: i + 1, store: st.store, time: st.time_text, shift: st.shift, kind: st.kind, cbm: cbm2(st.cbm), state: cur,
-          boxStyle: { display: 'flex', flexDirection: 'column', gap: '8px', padding: '12px', borderRadius: '14px', border: doneAll ? '1.5px solid #86EFAC' : '1px solid #E2E8F0', background: doneAll ? '#F0FDF4' : '#FFFFFF' },
+        var tt = st.time_text || '', tm = tt.match(/\d{1,2}:\d{2}/g), tl = tm ? tm[tm.length - 1] : '';
+        return { id: st.id, no: i + 1, store: st.store, time: tt, arrive: tl ? (/당착/.test(tt) ? '당착 ' : '') + tl : tt, shift: st.shift, kind: st.kind, cbm: cbm2(st.cbm), state: cur,
+          boxStyle: { display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 12px', borderRadius: '14px', border: doneAll ? '1.5px solid #86EFAC' : '1px solid #E2E8F0', background: doneAll ? '#F0FDF4' : '#FFFFFF' },
           steps: STEPS.map(function (x) {
             var t = st[x[0]], tap = canStamp && !t, ak = st.id + ':' + x[0], armed = tap && s.armKey === ak;
-            return { key: x[0], label: x[1], has: !!t, canTap: tap, text: t ? hm(t) : (armed ? '한 번 더!' : (canStamp ? '두 번 눌러 기록' : '대기')),
-              style: { width: '100%', minHeight: '58px', padding: '6px 2px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px', borderRadius: '12px', fontFamily: 'inherit', cursor: tap ? 'pointer' : 'default',
-                border: t ? '2px solid #4F6BFF' : (armed ? '2px solid #F97316' : '1.5px dashed #CBD5E1'), background: t ? 'linear-gradient(180deg,#EEF2FF,#E0E7FF)' : (armed ? '#FFF7ED' : '#FFFFFF'), color: t ? '#1E3A8A' : '#334155' },
+            return { key: x[0], label: x[1], has: !!t, canTap: tap, text: t ? hm(t) : '', btnText: armed ? '한 번 더' : x[1],
+              style: { width: '100%', minHeight: '46px', padding: '4px 2px', boxSizing: 'border-box', display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '2px 6px', borderRadius: '12px', fontFamily: 'inherit', cursor: tap ? 'pointer' : 'default',
+                border: t ? '2px solid #4F6BFF' : (armed ? '2px solid #F97316' : '1.5px dashed #CBD5E1'), background: t ? 'linear-gradient(180deg,#EEF2FF,#E0E7FF)' : (armed ? '#F97316' : '#FFFFFF'), color: t ? '#1E3A8A' : (armed ? '#FFFFFF' : '#334155') },
               textStyle: t ? { fontSize: '15px', fontWeight: 800, fontVariantNumeric: 'tabular-nums' } : (armed ? { fontSize: '12px', fontWeight: 800, color: '#C2410C' } : { fontSize: '10.5px', fontWeight: 600, color: '#64748B' }),
               stamp: function () {
                 if (!tap) return;
@@ -2718,7 +2823,7 @@ function build() {
       }
     };
   }
-  function openFor(d) { return !d.driver_id && !!meD && d.company_id === meD.company_id && meD.status === '활성'; }
+  function openFor(d) { return false; } // 기사에게는 자기 배차 외에는 절대 안 보임
   var dayDisp = s.dispatches.filter(function (d) { return d.work_date === s.dispDate && (isDriver ? (d.driver_id === s.uid || openFor(d)) : d.company_id === scopeId); });
   var dispRows = dayDisp.slice().sort(function (a, b) { return (a.driver_id ? 1 : 0) - (b.driver_id ? 1 : 0) || String(a.created_at).localeCompare(String(b.created_at)); }).map(dispView);
   var openList = isDriver ? s.dispatches.filter(function (d) { return openFor(d) && d.work_date >= iso(today0()); }) : [];
@@ -3254,16 +3359,20 @@ function build() {
       reading: s.yimp.reading, err: s.yimp.err, progress: s.yimp.progress || '', auto: s.yimp.auto, has: s.yimp.lists.length > 0,
       toggleAuto: function () { S.yimp.auto = !S.yimp.auto; },
       count: s.yimp.lists.filter(function (l) { return l.include; }).length,
-      runs: s.yimp.lists.filter(function (l) { return l.include; }).reduce(function (a, l) { return a + l.runs.length; }, 0),
+      runs: s.yimp.lists.filter(function (l) { return l.include; }).reduce(function (a, l) { return a + (l.diff ? l.diff.changed.length + l.diff.added.length + l.diff.removed.length : l.runs.length); }, 0),
       lists: s.yimp.lists.map(function (l, i) {
         var matched = l.runs.filter(function (r) { return matchDriver(r.driver, s.company); }).length;
         var drivers = []; l.runs.forEach(function (r) { if (r.driver && drivers.indexOf(r.driver) < 0) drivers.push(r.driver); });
-        return { key: l.key, src: l.src, title: l.title || '(제목 없음)', date: l.date, include: l.include, warn: l.warn, exists: l.exists,
+        var df = l.diff;
+        return { key: l.key, src: l.src, title: l.title || '(제목 없음)', date: l.date, include: l.include, warn: l.warn, exists: l.exists && !df,
+          diff: df ? { head: '이미 올린 날짜예요 · 기존과 비교: 그대로 ' + df.same + '건 · 바뀜 ' + df.changed.length + '건 · 새로 ' + df.added.length + '건 · 빠짐 ' + df.removed.length + '건',
+            none: !df.changed.length && !df.added.length && !df.removed.length,
+            lines: df.changed.map(function (c) { return '바뀜 · ' + c.text; }).concat(df.added.map(function (r) { return '새로 · ' + runLabel(r) + (r.driver ? ' (' + r.driver + ')' : ''); })).concat(df.removed.map(function (r) { return '빠짐 · ' + r.text; })) } : null,
           info: '배차 ' + l.runs.length + '건 · 매장 ' + l.nStores + '곳 · CBM ' + cbm2(l.cbm),
           outText: l.date ? '인출 ' + mmddLabel(prevWork(l.date)) + ' · 야간은 ' + mmddLabel(prevWork(l.date)) + ' 배송, 주간은 ' + mmddLabel(l.date) + ' 배송' : '',
           drvText: '기사 ' + drivers.length + '명 (' + drivers.join(', ') + ')' + (s.yimp.auto ? ' · 앱 기사와 이름이 같은 ' + matched + '건 자동 배정' : ''),
           cardStyle: { background: '#FFFFFF', borderRadius: '14px', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '6px', border: l.warn.length ? '2px solid #FB923C' : '1px solid #E5E7EB', opacity: l.include ? 1 : .55 },
-          onDate: function (e) { S.yimp.lists[i].date = e.target.value; S.yimp.lists[i].warn = []; },
+          onDate: function (e) { var L = S.yimp.lists[i]; L.date = e.target.value; L.warn = []; L.include = true; if (S.yimp.haveMap) diffList(L, S.yimp.haveMap).catch(function (x) { console.error(x); }); },
           toggle: function () { S.yimp.lists[i].include = !S.yimp.lists[i].include; } };
       }),
       save: saveYongcha
@@ -3317,6 +3426,33 @@ function build() {
         batches: si.batches.map(function (b) { var sm = b.summary || {}; return { id: b.id, title: b.month + ' · ' + b.file_name, when: atText(b.created_at), line: Object.keys(sm).map(function (k) { return k + ' ' + sm[k]; }).join(' · ') + ' · 운임 ' + won(b.total_fare) + '원' }; }) };
     })() : null,
     dedForm: s.dedForm,
+    bulk: s.bulkDed && s.settleInfo ? (function () {
+      var b = s.bulkDed, rows = (s.settleInfo.ds || []).reduce(function (a, d) { if (a.indexOf(d.driver_id) < 0) a.push(d.driver_id); return a; }, []);
+      var list = rows.map(function (id) { var dv = s.drivers.find(function (x) { return x.id === id; }); return { id: id, name: dv ? dv.name + ' ' + (dv.rank || '기사') : '(삭제된 기사)' }; }).sort(function (a, c) { return a.name.localeCompare(c.name, 'ko'); });
+      var n = list.filter(function (x) { return b.sel[x.id]; }).length, all = list.length && n === list.length;
+      return { name: b.name, amount: b.amount, memo: b.memo, err: b.err, n: n, all: all,
+        types: s.settleInfo.types.map(function (t) { var on = b.name === t.name; return { id: t.id, name: t.name,
+          style: { minHeight: '38px', padding: '0 12px', borderRadius: '10px', border: on ? '2px solid #1E4FD8' : '1px solid #D1D5DB', background: on ? '#EEF2FF' : '#FFFFFF', color: on ? '#1E3A8A' : '#374151', fontFamily: 'inherit', fontSize: '14px', fontWeight: 700, cursor: 'pointer' },
+          pick: function () { S.bulkDed.name = t.name; if (t.default_amount && !S.bulkDed.amount) S.bulkDed.amount = String(t.default_amount); } }; }),
+        drivers: list.map(function (x) { var on = !!b.sel[x.id]; return { id: x.id, name: x.name, on: on,
+          style: { display: 'flex', alignItems: 'center', gap: '10px', minHeight: '44px', padding: '0 12px', borderRadius: '10px', border: on ? '2px solid #B91C1C' : '1px solid #E5E7EB', background: on ? '#FEF2F2' : '#FFFFFF', fontFamily: 'inherit', fontSize: '15px', fontWeight: 700, color: '#111827', cursor: 'pointer', textAlign: 'left' },
+          toggle: function () { S.bulkDed.sel[x.id] = !S.bulkDed.sel[x.id]; } }; }),
+        toggleAll: function () { var v2 = !all; list.forEach(function (x) { S.bulkDed.sel[x.id] = v2; }); },
+        onAmount: function (e) { S.bulkDed.amount = digits(e.target.value); }, onMemo: function (e) { S.bulkDed.memo = e.target.value; },
+        save: function () {
+          var f = S.bulkDed, ids = list.filter(function (x) { return f.sel[x.id]; }).map(function (x) { return x.id; });
+          if (!f.name) { f.err = '차감 항목을 골라 주세요'; return; }
+          if (!+f.amount) { f.err = '금액을 입력해 주세요'; return; }
+          if (!ids.length) { f.err = '차감할 기사를 골라 주세요'; return; }
+          run(async function () {
+            try {
+              await q(sb.from('settle_deductions').insert(ids.map(function (id) { return { company_id: S.company, driver_id: id, month: S.settleMonth, name: f.name, amount: +f.amount, memo: f.memo.trim() }; })));
+              S.bulkDed = null; await loadSettleInfo(); flash('기사 ' + ids.length + '명에게 ' + f.name + ' ' + won(f.amount) + '원씩 차감했어요');
+            } catch (e) { fail(e, '저장하지 못했어요'); }
+          });
+        } };
+    })() : null,
+    openBulk: function () { S.dedForm = null; S.bulkDed = S.bulkDed ? null : { name: '', amount: '', memo: '', sel: {}, err: '' }; },
     onDed: { amount: function (e) { S.dedForm.amount = digits(e.target.value); }, memo: function (e) { S.dedForm.memo = e.target.value; } },
     saveDed: function () {
       var f = S.dedForm; if (!f.name) { f.err = '차감 항목을 골라 주세요'; return; }
