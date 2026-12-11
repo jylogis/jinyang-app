@@ -1,5 +1,5 @@
 // 진양 기사앱 서비스워커: 항상 최신 버전을 먼저 받고, 인터넷이 끊기면 저장해 둔 화면을 보여줘요.
-var CACHE = 'jinyang-app-v25';
+var CACHE = 'jinyang-app-v26';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   // 예전 버전 저장본은 지우기
@@ -31,7 +31,7 @@ self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || '진양로지스틱스', {
-    body: d.body || '', icon: 'icon-192.png', badge: 'badge-96.png', tag: d.tag || undefined,
+    body: d.body || '', icon: 'icon-192-v2.png', badge: 'badge-96-v2.png', tag: d.tag || undefined,
     renotify: !!d.tag, vibrate: [200, 100, 200], data: { url: d.url || './?source=noti' }
   }));
 });
