@@ -721,7 +721,7 @@ a{color:#1E4FD8;text-decoration:none}
               <span style="font-size: 13px; color: #4B5563">실지급액</span>
               <span style="font-size: 30px; font-weight: 800; color: #1E4FD8">{{ v.myPay.totalText }}</span>
               <div style="height: 1px; background: #E5E7EB"></div>
-              <div v-for="(it, i) in v.myPay.items" :key="i" :style="it.style"><span>{{ it.label }}</span><span>{{ it.amountText }}</span></div>
+              <div v-for="(it, i) in v.myPay.items" :key="i" :style="it.style"><span>{{ it.label }}</span><span style="white-space: nowrap">{{ it.amountText }}</span></div>
             </div>
             <div v-if="v.myPay.history.length" style="background: #FFFFFF; border-radius: 16px; padding: 4px 16px">
               <h2 style="margin: 12px 0 4px; font-size: 15px; font-weight: 700">지난 정산</h2>
@@ -1100,6 +1100,42 @@ a{color:#1E4FD8;text-decoration:none}
                 <input type="text" :value="v.dtypeName" @input="v.onDtype" placeholder="차감 항목 추가 (예: 유류비)" aria-label="새 차감 항목" style="flex: 1; min-width: 0; min-height: 42px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 10px; font-family: inherit; font-size: 14px">
                 <button type="button" @click="v.addDtype" style="min-height: 42px; padding: 0 14px; border: 1px solid #1E4FD8; border-radius: 10px; background: #FFFFFF; color: #1E4FD8; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">추가</button>
               </div>
+            </template>
+          </div>
+
+          <div v-if="v.slip" style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 15px; font-weight: 800">3. 기사 정산서 발행</span>
+            <span style="font-size: 12px; color: #475569; line-height: 1.6">정산 파일을 올리면 위 금액으로 기사별 정산서가 자동으로 만들어져요. 확인하고 '발행'을 눌러야 기사 앱 정산 탭에 보여요. 실지급액은 항상 나오고, 아래에서 고른 항목만 함께 보여줘요.</span>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px">
+              <button v-for="o in v.slip.opts" :key="o.k" type="button" @click="o.toggle" :aria-pressed="o.on ? 'true' : 'false'" :style="o.style"><span :style="{ width: '20px', height: '20px', flex: 'none', borderRadius: '6px', border: '2px solid #1E4FD8', background: o.on ? '#1E4FD8' : '#FFFFFF', color: '#FFFFFF', fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center' }">{{ o.on ? '✓' : '' }}</span>{{ o.label }}</button>
+            </div>
+            <span v-if="v.slip.empty" style="font-size: 13px; color: #64748B">이 달에 배정된 배차가 없어요</span>
+            <template v-else>
+              <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 14px; font-weight: 800; flex: 1">기사 선택 ({{ v.slip.n }}명)</span>
+                <button type="button" @click="v.slip.toggleAll" style="min-height: 36px; padding: 0 12px; border: 1px solid #1E4FD8; border-radius: 999px; background: #FFFFFF; color: #1E4FD8; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">{{ v.slip.all ? '전체 해제' : '전체 선택' }}</button></div>
+              <div v-for="d in v.slip.list" :key="d.id" style="display: flex; flex-direction: column; gap: 4px">
+                <button type="button" @click="d.toggle" :aria-pressed="d.on ? 'true' : 'false'" :style="d.style">
+                  <span :style="{ width: '20px', height: '20px', flex: 'none', borderRadius: '6px', border: '2px solid #1E4FD8', background: d.on ? '#1E4FD8' : '#FFFFFF', color: '#FFFFFF', fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center' }">{{ d.on ? '✓' : '' }}</span>
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800; color: #111827">{{ d.name }}</span>
+                    <span :style="{ fontSize: '12px', fontWeight: 700, color: d.issued ? (d.changed ? '#C2410C' : '#15803D') : '#64748B' }">{{ d.status }}<template v-if="d.changed"> · 내용이 바뀌었어요 (다시 발행하면 갱신)</template></span></span>
+                  <span style="font-size: 15px; font-weight: 800; color: #1E3A8A; white-space: nowrap">{{ d.payText }}</span>
+                </button>
+                <div style="display: flex; gap: 10px; padding-left: 4px">
+                  <button type="button" @click="d.preview" style="min-height: 30px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 12px; font-weight: 800; color: #1E4FD8; cursor: pointer; text-decoration: underline">기사 화면 미리보기</button>
+                  <button v-if="d.issued" type="button" @click="d.cancel" style="min-height: 30px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 12px; font-weight: 800; color: #B91C1C; cursor: pointer; text-decoration: underline">{{ d.cancelText }}</button>
+                </div>
+                <div v-if="v.slip.prev && v.slip.prev.name === d.name" style="background: #F3F5FA; border-radius: 14px; padding: 12px">
+                  <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 20px -12px rgba(15,23,42,.3)">
+                    <span style="font-size: 11px; font-weight: 800; color: #64748B">기사 앱 정산 탭에 이렇게 보여요</span>
+                    <span style="font-size: 15px; font-weight: 700">{{ v.slip.prev.title }}</span>
+                    <span style="font-size: 13px; color: #4B5563">실지급액</span>
+                    <span style="font-size: 28px; font-weight: 800; color: #1E4FD8">{{ v.slip.prev.totalText }}</span>
+                    <div style="height: 1px; background: #E5E7EB"></div>
+                    <div v-for="(it, i) in v.slip.prev.items" :key="i" :style="it.style"><span>{{ it.label }}</span><span style="white-space: nowrap">{{ it.amountText }}</span></div>
+                  </div>
+                </div>
+              </div>
+              <button type="button" @click="v.slip.issue" :disabled="!v.slip.n" style="min-height: 52px; border: none; border-radius: 14px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer">{{ v.slip.n }}명 정산서 발행</button>
             </template>
           </div>
 
@@ -1946,7 +1982,7 @@ var S = Vue.reactive({
   addCoOpen: false, addCoName: '',
   splash: true, splashOut: false,
   adminMe: null, adminList: [], audit: {}, accPw: { cur: '', next: '', next2: '', err: '' }, admForm: null, admReset: null, admDel: null,
-  stops: [], dfees: {}, rfees: {}, yimp: null, settle: null, settleInfo: null, settleMonth: iso(addDays(new Date(today0().getFullYear(), today0().getMonth(), 1), -1)).slice(0, 7), dedForm: null, dedDel: null, bulkDed: null, dtypeName: '', setFilter: '',
+  stops: [], dfees: {}, rfees: {}, yimp: null, settle: null, settleInfo: null, settleMonth: iso(addDays(new Date(today0().getFullYear(), today0().getMonth(), 1), -1)).slice(0, 7), dedForm: null, dedDel: null, bulkDed: null, slipSel: {}, slipPrev: null, slipDel: null, dtypeName: '', setFilter: '',
   routes: [], dispatches: [], dreqs: [], dispDate: iso(today0()), dispSel: null, delAsk: null, reqArm: null,
   dispOpen: false, dispErr: '', dispForm: { id: null, work_date: iso(today0()), route_id: '', driver_id: '', fee: '', memo: '' },
   routeForm: { id: null, name: '', fee: '', memo: '' }, routeErr: '', routeDel: null,
@@ -2007,7 +2043,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v31 · 2026.12.11'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v32 · 2026.12.14'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2395,14 +2431,32 @@ async function loadSettleInfo() {
     q(sb.from('settle_batches').select('*').eq('company_id', cid).order('created_at', { ascending: false }).limit(12)),
     q(sb.from('deduct_types').select('*').eq('company_id', cid).order('sort').order('name')),
     q(sb.from('settle_deductions').select('*').eq('company_id', cid).eq('month', m).order('created_at')),
-    q(sb.from('dispatches').select('id,driver_id,list_driver,ship_date,work_date').eq('company_id', cid).not('driver_id', 'is', null).gte('work_date', iso(addDays(parseD(from), -3))).lte('work_date', iso(addDays(parseD(to), 3))))
+    q(sb.from('payslips').select('*').eq('company_id', cid).eq('month', m)),
+    q(sb.from('payslip_settings').select('*').eq('company_id', cid).maybeSingle()),
+    q(sb.from('dispatches').select('id,driver_id,list_driver,ship_date,work_date,route_name,shift').eq('company_id', cid).not('driver_id', 'is', null).gte('work_date', iso(addDays(parseD(from), -3))).lte('work_date', iso(addDays(parseD(to), 3))))
   ]);
-  var ds = res[3].filter(function (d) { var sd = d.ship_date || d.work_date; return sd >= from && sd <= to; });
+  var ds = res[5].filter(function (d) { var sd = d.ship_date || d.work_date; return sd >= from && sd <= to; });
   var fees = {}, ids = ds.map(function (d) { return d.id; });
   for (var i = 0; i < ids.length; i += 150) (await q(sb.from('dispatch_fees').select('dispatch_id,fee').in('dispatch_id', ids.slice(i, i + 150)))).forEach(function (f) { fees[f.dispatch_id] = f.fee; });
-  S.settleInfo = { batches: res[0], types: res[1], deds: res[2], ds: ds, fees: fees };
+  S.settleInfo = { batches: res[0], types: res[1], deds: res[2], ds: ds, fees: fees, slips: res[3] || [], opts: Object.assign({ fee: true, runs: false, days: true, deds: true }, (res[4] && res[4].opts) || {}) };
+  if (!S.slipSel) S.slipSel = {};
 }
 
+// 기사별 정산서 내용 만들기 (고른 항목만)
+function buildSlip(driverId, si, opts) {
+  var mine = si.ds.filter(function (d) { return d.driver_id === driverId; }).sort(function (a, b) { return String(a.ship_date || a.work_date).localeCompare(String(b.ship_date || b.work_date)); });
+  var fee = mine.reduce(function (a, d) { return a + Number(si.fees[d.id] || 0); }, 0);
+  var deds = si.deds.filter(function (x) { return x.driver_id === driverId; });
+  var dsum = deds.reduce(function (a, x) { return a + Number(x.amount || 0); }, 0);
+  var days = {}; mine.forEach(function (d) { days[d.ship_date || d.work_date] = 1; });
+  var items = [];
+  if (opts.fee) items.push({ label: '운송료 합계 (' + mine.length + '건)', amount: fee });
+  if (opts.days) items.push({ label: '근무일수', text: Object.keys(days).length + '일' });
+  if (opts.runs) mine.forEach(function (d) { var x = parseD(d.ship_date || d.work_date); items.push({ label: (x.getMonth() + 1) + '/' + x.getDate() + ' ' + (d.shift ? d.shift + ' ' : '') + String(d.route_name || '').replace(/^\d차 (주간|야간) · /, ''), amount: Number(si.fees[d.id] || 0), small: true }); });
+  if (opts.deds) deds.forEach(function (x) { items.push({ label: x.name + (x.memo ? ' (' + x.memo + ')' : ''), amount: -Number(x.amount || 0) }); });
+  else if (dsum) items.push({ label: '차감 합계', amount: -dsum });
+  return { items: items, total: fee - dsum, fee: fee, n: mine.length };
+}
 function hm(ts) { if (!ts) return ''; var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
 async function refreshUrls() {
   var paths = [];
@@ -2625,8 +2679,8 @@ function payView(p) {
   if (!p) return null;
   var items = (Array.isArray(p.items) ? p.items : []).map(function (it) {
     var a = Number(it.amount || 0);
-    return { label: it.label, amountText: (a < 0 ? '− ' : '') + won(Math.abs(a)),
-      style: { display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: a < 0 ? '#B91C1C' : '#111827' } };
+    return { label: it.label, amountText: it.text != null ? it.text : (a < 0 ? '− ' : '') + won(Math.abs(a)),
+      style: { display: 'flex', justifyContent: 'space-between', gap: '10px', fontSize: it.small ? '12.5px' : '14px', color: a < 0 ? '#B91C1C' : (it.small ? '#475569' : '#111827'), paddingLeft: it.small ? '8px' : '0' } };
   });
   return { title: monthLabel(p.month) + (p.period ? ' · ' + p.period : ''), totalText: '₩' + won(p.total), items: items };
 }
@@ -3430,6 +3484,45 @@ function build() {
         batches: si.batches.map(function (b) { var sm = b.summary || {}; return { id: b.id, title: b.month + ' · ' + b.file_name, when: atText(b.created_at), line: Object.keys(sm).map(function (k) { return k + ' ' + sm[k]; }).join(' · ') + ' · 운임 ' + won(b.total_fare) + '원' }; }) };
     })() : null,
     dedForm: s.dedForm,
+    slip: s.settleInfo ? (function () {
+      var si = s.settleInfo, o = si.opts, ids = si.ds.reduce(function (a, d) { if (a.indexOf(d.driver_id) < 0) a.push(d.driver_id); return a; }, []);
+      var optDefs = [['fee', '운송료 합계'], ['runs', '운행 건별 금액'], ['days', '근무일수'], ['deds', '차감 내역']];
+      var list = ids.map(function (id) {
+        var dv = s.drivers.find(function (x) { return x.id === id; }), b = buildSlip(id, si, o), sl = si.slips.find(function (p) { return p.driver_id === id; });
+        var on = !!s.slipSel[id], ask = s.slipDel === id;
+        return { id: id, name: dv ? dv.name + ' ' + (dv.rank || '기사') : '(삭제된 기사)', payText: won(b.total) + '원', on: on,
+          status: sl ? '발행됨 ' + atText(sl.issued_at || sl.created_at) : '미발행', issued: !!sl, changed: !!(sl && (sl.total !== b.total || JSON.stringify(sl.items) !== JSON.stringify(b.items))),
+          style: { display: 'flex', alignItems: 'center', gap: '10px', minHeight: '50px', padding: '6px 12px', borderRadius: '12px', border: on ? '2px solid #1E4FD8' : '1px solid #E5E7EB', background: on ? '#EEF2FF' : '#FFFFFF', fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left', width: '100%', boxSizing: 'border-box' },
+          toggle: function () { S.slipSel[id] = !S.slipSel[id]; },
+          preview: function () { S.slipPrev = S.slipPrev === id ? null : id; },
+          cancel: function () {
+            if (S.slipDel !== id) { S.slipDel = id; setTimeout(function () { if (S.slipDel === id) S.slipDel = null; }, 4000); return; }
+            S.slipDel = null; run(async function () { try { await q(sb.from('payslips').delete().eq('driver_id', id).eq('month', S.settleMonth)); await loadSettleInfo(); flash('정산서 발행을 취소했어요'); } catch (e) { fail(e, '취소하지 못했어요'); } });
+          }, cancelText: ask ? '한 번 더 누르면 취소' : '발행 취소' };
+      }).sort(function (a, c) { return a.name.localeCompare(c.name, 'ko'); });
+      var n = list.filter(function (x) { return x.on; }).length, all = list.length && n === list.length;
+      var pv = s.slipPrev ? list.find(function (x) { return x.id === s.slipPrev; }) : null;
+      var pvb = pv ? buildSlip(pv.id, si, o) : null;
+      var y = +s.settleMonth.slice(0, 4), mo = +s.settleMonth.slice(5, 7), last = new Date(y, mo, 0).getDate();
+      return { list: list, n: n, all: all, empty: !list.length,
+        opts: optDefs.map(function (d) { var on = !!o[d[0]]; return { k: d[0], label: d[1], on: on,
+          style: { display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px', padding: '0 12px', borderRadius: '10px', border: on ? '2px solid #1E4FD8' : '1px solid #D1D5DB', background: on ? '#EEF2FF' : '#FFFFFF', fontFamily: 'inherit', fontSize: '14px', fontWeight: 700, color: '#111827', cursor: 'pointer' },
+          toggle: function () { var no = Object.assign({}, S.settleInfo.opts); no[d[0]] = !no[d[0]]; S.settleInfo.opts = no;
+            q(sb.from('payslip_settings').upsert({ company_id: S.company, opts: no, updated_at: new Date().toISOString() }, { onConflict: 'company_id' })).catch(function (e) { console.error(e); }); } }; }),
+        toggleAll: function () { var v2 = !all; list.forEach(function (x) { S.slipSel[x.id] = v2; }); },
+        prev: pv ? Object.assign(payView({ month: s.settleMonth, period: mo + '/1 ~ ' + mo + '/' + last, total: pvb.total, items: pvb.items }), { name: pv.name }) : null,
+        closePrev: function () { S.slipPrev = null; },
+        issue: function () {
+          var pick = list.filter(function (x) { return x.on; }); if (!pick.length) { flash('정산서를 보낼 기사를 골라 주세요'); return; }
+          run(async function () {
+            try {
+              var rows = pick.map(function (x) { var bb = buildSlip(x.id, S.settleInfo, S.settleInfo.opts); return { driver_id: x.id, company_id: S.company, month: S.settleMonth, period: mo + '/1 ~ ' + mo + '/' + last, total: bb.total, items: bb.items, opts: S.settleInfo.opts, issued_at: new Date().toISOString(), issued_by: S.uid }; });
+              await q(sb.from('payslips').upsert(rows, { onConflict: 'driver_id,month' }));
+              S.slipSel = {}; await loadSettleInfo(); flash('기사 ' + rows.length + '명에게 ' + mo + '월 정산서를 발행했어요');
+            } catch (e) { fail(e, '발행하지 못했어요'); }
+          });
+        } };
+    })() : null,
     bulk: s.bulkDed && s.settleInfo ? (function () {
       var b = s.bulkDed, rows = (s.settleInfo.ds || []).reduce(function (a, d) { if (a.indexOf(d.driver_id) < 0) a.push(d.driver_id); return a; }, []);
       var list = rows.map(function (id) { var dv = s.drivers.find(function (x) { return x.id === id; }); return { id: id, name: dv ? dv.name + ' ' + (dv.rank || '기사') : '(삭제된 기사)' }; }).sort(function (a, c) { return a.name.localeCompare(c.name, 'ko'); });
