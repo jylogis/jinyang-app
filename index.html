@@ -676,7 +676,7 @@ a{color:#1E4FD8;text-decoration:none}
             <span style="font-size: 13px">넘버 임대료 수납 예정 ₩{{ v.leaseTotal }}</span>
           </div>
           <div style="display: flex; gap: 8px">
-            <button type="button" @click="v.soon" style="flex: 1; min-height: 52px; border-radius: 14px; border: 1px solid #1E4FD8; background: #FFFFFF; color: #1E4FD8; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">정산 파일 업로드</button>
+            <button v-if="false" type="button" @click="v.soon" style="flex: 1; min-height: 52px; border-radius: 14px; border: 1px solid #1E4FD8; background: #FFFFFF; color: #1E4FD8; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">정산 파일 업로드</button>
             <button type="button" @click="v.openLease" style="flex: 1; min-height: 52px; border: none; border-radius: 14px; background: #111827; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">넘버 임대료 보내기</button>
           </div>
           <div style="background: #FFFFFF; border-radius: 16px; padding: 0 16px; display: flex; flex-direction: column">
@@ -944,7 +944,7 @@ a{color:#1E4FD8;text-decoration:none}
               <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700; color: #111827">팀즈 감지 설정</span><span style="font-size: 12px; color: #4B5563">감지할 방·키워드</span></span>
               <span style="font-size: 18px; color: #4B5563">›</span>
             </button>
-            <button type="button" @click="v.soon" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
+            <button v-if="v.isRealAdmin" type="button" @click="v.goSettle" style="display: flex; align-items: center; gap: 12px; min-height: 60px; border: none; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
               <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700; color: #111827">급여 업로드</span><span style="font-size: 12px; color: #4B5563">정산 프로그램 연동</span></span>
               <span style="font-size: 18px; color: #4B5563">›</span>
             </button>
@@ -1012,8 +1012,8 @@ a{color:#1E4FD8;text-decoration:none}
       </template>
       <template v-if="v.sSettle">
         <div style="display: flex; flex-direction: column; gap: 12px">
-          <button type="button" @click="v.goMenu" style="align-self: flex-start; min-height: 40px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 14px; color: #374151; cursor: pointer">‹ 설정</button>
-          <h2 style="margin: 0; font-size: 18px; font-weight: 800">{{ v.scopeName }} 월 정산 검토</h2>
+          <button v-if="!v.settleInPay" type="button" @click="v.goMenu" style="align-self: flex-start; min-height: 40px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 14px; color: #374151; cursor: pointer">‹ 설정</button>
+          <h2 style="margin: 0; font-size: 18px; font-weight: 800">{{ v.scopeName }} {{ v.settleInPay ? '급여 · 정산' : '월 정산 검토' }}</h2>
           <p style="margin: 0; font-size: 12px; color: #64748B">이 화면의 금액은 관리자 계정에만 보여요. 기사·관리 권한 받은 기사에게는 보이지 않아요.</p>
 
           <div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
@@ -2043,7 +2043,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v32 · 2026.12.14'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v33 · 2026.12.14'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2711,7 +2711,7 @@ function build() {
       iconWrap: { minWidth: '44px', height: '36px', padding: '0 10px', boxSizing: 'border-box', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .2s', whiteSpace: 'nowrap', fontSize: '14px', fontWeight: 800, color: on ? '#FFFFFF' : '#64748B',
         background: on ? 'linear-gradient(135deg,#1E2E9E,#0B1533)' : 'transparent', boxShadow: on ? '0 8px 16px -8px rgba(11,21,51,.8)' : 'none', transform: on ? 'translateY(-2px)' : 'none' },
       emoStyle: { width: on ? '24px' : '22px', height: on ? '24px' : '22px', objectFit: 'contain', filter: on ? 'drop-shadow(0 2px 3px rgba(0,0,0,.35))' : 'grayscale(.85) opacity(.55)' },
-      go: function () { S.tab = t[0]; if (t[0] === 'settings') S.adminView = 'menu'; if (t[0] === 'me') S.meSub = 'menu'; if (t[0] === 'dispatch') S.dispSel = null; if (t[0] === 'notice') { S.noticeSel = null; S.noticeStatusOpen = false; S.noticeDelAsk = false; } S.armKey = null; S.editMe = false; S.showRrn = false; S.delAsk = null; } };
+      go: function () { S.tab = t[0]; if (t[0] === 'pay' && S.role === 'admin' && !S.mgrMode) { S.settle = null; S.dedForm = null; S.bulkDed = null; run(loadSettleInfo); } if (t[0] === 'settings') S.adminView = 'menu'; if (t[0] === 'me') S.meSub = 'menu'; if (t[0] === 'dispatch') S.dispSel = null; if (t[0] === 'notice') { S.noticeSel = null; S.noticeStatusOpen = false; S.noticeDelAsk = false; } S.armKey = null; S.editMe = false; S.showRrn = false; S.delAsk = null; } };
   });
   var titles = { home: '홈', dispatch: '배차', notice: '공지사항', pay: '급여내역', teams: '팀즈 감지', me: '내 정보', settings: '설정' };
 
@@ -3044,7 +3044,7 @@ function build() {
     sMenu: !isDriver && s.tab === 'settings' && s.adminView === 'menu',
     sList: !isDriver && s.tab === 'settings' && s.adminView === 'list',
     sDetail: !isDriver && s.tab === 'settings' && s.adminView === 'detail' && !!sel,
-    goPay: function () { if (S.role === 'driver') { S.tab = 'me'; S.meSub = 'pay'; } else S.tab = 'pay'; }, goTeams: function () { S.tab = 'teams'; }, goNotice: function () { S.tab = 'notice'; S.noticeSel = mustRaw ? mustRaw.id : null; S.noticeStatusOpen = false; }, goMe: function () { S.tab = 'me'; },
+    goPay: function () { if (S.role === 'driver') { S.tab = 'me'; S.meSub = 'pay'; } else { S.tab = 'pay'; if (!S.mgrMode) run(loadSettleInfo); } }, goTeams: function () { S.tab = 'teams'; }, goNotice: function () { S.tab = 'notice'; S.noticeSel = mustRaw ? mustRaw.id : null; S.noticeStatusOpen = false; }, goMe: function () { S.tab = 'me'; },
     goMenu: function () { S.adminView = 'menu'; },
     goDriverList: function () { S.tab = 'settings'; S.adminView = 'list'; S.showRrn = false; },
 
@@ -3145,7 +3145,7 @@ function build() {
     },
 
     // 급여
-    dPay: isDriver && s.tab === 'me' && s.meSub === 'pay' && !myLease, dLease: isDriver && s.tab === 'me' && s.meSub === 'pay' && !!myLease, aPay: !isDriver && s.tab === 'pay',
+    dPay: isDriver && s.tab === 'me' && s.meSub === 'pay' && !myLease, dLease: isDriver && s.tab === 'me' && s.meSub === 'pay' && !!myLease, aPay: !isDriver && s.mgrMode && s.tab === 'pay',
     payRows: payRows, payMonthLabel: lastMonth ? monthLabel(lastMonth) : '등록된 정산 없음',
     payTotal: won(payRows.reduce(function (a, r) { return a + r.amt; }, 0)),
     leaseTotal: won(payRows.reduce(function (a, r) { return a + r.lease; }, 0)),
@@ -3436,7 +3436,8 @@ function build() {
       save: saveYongcha
     } : null,
     // 월 정산 검토
-    sSettle: !isDriver && !s.mgrMode && s.tab === 'settings' && s.adminView === 'settle',
+    sSettle: !isDriver && !s.mgrMode && ((s.tab === 'settings' && s.adminView === 'settle') || s.tab === 'pay'),
+    settleInPay: s.tab === 'pay',
     goSettle: function () { S.adminView = 'settle'; S.settle = null; S.dedForm = null; run(loadSettleInfo); },
     pickSettle: pickSettle,
     settle: s.settle ? (function () {
