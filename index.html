@@ -148,7 +148,7 @@ html .jy-root .jy-nav button span{background:none !important}
 <template v-if="v.isLogin">
   <div class="jy-login" style="height: 100dvh; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 32px 28px; background: #FFFFFF">
     <div style="display: flex; justify-content: center; margin-bottom: 4px"><img src="logo.png" alt="진양로지스틱스" style="width: min(42vw, 168px); height: auto"></div>
-    <h1 style="margin: 6px 0 8px; font-size: 24px; font-weight: 800; line-height: 1.4; color: #0D278D">기사님 전용 앱에<br>오신 걸 환영해요</h1>
+    <h1 style="margin: 6px 0 8px; font-size: 24px; font-weight: 800; line-height: 1.4; color: #0D278D">진양로지스틱스 전용 앱에<br>오신 걸 환영해요</h1>
     <div style="display: flex; flex-direction: column; gap: 4px">
       <label for="lg-phone" style="font-size: 13px; font-weight: 700; color: #374151">아이디 또는 휴대폰 번호</label>
       <input id="lg-phone" type="text" autocapitalize="off" autocomplete="username" :value="v.login.phone" @input="v.onLogin.phone" placeholder="010-0000-0000" style="min-height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px">
@@ -158,7 +158,7 @@ html .jy-root .jy-nav button span{background:none !important}
       <input id="lg-pw" type="password" :value="v.login.pw" @input="v.onLogin.pw" @keyup.enter="v.doLogin" placeholder="비밀번호" style="min-height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px">
     </div>
     <button type="button" @click="v.doLogin" :disabled="v.busy" style="min-height: 54px; border: none; border-radius: 16px; background: linear-gradient(135deg,#FF7A45 0%,#F34720 45%,#DE0B0C 100%); color: #FFFFFF; box-shadow: 0 12px 26px -12px rgba(222,11,12,.45); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">{{ v.busy ? '확인 중…' : '로그인' }}</button>
-    <button type="button" @click="v.goSignup" style="min-height: 52px; border: 1px solid #C7D0F0; border-radius: 16px; background: #F3F6FF; color: #0D278D; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">처음이에요 · 기사 회원가입</button>
+    <button type="button" @click="v.goSignup" style="min-height: 52px; border: 1px solid #C7D0F0; border-radius: 16px; background: #F3F6FF; color: #0D278D; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">처음이에요 · 회원가입</button>
     <template v-if="v.loginErr"><span role="alert" style="font-size: 13px; font-weight: 700; color: #B91C1C; text-align: center">{{ v.loginErr }}</span></template>
     <p style="margin: 4px 0 0; text-align: center; font-size: 12px; color: #94A3B8">앱 버전 {{ v.appVersion }}</p>
   </div>
@@ -2434,7 +2434,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v47 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v48 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
