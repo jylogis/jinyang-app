@@ -1108,7 +1108,7 @@ html .jy-root .jy-nav button span{background:none !important}
           <template v-if="v.me.pending">
             <div style="background: #FEF3C7; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #78350F; font-weight: 500">관리자 승인 대기 중</div>
           </template>
-          <template v-if="v.me.rd.has">
+          <template v-if="v.me.rd.has && !v.staffView">
             <div style="background: #FFF7ED; border: 2px solid #EA580C; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
               <div style="display: flex; align-items: center; justify-content: space-between">
                 <span style="font-size: 13px; font-weight: 800; color: #9A3412">감차 요청 · {{ v.me.rd.statusText }}</span>
@@ -1200,7 +1200,7 @@ html .jy-root .jy-nav button span{background:none !important}
             </template>
           </div>
           </template>
-          <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <div v-if="!v.staffView" style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
             <h2 style="margin: 0; font-size: 16px; font-weight: 700">서류 사진 <span style="font-size: 13px; font-weight: 500; color: #4B5563">{{ v.me.docText }}</span></h2>
             <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
               <template v-for="(doc, $index) in v.meDocs" :key="$index">
@@ -1240,7 +1240,7 @@ html .jy-root .jy-nav button span{background:none !important}
             </div>
           </div>
           </template>
-          <template v-if="v.showReduceBtn">
+          <template v-if="v.showReduceBtn && !v.staffView">
             <button type="button" @click="v.openReduce" style="min-height: 48px; border-radius: 14px; border: 1px solid #C2410C; background: #FFFFFF; color: #C2410C; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">{{ v.reduceBtnLabel }}</button>
           </template>
           <button type="button" @click="v.logout" style="min-height: 48px; border-radius: 14px; border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; cursor: pointer">로그아웃</button>
@@ -1641,7 +1641,7 @@ html .jy-root .jy-nav button span{background:none !important}
                   <span style="display: flex; align-items: center; gap: 6px"><span style="font-size: 15px; font-weight: 700; color: #111827">{{ r.name }}</span><span style="display: inline-block; width: fit-content; align-self: flex-start; font-size: 11px; font-weight: 800; color: #1E3A8A; background: linear-gradient(135deg,#E0E7FF,#C7D2FE); padding: 2px 8px; border-radius: 999px; margin-left: 4px">{{ r.rank }}</span><template v-if="r.pending"><span style="font-size: 11px; font-weight: 700; color: #92400E; background: #FEF3C7; padding: 1px 6px; border-radius: 6px">승인 대기</span></template><template v-if="r.reduce"><span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #C2410C; padding: 1px 6px; border-radius: 6px">감차 요청</span></template></span>
                   <span style="font-size: 12px; color: #4B5563">{{ r.phone }}</span><span v-if="v.aud('drivers', r.id)" class="jy-aud">{{ v.aud('drivers', r.id) }}</span>
                 </span>
-                <span :style="r.docStyle">{{ r.docText }}</span>
+                <span v-if="!v.staffView" :style="r.docStyle">{{ r.docText }}</span>
                 <span style="font-size: 18px; color: #4B5563">›</span>
               </button>
             </template>
@@ -1754,7 +1754,7 @@ html .jy-root .jy-nav button span{background:none !important}
             </template>
           </div>
           </template>
-          <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <div v-if="!v.staffView" style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
             <h2 style="margin: 0; font-size: 16px; font-weight: 700">제출 서류 <span style="font-size: 13px; font-weight: 500; color: #4B5563">{{ v.sel.docText }}</span></h2>
             <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
               <template v-for="(doc, $index) in v.selDocs" :key="$index">
@@ -1792,7 +1792,7 @@ html .jy-root .jy-nav button span{background:none !important}
             </div>
           </div>
           </template>
-          <template v-if="v.sel.rd.has">
+          <template v-if="v.sel.rd.has && !v.staffView">
             <div style="background: #FFF7ED; border: 2px solid #EA580C; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
               <div style="display: flex; align-items: center; justify-content: space-between">
                 <h2 style="margin: 0; font-size: 16px; font-weight: 800; color: #9A3412">감차 신청</h2>
@@ -1816,7 +1816,7 @@ html .jy-root .jy-nav button span{background:none !important}
             <template v-if="v.sel.pending">
               <button type="button" @click="v.approve" style="flex: 1; min-height: 50px; border: none; border-radius: 14px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">가입 승인</button>
             </template>
-            <button v-if="!v.selRetired" type="button" @click="v.requestDocs" style="flex: 1; min-height: 50px; border: 1px solid #C2410C; border-radius: 14px; background: #FFFFFF; color: #C2410C; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">서류 보완 요청</button>
+            <button v-if="!v.selRetired && !v.staffView" type="button" @click="v.requestDocs" style="flex: 1; min-height: 50px; border: 1px solid #C2410C; border-radius: 14px; background: #FFFFFF; color: #C2410C; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">서류 보완 요청</button>
           </div>
           <template v-if="v.canRetire">
             <div v-if="v.selRetired" style="display: flex">
@@ -2434,7 +2434,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v45 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v46 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -3140,6 +3140,8 @@ function build() {
   }
   var leaseCo = isDriver ? !!(meD && isLeaseCo(meD.company_id)) : isLeaseCo(s.company);
   var staffCo = isDriver ? !!(meD && isStaffCo(meD.company_id)) : isStaffCo(s.company);
+  // 직원용 업체 사람은 면허·차량·서류·계약서·감차가 필요 없음
+  var staffView = isDriver ? staffCo : (sel ? isStaffCo(sel.company_id) : staffCo);
   var tabDefs = isDriver
     ? [['home', '홈'], ['notice', '공지'], ['autopay', '자동이체'], ['dispatch', '배차'], ['teams', '팀즈'], ['me', '내 정보']].filter(function (t) { if (t[0] === 'autopay') return leaseCo; return t[0] === 'home' || t[0] === 'me' || (tabCan(t[0], 'view') && !(leaseCo && (t[0] === 'dispatch' || t[0] === 'teams'))); })
     : [['home', '홈'], ['notice', '공지'], ['dispatch', '배차'], ['pay', '급여'], ['unpaid', '미수금'], ['autopay', '자동이체'], ['teams', '팀즈'], ['settings', '설정']].filter(function (t) { if (t[0] === 'unpaid' || t[0] === 'autopay') return leaseCo && !s.mgrMode; if (t[0] === 'dispatch' || t[0] === 'pay' || t[0] === 'teams') return !leaseCo; return true; });
@@ -3507,8 +3509,8 @@ function build() {
     headerTitleStyle: { margin: 0, fontSize: s.tab === 'home' ? '21px' : '24px', fontWeight: 800, color: '#111827', whiteSpace: 'nowrap' }, coInitial: (scopeName || '?').charAt(0),
     headerTitle: (staffCo && s.tab === 'home') ? '업무 일정' : s.tab === 'home' ? (isDriver ? (meD ? meD.name + ' ' + (meD.rank || '기사') + '님' : '홈') : (s.adminMe ? s.adminMe.name + ' ' + (s.adminMe.is_super ? '운영총괄' : '관리자') : '관리자')) : titles[s.tab], isAdminRole: !isDriver, isDriverRole: isDriver, tabs: tabs,
     dHome: isDriver && s.tab === 'home' && !staffCo, aHome: !isDriver && s.tab === 'home' && !staffCo,
-    lv: (function () { var id = (!isDriver && s.tab === 'settings' && s.adminView === 'detail' && s.selId) || (isDriver && s.tab === 'me' && s.meSub === 'info' && meD && meD.id); return id ? lvView(id) : null; })(),
-    ctr: (function () {
+    lv: staffView ? null : (function () { var id = (!isDriver && s.tab === 'settings' && s.adminView === 'detail' && s.selId) || (isDriver && s.tab === 'me' && s.meSub === 'info' && meD && meD.id); return id ? lvView(id) : null; })(),
+    ctr: staffView ? null : (function () {
       var id = (!isDriver && s.tab === 'settings' && s.adminView === 'detail' && s.selId) || (isDriver && s.tab === 'me' && s.meSub === 'info' && meD && meD.id);
       if (!id) return null;
       return { list: ctrList(id), canEdit: !isDriver, canPrint: !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent), heading: isDriver ? '내 계약서' : '계약서',
@@ -3537,7 +3539,7 @@ function build() {
     // 홈
     me: meView, stats: stats, rows: rows, noRows: rows.length === 0, pendingRows: pendingRows, noPending: pendingRows.length === 0,
     reduceRows: reduceRows, noReduce: reduceRows.length === 0,
-    memberWord: staffCo ? '직원' : '기사',
+    memberWord: staffCo ? '직원' : '기사', staffView: staffView,
     staffNav: !staffCo ? null : (s.tab === 'home'
       ? (isDriver ? { label: '내 정보', go: function () { S.tab = 'me'; S.meSub = 'menu'; } } : (s.mgrMode ? null : { label: '직원 관리', go: function () { S.tab = 'settings'; S.adminView = 'list'; S.search = ''; } }))
       : { label: '‹ 일정', go: function () { S.tab = 'home'; S.adminView = 'menu'; } }),
@@ -3998,7 +4000,7 @@ function build() {
       };
     }),
     meMenu: isDriver && s.tab === 'me' && s.meSub === 'menu' ? [
-      ['pay', '정산', '정산서 · 넘버 임대료', EMO.money], ['info', '내 정보', '기본 정보 · 면허·차량 · 서류 · 계약서 · 감차', EMO.card], ['manage', '관리 모드', '맡은 업체의 기사·배차·공지 관리', EMO.shield]
+      ['pay', '정산', '정산서 · 넘버 임대료', EMO.money], ['info', '내 정보', staffCo ? '기본 정보' : '기본 정보 · 면허·차량 · 서류 · 계약서 · 감차', EMO.card], ['manage', '관리 모드', '맡은 업체의 기사·배차·공지 관리', EMO.shield]
     ].filter(function (x) { return (x[0] !== 'pay' || (tabCan('pay', 'view') && !leaseCo)) && (x[0] !== 'manage' || !!s.myMgr); }).map(function (x, i) {
       return { key: x[0], label: x[1], desc: x[2], emo: x[3], go: function () { if (x[0] === 'manage') { toManageMode(); return; } S.meSub = x[0]; S.editMe = false; S.showRrn = false; },
         rowStyle: { width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '68px', border: 'none', borderTop: i === 0 ? 'none' : '1px solid #EEF2F7', background: 'transparent', fontFamily: 'inherit', cursor: 'pointer', padding: '0' } };
