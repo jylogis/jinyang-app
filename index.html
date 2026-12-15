@@ -1529,6 +1529,14 @@ html .jy-root .jy-nav button span{background:none !important}
             </template>
             <template v-if="v.noRows"><span style="font-size: 14px; color: #4B5563; padding: 16px 0">검색 결과가 없어요</span></template>
           </div>
+          <button v-if="v.retiredCount" type="button" @click="v.toggleRetired" style="min-height: 44px; border: none; background: transparent; color: #6B7280; font-family: inherit; font-size: 14px; text-decoration: underline; cursor: pointer">{{ v.showRetired ? '퇴사한 기사 닫기' : '퇴사한 기사 ' + v.retiredCount + '명 보기' }}</button>
+          <div v-if="v.showRetired && v.retiredCount" style="background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 16px; padding: 0 16px; display: flex; flex-direction: column">
+            <button v-for="r in v.retiredRows" :key="r.id" type="button" @click="r.open" style="display: flex; align-items: center; gap: 10px; min-height: 60px; border: none; border-bottom: 1px solid #F1F5F9; background: transparent; font-family: inherit; text-align: left; cursor: pointer; padding: 8px 0; opacity: .75">
+              <span style="width: 36px; height: 36px; border-radius: 18px; background: #F1F5F9; color: #6B7280; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none">{{ r.initial }}</span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700; color: #374151">{{ r.name }}</span><span style="font-size: 12px; color: #6B7280">{{ r.phone }}</span></span>
+              <span style="font-size: 12px; font-weight: 700; color: #6B7280; background: #F1F5F9; padding: 3px 8px; border-radius: 7px; white-space: nowrap">{{ r.when }}</span>
+            </button>
+          </div>
         </div>
       </template>
 
@@ -1685,12 +1693,25 @@ html .jy-root .jy-nav button span{background:none !important}
               </template>
             </div>
           </template>
+          <div v-if="v.selRetired" style="background: #F1F5F9; border-radius: 14px; padding: 12px 14px; font-size: 14px; color: #374151; line-height: 1.6"><b>{{ v.selRetiredText }}</b> · 목록·배차·로그인에서 빠졌고, 배차·정산 기록은 그대로 남아 있어요.</div>
           <div style="display: flex; gap: 8px">
             <template v-if="v.sel.pending">
               <button type="button" @click="v.approve" style="flex: 1; min-height: 50px; border: none; border-radius: 14px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">가입 승인</button>
             </template>
-            <button type="button" @click="v.requestDocs" style="flex: 1; min-height: 50px; border: 1px solid #C2410C; border-radius: 14px; background: #FFFFFF; color: #C2410C; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">서류 보완 요청</button>
+            <button v-if="!v.selRetired" type="button" @click="v.requestDocs" style="flex: 1; min-height: 50px; border: 1px solid #C2410C; border-radius: 14px; background: #FFFFFF; color: #C2410C; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">서류 보완 요청</button>
           </div>
+          <template v-if="v.canRetire">
+            <div v-if="v.selRetired" style="display: flex">
+              <button type="button" @click="v.unretire" style="flex: 1; min-height: 48px; border-radius: 14px; border: 1px solid #C9CFE3; background: #FFFFFF; color: #1B2A6B; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">다시 활성으로 (복직)</button>
+            </div>
+            <div v-else style="display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; gap: 8px">
+                <button v-if="v.retireArm" type="button" @click="v.cancelRetire" style="min-height: 48px; padding: 0 18px; border-radius: 14px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; cursor: pointer">취소</button>
+                <button type="button" @click="v.retire" :style="{ flex: 1, minHeight: '48px', borderRadius: '14px', border: v.retireArm ? 'none' : '1px solid #FECACA', background: v.retireArm ? '#DC2626' : '#FFFFFF', color: v.retireArm ? '#FFFFFF' : '#B91C1C', fontFamily: 'inherit', fontSize: '15px', fontWeight: 700, cursor: 'pointer' }">{{ v.retireArm ? '한 번 더 누르면 퇴사 처리' : '퇴사 처리' }}</button>
+              </div>
+              <span style="font-size: 12px; color: #6B7280; text-align: center">퇴사 처리해도 배차·정산 기록은 지워지지 않고, 언제든 복직할 수 있어요</span>
+            </div>
+          </template>
         </div>
       </template>
     </div>
@@ -2227,7 +2248,7 @@ var S = Vue.reactive({
   step: 1, err: '', form: emptyForm(),
   companies: [], company: null,
   drivers: [], rrn: {}, docs: {}, urls: {}, notices: [], myReads: {}, nstats: {}, teams: [], payslips: [], reduces: [], leases: [],
-  coSet: {}, apReqs: [], apForm: null, apErr: '', apShowDone: false, recv: [], recvAlerts: [], recvForm: null, recvErr: '', recvSend: null, recvDel: null, recvShowDone: false,
+  coSet: {}, retireArm: null, showRetired: false, apReqs: [], apForm: null, apErr: '', apShowDone: false, recv: [], recvAlerts: [], recvForm: null, recvErr: '', recvSend: null, recvDel: null, recvShowDone: false,
   adminView: 'menu', selId: null, search: '', showRrn: false, editMe: false, pushOn: true,
   reduceOpen: false, leaseOpen: false, leaseErr: '', leaseForm: { driverId: null, amount: '', due: iso(eom()), memo: '' },
   noticeOpen: false, noticeErr: '', noticeForm: { id: null, title: '', body: '', must: false, starts: iso(today0()), ends: '' },
@@ -2295,7 +2316,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v42 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v43 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2536,7 +2557,7 @@ async function diffList(l, haveMap) {
 }
 function matchDriver(name, cid) {
   if (!name) return null;
-  var c = S.drivers.filter(function (d) { return d.name === name && d.company_id === cid; });
+  var c = S.drivers.filter(function (d) { return d.name === name && d.company_id === cid && d.status !== '퇴사'; });
   return c.length === 1 ? c[0].id : null;
 }
 function runRow(rn, l, cid, out, listId, seq, drv) {
@@ -2894,6 +2915,7 @@ async function afterAuth(user) {
   if (S.role === 'admin') { S.screen = 'pick'; }
   else {
     if (!S.drivers.find(function (d) { return d.id === user.id; })) { await sb.auth.signOut(); S.screen = 'login'; S.loginErr = '기사 정보가 없는 계정이에요. 관리자에게 문의해 주세요'; return; }
+    if (S.drivers.find(function (d) { return d.id === user.id && d.status === '퇴사'; })) { await sb.auth.signOut(); S.uid = null; S.drivers = []; S.screen = 'login'; S.loginErr = '퇴사 처리된 계정이에요. 회사에 문의해 주세요'; return; }
     S.screen = 'app'; S.tab = 'home'; applyNav();
   }
 }
@@ -2973,7 +2995,9 @@ function build() {
   var scopeName = scopeId ? companyName(scopeId) : '';
   var co = s.companies.find(function (c) { return c.id === scopeId; }) || { teams_room: '', camp: '' };
   var sel = s.drivers.find(function (d) { return d.id === s.selId; });
-  var scopeDrivers = s.drivers.filter(function (d) { return d.company_id === scopeId; });
+  var scopeAll = s.drivers.filter(function (d) { return d.company_id === scopeId; });
+  var scopeDrivers = scopeAll.filter(function (d) { return d.status !== '퇴사'; });
+  var retiredDrivers = scopeAll.filter(function (d) { return d.status === '퇴사'; });
 
   var myRank = meD ? (meD.rank || '기사') : '관리자';
   function tabCan(tab, kind) {
@@ -3271,7 +3295,7 @@ function build() {
 
     // 업체 선택 (관리자)
     companyCards: s.companies.filter(function (c) { return !s.mgrMode || !s.myMgr || s.myMgr.scope === 'all' || (s.myMgr.company_ids || []).indexOf(c.id) >= 0; }).map(function (c) {
-      var ds = s.drivers.filter(function (d) { return d.company_id === c.id; });
+      var ds = s.drivers.filter(function (d) { return d.company_id === c.id && d.status !== '퇴사'; });
       var p = ds.filter(function (d) { return d.status === '승인 대기'; }).length;
       var editing = s.coEdit === c.id;
       return { id: c.id, name: c.name, initial: c.name.charAt(0), camp: (c.camp && c.camp !== '[캠프명]') ? c.camp : c.name, total: ds.length, pending: p, hasPending: p > 0,
@@ -3353,6 +3377,29 @@ function build() {
     // 홈
     me: meView, stats: stats, rows: rows, noRows: rows.length === 0, pendingRows: pendingRows, noPending: pendingRows.length === 0,
     reduceRows: reduceRows, noReduce: reduceRows.length === 0,
+    // 퇴사한 기사 (목록 아래 접어서)
+    retiredCount: retiredDrivers.length, showRetired: s.showRetired, toggleRetired: function () { S.showRetired = !S.showRetired; },
+    retiredRows: retiredDrivers.map(function (d) { var r = rowOf(d); r.when = d.retired_at ? dotD(d.retired_at) + ' 퇴사' : '퇴사'; return r; }),
+    // 퇴사 처리 · 복직 (관리자 계정만)
+    canRetire: !isDriver && !s.mgrMode && !!sel,
+    selRetired: !!(sel && sel.status === '퇴사'), selRetiredText: sel && sel.retired_at ? dotD(sel.retired_at) + ' 퇴사 처리' : '퇴사 처리됨',
+    retireArm: !!(sel && s.retireArm === sel.id),
+    retire: function () {
+      var d = sel; if (!d) return;
+      if (S.retireArm !== d.id) { S.retireArm = d.id; return; }
+      run(async function () {
+        try { await q(sb.from('drivers').update({ status: '퇴사', retired_at: new Date().toISOString() }).eq('id', d.id)); S.retireArm = null; await loadAll(); flash(d.name + ' 기사를 퇴사 처리했어요 · 배차·정산 기록은 그대로 남아요'); }
+        catch (e) { fail(e, '퇴사 처리하지 못했어요'); }
+      });
+    },
+    cancelRetire: function () { S.retireArm = null; },
+    unretire: function () {
+      var d = sel; if (!d) return;
+      run(async function () {
+        try { await q(sb.from('drivers').update({ status: '활성', retired_at: null }).eq('id', d.id)); await loadAll(); flash(d.name + ' 기사를 다시 활성으로 바꿨어요'); }
+        catch (e) { fail(e, '되돌리지 못했어요'); }
+      });
+    },
     anyStats: !!(stats.total || stats.pending || stats.missing || stats.reduce),
     // 처리할 일 · 자동이체 신청 (관리자 계정만, 지금 고른 업체)
     homeAp: (function () {
@@ -3594,7 +3641,7 @@ function build() {
     allManagers: s.managers.filter(function (m) { return m.scope === 'all'; }).map(function (m) { return driverShort(m.driver_id); }),
     companyRows: s.companies.map(function (c) {
       var editing = s.coEdit === c.id;
-      return { id: c.id, name: c.name, total: s.drivers.filter(function (d) { return d.company_id === c.id; }).length,
+      return { id: c.id, name: c.name, total: s.drivers.filter(function (d) { return d.company_id === c.id && d.status !== '퇴사'; }).length,
         managers: s.managers.filter(function (m) { return m.scope === 'companies' && (m.company_ids || []).indexOf(c.id) >= 0; }).map(function (m) { return driverShort(m.driver_id); }),
         editing: editing, editName: s.coEditName,
         lease: isLeaseCo(c.id),
