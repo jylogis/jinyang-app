@@ -2287,7 +2287,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v40 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v41 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -3991,7 +3991,7 @@ function build() {
           if (!String(x.holder || '').trim()) { S.apErr = '예금주를 입력해 주세요'; return; }
           if (digits.length < 6 || digits.length > 20) { S.apErr = '계좌번호를 숫자로 정확히 입력해 주세요'; return; }
           run(async function () {
-            try { await q(sb.from('autopay_requests').insert({ company_id: meD.company_id, driver_id: s.uid, bank: bank, holder: String(x.holder).trim(), account_no: String(x.acc).trim(), status: '신청' })); S.apForm = null; await loadAutopay(); flash('자동이체 신청을 보냈어요. 관리자가 확인하면 알려드려요'); }
+            try { await q(sb.from('autopay_requests').insert({ company_id: meD.company_id, driver_id: s.uid, bank: bank, holder: String(x.holder).trim(), account_no: String(x.acc).trim(), status: '신청' })); S.apForm = null; await loadAutopay(); flash('자동이체 신청을 보냈어요. 확인 결과는 이 화면에 표시돼요'); }
             catch (e) { fail(e, '신청을 보내지 못했어요. 잠시 후 다시 시도해 주세요'); }
           });
         } };
