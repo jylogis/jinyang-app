@@ -2434,7 +2434,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v49 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v50 · 2026.12.16'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -4443,11 +4443,45 @@ function build() {
   };
 }
 
+// ---------- 휴대폰 뒤로가기: 앱이 꺼지지 않고 홈으로 ----------
+// 열린 창 닫기 → 하위 화면에서 나오기 → 홈 탭 → (관리자) 업체 선택 → 마지막에만 "한 번 더 누르면 종료"
+var BACK_CLOSE = ['reduceOpen', 'leaseOpen', 'noticeOpen', 'dispOpen', 'mgrOpen', 'addCoOpen', 'noticeStatusOpen', 'noticeDelAsk'];
+var BACK_NULL = ['ctrView', 'ctrForm', 'dx', 'yimp', 'slipPrev', 'admForm', 'admReset', 'admDel', 'dedForm', 'bulkDed', 'tabOpen', 'schForm', 'recvForm', 'recvSend', 'apForm', 'drvForm', 'coEdit', 'retireArm', 'recvDel', 'schDel'];
+var backExitAt = 0;
+function handleBack() {
+  if (S.mustPw) return true;                       // 첫 비밀번호 바꾸기 창은 닫지 않음
+  for (var i = 0; i < BACK_CLOSE.length; i++) if (S[BACK_CLOSE[i]]) { S[BACK_CLOSE[i]] = false; return true; }
+  for (var j = 0; j < BACK_NULL.length; j++) if (S[BACK_NULL[j]]) { S[BACK_NULL[j]] = null; return true; }
+  if (S.screen === 'signup') { if (S.step === 2 || S.step === 3) S.step -= 1; else S.screen = 'login'; return true; }
+  if (S.screen === 'app') {
+    if (S.tab === 'dispatch' && S.dispSel) { S.dispSel = null; return true; }
+    if (S.tab === 'notice' && S.noticeSel) { S.noticeSel = null; return true; }
+    if (S.tab === 'settings' && S.adminView && S.adminView !== 'menu' && !(isStaffCo(S.company) && S.adminView === 'list')) {
+      S.adminView = S.adminView === 'detail' ? 'list' : 'menu'; return true;
+    }
+    if (S.tab === 'me' && S.meSub && S.meSub !== 'menu') { S.meSub = 'menu'; return true; }
+    if (S.tab !== 'home') { S.tab = 'home'; S.adminView = 'menu'; S.meSub = 'menu'; S.dispSel = null; S.noticeSel = null; return true; }
+    if (S.role === 'admin') { S.screen = 'pick'; return true; }   // 관리자: 업체 홈 → 업체 선택
+  }
+  return false;                                    // 더 갈 곳 없음 (기사 홈·업체 선택·로그인)
+}
+function setupBack() {
+  try {
+    if (!(history.state && history.state.jy)) { history.replaceState({ jyBase: 1 }, ''); history.pushState({ jy: 1 }, ''); }
+    window.addEventListener('popstate', function () {
+      if (handleBack()) { history.pushState({ jy: 1 }, ''); return; }
+      var now = Date.now();
+      if (now - backExitAt < 2000) { history.back(); return; }  // 2초 안에 한 번 더 → 진짜 종료
+      backExitAt = now; flash('한 번 더 누르면 앱이 닫혀요'); history.pushState({ jy: 1 }, '');
+    });
+  } catch (e) { console.error('뒤로가기 설정 실패', e); }
+}
+
 Vue.createApp({
   template: '#tpl',
   setup: function () {
     var v = Vue.computed(build);
-    Vue.onMounted(boot);
+    Vue.onMounted(function () { setupBack(); boot(); });
     return { v: v };
   }
 }).mount('#app');
