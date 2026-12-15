@@ -272,7 +272,7 @@ a{color:#1E4FD8;text-decoration:none}
     <template v-for="(c, $index) in v.companyCards" :key="$index">
       <div style="display: flex; flex-direction: column; border: 1px solid #D1D5DB; border-radius: 16px; background: #FFFFFF; overflow: hidden">
       <div style="display: flex; align-items: stretch">
-      <button type="button" @click="c.pick" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 88px; padding: 16px; border: none; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
+      <button type="button" @click="c.pick" @pointerdown="c.pressStart" @pointerup="c.pressEnd" @pointerleave="c.pressEnd" @pointercancel="c.pressEnd" @contextmenu.prevent :aria-label="c.name + (c.canEdit ? ' (길게 누르면 이름 수정)' : '')" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 88px; padding: 16px; border: none; background: transparent; font-family: inherit; text-align: left; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation">
         <span style="width: 48px; height: 48px; border-radius: 14px; background: #1E4FD8; color: #FFFFFF; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none">{{ c.initial }}</span>
         <span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
           <span style="font-size: 17px; font-weight: 800; color: #111827">{{ c.name }}</span>
@@ -282,16 +282,17 @@ a{color:#1E4FD8;text-decoration:none}
         </span>
         <span style="font-size: 22px; color: #4B5563">›</span>
       </button>
-      <button v-if="c.canEdit" type="button" @click="c.toggleEdit" :aria-label="c.name + ' 이름 수정'" style="flex: none; align-self: center; margin-right: 12px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #C7D0F0; background: #F3F6FF; color: #1E3A8A; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap">{{ c.editing ? '취소' : '이름 수정' }}</button>
       </div>
       <template v-if="c.editing">
         <div style="display: flex; gap: 8px; padding: 0 16px 16px">
           <input :aria-label="c.name + ' 새 이름'" :value="c.editName" @input="c.onName" @keyup.enter="c.saveName" placeholder="새 업체 이름" style="flex: 1; min-width: 0; min-height: 48px; box-sizing: border-box; border: 1px solid #1E4FD8; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px">
           <button type="button" @click="c.saveName" style="min-height: 48px; padding: 0 18px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-weight: 800; font-size: 15px; cursor: pointer">저장</button>
+          <button type="button" @click="c.toggleEdit" style="min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; cursor: pointer">취소</button>
         </div>
       </template>
       </div>
     </template>
+    <p v-if="v.isRealAdmin && !v.noCompanies" style="margin: -4px 0 0; font-size: 12px; color: #94A3B8; text-align: center">업체를 길게 누르면 이름을 바꿀 수 있어요</p>
     <button v-if="v.isRealAdmin" type="button" @click="v.openAddCo" style="min-height: 56px; border: 1px dashed #9CA3AF; border-radius: 16px; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer">+ 업체 추가</button>
     <button v-if="v.isMgrMode" type="button" @click="v.toDriverMode" style="min-height: 52px; border: none; border-radius: 16px; background: linear-gradient(135deg,#FF7A45 0%,#F34720 45%,#DE0B0C 100%); color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">기사 모드로 돌아가기</button>
     <template v-if="v.addCoOpen"><div style="display: flex; gap: 8px"><input aria-label="새 업체 이름" :value="v.addCoName" @input="v.onAddCo" placeholder="업체 이름" style="flex: 1; min-width: 0; min-height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px"><button type="button" @click="v.saveCo" style="min-height: 48px; padding: 0 18px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">추가</button></div></template>
@@ -2173,7 +2174,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v37 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v38 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2226,6 +2227,7 @@ async function loadCoSet() {
   try { var m = {}; (await q(sb.from('company_settings').select('*'))).forEach(function (r) { m[r.company_id] = r; }); S.coSet = m; }
   catch (e) { console.error('업체 설정 불러오기 실패', e); S.coSet = {}; }
 }
+var lpTimer = null, lpFired = false;
 function isLeaseCo(id) { return !!(id && S.coSet[id] && S.coSet[id].lease_only); }
 // 미수금 — 따로 불러와서 문제가 생겨도 앱의 다른 기능은 그대로 동작
 async function loadRecv() {
@@ -3143,6 +3145,13 @@ function build() {
       var editing = s.coEdit === c.id;
       return { id: c.id, name: c.name, initial: c.name.charAt(0), camp: (c.camp && c.camp !== '[캠프명]') ? c.camp : c.name, total: ds.length, pending: p, hasPending: p > 0,
         canEdit: !isDriver && !s.mgrMode, editing: editing, editName: s.coEditName, lease: isLeaseCo(c.id),
+        // 길게 누르기(0.6초) → 이름 수정 (관리자 계정만). 길게 누른 뒤의 클릭은 업체 열기로 넘어가지 않음
+        pressStart: function () {
+          if (isDriver || S.mgrMode) return;
+          clearTimeout(lpTimer); lpFired = false;
+          lpTimer = setTimeout(function () { lpFired = true; try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} S.coEdit = c.id; S.coEditName = c.name; }, 600);
+        },
+        pressEnd: function () { clearTimeout(lpTimer); },
         toggleEdit: function () { if (editing) S.coEdit = null; else { S.coEdit = c.id; S.coEditName = c.name; } },
         onName: function (e) { S.coEditName = e.target.value; },
         saveName: function () {
@@ -3153,7 +3162,7 @@ function build() {
             catch (e) { fail(e, '이름을 바꾸지 못했어요 (같은 이름이 있는지 확인해 주세요)'); }
           });
         },
-        pick: function () { S.company = c.id; S.screen = 'app'; S.tab = 'home'; S.adminView = 'menu'; S.search = ''; S.selId = null; applyNav(); } };
+        pick: function () { if (lpFired) { lpFired = false; return; } if (S.coEdit === c.id) return; S.company = c.id; S.screen = 'app'; S.tab = 'home'; S.adminView = 'menu'; S.search = ''; S.selId = null; applyNav(); } };
     }),
     noCompanies: s.companies.length === 0,
     addCoOpen: s.addCoOpen, addCoName: s.addCoName,
