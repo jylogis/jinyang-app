@@ -83,6 +83,47 @@ a{color:#1E4FD8;text-decoration:none}
 @keyframes jyLine{to{width:min(220px,55vw)}}
 @keyframes jyGlow{0%,100%{opacity:.6;transform:scale(.92)}50%{opacity:1;transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.jy-title,.jy-sub,.jy-line,.jy-glow{animation:none}.jy-line{width:min(220px,55vw)}}
+
+/* ---------- v39 디자인 A · 미니멀 프로 (남색 #1B2A6B 하나 + 연회색 바탕, 그라데이션·광택 없음) ---------- */
+html body .jy-root{background:#F6F7F9 !important;color:#111827 !important;letter-spacing:-0.015em}
+html .jy-root .jy-head{background:#F6F7F9 !important;border:none !important;border-radius:0 !important;box-shadow:none !important;padding:18px 20px 10px !important}
+html .jy-root .jy-head h1{color:#111827 !important;font-size:24px !important;letter-spacing:-.6px}
+html .jy-root .jy-brand{color:#6B7280 !important;font-weight:600 !important;font-size:13px !important}
+html .jy-root .jy-co{background:none !important;box-shadow:none !important;animation:none !important;padding:0 !important;height:auto !important;min-width:0 !important}
+html .jy-root .jy-co:after{content:none !important}
+html .jy-root .jy-co-t{color:#6B7280 !important;font-size:13px !important;font-weight:600 !important;letter-spacing:0}
+html .jy-root .jy-head .jy-cobtn{background:#FFFFFF !important;border:1px solid #E5E7EB !important;color:#374151 !important;border-radius:12px !important;min-height:38px !important;font-weight:600 !important}
+html .jy-root .jy-head span[style*="linear-gradient"]{background:#E9ECF6 !important;color:#1B2A6B !important}
+/* 카드: 흰 카드 + 얇은 테두리, 그림자 거의 없음 */
+html .jy-root [style*="background: rgb(255, 255, 255)"][style*="border-radius: 16px"],
+html .jy-root [style*="background: rgb(255, 255, 255)"][style*="border-radius: 14px"],
+html .jy-root [style*="background: rgb(255, 255, 255)"][style*="border-radius: 18px"],
+html .jy-root [style*="background: rgb(255, 255, 255)"][style*="border-radius: 20px"]{box-shadow:none !important;border:1px solid #EEF0F3}
+html .jy-root [style*="border-radius: 18px"][style*="overflow: hidden"]{box-shadow:none !important}
+/* 주 버튼: 남색 한 가지 (주황·파랑 그라데이션 → 남색) */
+html .jy-root button[style*="background: rgb(30, 79, 216)"],
+html .jy-root button[style*="linear-gradient(135deg, rgb(255, 122, 69)"]{background:#1B2A6B !important;box-shadow:none !important}
+html .jy-root button[style*="background: rgb(17, 24, 39)"]{background:#111827 !important;box-shadow:none !important}
+html .jy-root button[style*="background: rgb(194, 65, 12)"]{background:#C2410C !important}
+html .jy-root div[style*="background: rgb(30, 79, 216)"][style*="border-radius"],
+html .jy-root div[style*="background: rgb(17, 24, 39)"][style*="border-radius"]{background:#1B2A6B !important;box-shadow:none !important}
+html .jy-root button[style*="border: 1px solid rgb(30, 79, 216)"]{color:#1B2A6B !important;border-color:#C9CFE3 !important}
+html .jy-root input:not([type=checkbox]):not([type=file]),html .jy-root select,html .jy-root textarea{background-color:#F6F7F9 !important}
+html .jy-root input:focus,html .jy-root select:focus,html .jy-root textarea:focus{border-color:#1B2A6B !important;box-shadow:0 0 0 3px rgba(27,42,107,.12)}
+html .jy-root .e3d{filter:none}
+/* 배차 요약: 한 줄 카드 */
+.jy-kpi{display:flex;background:#FFFFFF;border:1px solid #EEF0F3;border-radius:18px;padding:12px 4px}
+.jy-kpi > div{flex:1;background:transparent !important;border:none !important;border-radius:0 !important;padding:2px 4px !important;align-items:center;text-align:center;box-shadow:none !important}
+.jy-kpi > div + div{border-left:1px solid #EEF0F3 !important}
+.jy-kpi > div > span:first-child{font-size:11.5px !important;color:#6B7280 !important}
+.jy-kpi > div > span:last-child{font-size:19px !important;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+/* 하단 메뉴: 선 아이콘 + 글자 */
+html .jy-root .jy-nav{background:#FFFFFF !important;backdrop-filter:none;-webkit-backdrop-filter:none;border-top:1px solid #EEF0F3 !important;box-shadow:none !important}
+/* 첫 화면 */
+.jy-pick{background:#F6F7F9 !important}
+.jy-pick-card{display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #EEF0F3;border-radius:18px;overflow:hidden}
+html .jy-root button[style*="linear-gradient(180deg"]{background:#FFFFFF !important;border:1px solid #EEF0F3 !important;box-shadow:none !important}
+html .jy-root .jy-nav button span{background:none !important}
 </style>
 <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -264,23 +305,25 @@ a{color:#1E4FD8;text-decoration:none}
 
 
 <template v-if="v.isPick">
-  <div style="height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 40px 24px 24px; background: #FFFFFF">
-    <span style="font-size: 13px; font-weight: 800; color: #1E4FD8; letter-spacing: 1px">JINYANG LOGISTICS · {{ v.adminLabel }}</span>
-    <h1 style="margin: 0; font-size: 24px; font-weight: 800; line-height: 1.4">관리할 업체를<br>선택하세요</h1>
-    <p style="margin: 0 0 6px; font-size: 14px; color: #4B5563; line-height: 1.6">업체마다 공지사항, 급여, 팀즈 감지, 기사 정보가 따로 관리돼요.</p>
+  <div class="jy-pick" style="height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 22px 20px 20px; overflow-y: auto">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+      <span style="display: flex; align-items: center; gap: 8px; min-width: 0"><img src="logo.png" alt="진양로지스틱스 로고" style="width: 38px; height: 38px; flex: none"><span style="font-size: 12px; font-weight: 800; color: #1B2A6B; letter-spacing: 1px; white-space: nowrap">JINYANG LOGISTICS</span></span>
+      <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #6B7280; background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 999px; padding: 6px 10px; white-space: nowrap"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>{{ v.adminLabel }}</span>
+    </div>
+    <h1 style="margin: 14px 0 0; font-size: 26px; font-weight: 800; line-height: 1.35; letter-spacing: -.6px; color: #111827">관리할 업체를<br>선택하세요</h1>
+    <p style="margin: 0; font-size: 14px; color: #6B7280; line-height: 1.6">업체마다 공지·배차·급여·기사 정보가 따로 관리돼요</p>
+    <div v-if="!v.noCompanies" style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #6B7280; margin-top: 6px; padding: 0 2px"><b style="color: #111827">업체 {{ v.companyCards.length }}곳</b><span v-if="v.isRealAdmin">길게 누르면 이름 수정</span></div>
     <template v-if="v.noCompanies"><p style="margin: 0; font-size: 14px; color: #4B5563">등록된 업체가 없어요. 아래에서 업체를 추가해 주세요.</p></template>
     <template v-for="(c, $index) in v.companyCards" :key="$index">
-      <div style="display: flex; flex-direction: column; border: 1px solid #D1D5DB; border-radius: 16px; background: #FFFFFF; overflow: hidden">
+      <div class="jy-pick-card">
       <div style="display: flex; align-items: stretch">
       <button type="button" @click="c.pick" @pointerdown="c.pressStart" @pointerup="c.pressEnd" @pointerleave="c.pressEnd" @pointercancel="c.pressEnd" @contextmenu.prevent :aria-label="c.name + (c.canEdit ? ' (길게 누르면 이름 수정)' : '')" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 88px; padding: 16px; border: none; background: transparent; font-family: inherit; text-align: left; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation">
-        <span style="width: 48px; height: 48px; border-radius: 14px; background: #1E4FD8; color: #FFFFFF; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none">{{ c.initial }}</span>
+        <span style="width: 46px; height: 46px; border-radius: 14px; background: #E9ECF6; color: #1B2A6B; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none">{{ c.initial }}</span>
         <span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
-          <span style="font-size: 17px; font-weight: 800; color: #111827">{{ c.name }}</span>
-          <span style="font-size: 13px; color: #4B5563">{{ c.camp }} · 기사 {{ c.total }}명</span>
-          <span v-if="c.lease" style="align-self: flex-start; font-size: 12px; font-weight: 800; color: #B91C1C; background: #FEF2F2; padding: 2px 8px; border-radius: 8px">넘버 임대 · 임대료 관리</span>
-          <template v-if="c.hasPending"><span style="align-self: flex-start; font-size: 12px; font-weight: 700; color: #92400E; background: #FEF3C7; padding: 2px 8px; border-radius: 8px">승인 대기 {{ c.pending }}명</span></template>
+          <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="font-size: 16px; font-weight: 800; color: #111827">{{ c.name }}</span><span v-if="c.lease" style="font-size: 11.5px; font-weight: 700; color: #C2321A; background: #FDECE8; padding: 3px 8px; border-radius: 7px; white-space: nowrap">넘버 임대</span><span v-if="c.hasPending" style="font-size: 11.5px; font-weight: 700; color: #8A5A00; background: #FFF4D6; padding: 3px 8px; border-radius: 7px; white-space: nowrap">승인 대기 {{ c.pending }}명</span></span>
+          <span style="font-size: 13px; color: #6B7280">기사 {{ c.total }}명</span>
         </span>
-        <span style="font-size: 22px; color: #4B5563">›</span>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C0C5CF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
       </button>
       </div>
       <template v-if="c.editing">
@@ -292,12 +335,11 @@ a{color:#1E4FD8;text-decoration:none}
       </template>
       </div>
     </template>
-    <p v-if="v.isRealAdmin && !v.noCompanies" style="margin: -4px 0 0; font-size: 12px; color: #94A3B8; text-align: center">업체를 길게 누르면 이름을 바꿀 수 있어요</p>
-    <button v-if="v.isRealAdmin" type="button" @click="v.openAddCo" style="min-height: 56px; border: 1px dashed #9CA3AF; border-radius: 16px; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer">+ 업체 추가</button>
+    <button v-if="v.isRealAdmin" type="button" @click="v.openAddCo" style="min-height: 52px; border: 1.5px dashed #CDD2DB; border-radius: 16px; background: transparent; color: #6B7280; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">+ 업체 추가</button>
     <button v-if="v.isMgrMode" type="button" @click="v.toDriverMode" style="min-height: 52px; border: none; border-radius: 16px; background: linear-gradient(135deg,#FF7A45 0%,#F34720 45%,#DE0B0C 100%); color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">기사 모드로 돌아가기</button>
     <template v-if="v.addCoOpen"><div style="display: flex; gap: 8px"><input aria-label="새 업체 이름" :value="v.addCoName" @input="v.onAddCo" placeholder="업체 이름" style="flex: 1; min-width: 0; min-height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px"><button type="button" @click="v.saveCo" style="min-height: 48px; padding: 0 18px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">추가</button></div></template>
     <div style="flex: 1"></div>
-    <button type="button" @click="v.logout" style="min-height: 44px; border: none; background: transparent; color: #374151; font-family: inherit; font-size: 14px; text-decoration: underline; cursor: pointer">로그아웃</button>
+    <button type="button" @click="v.logout" style="min-height: 44px; border: none; background: transparent; color: #6B7280; font-family: inherit; font-size: 13px; cursor: pointer">로그아웃 · {{ v.appVerShort }}</button>
   </div>
 </template>
 
@@ -313,7 +355,7 @@ a{color:#1E4FD8;text-decoration:none}
         </div>
       </div>
       <template v-if="v.isAdminRole">
-        <button type="button" @click="v.goPick" style="position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 14px; border: 1px solid #C7D0F0; border-radius: 22px; background: #F3F6FF; font-family: inherit; font-size: 13px; font-weight: 700; color: #0D278D; cursor: pointer; white-space: nowrap">
+        <button type="button" @click="v.goPick" class="jy-cobtn" style="position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 14px; border: 1px solid #C7D0F0; border-radius: 22px; background: #F3F6FF; font-family: inherit; font-size: 13px; font-weight: 700; color: #0D278D; cursor: pointer; white-space: nowrap">
           업체 변경
         </button>
       </template>
@@ -504,7 +546,7 @@ a{color:#1E4FD8;text-decoration:none}
           </div>
 
           <template v-if="v.isAdminRole">
-            <div v-if="v.showFee" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px">
+            <div v-if="v.showFee" class="jy-kpi">
               <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 12px; color: #4B5563">배차</span><span style="font-size: 18px; font-weight: 800">{{ v.dispStats.count }}건</span></div>
               <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 12px; color: #4B5563">완료</span><span style="font-size: 18px; font-weight: 800; color: #15803D">{{ v.dispStats.done }}건</span></div>
               <div v-if="v.dispStats.hasCbm" style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 12px; color: #4B5563">CBM 합계</span><span style="font-size: 18px; font-weight: 800; color: #0D278D">{{ v.dispStats.cbmText }}</span></div>
@@ -1579,8 +1621,8 @@ a{color:#1E4FD8;text-decoration:none}
     <nav class="jy-nav" aria-label="하단 메뉴" style="flex: none; display: flex; gap: 2px; background: #FFFFFF; border-top: 1px solid #E5E7EB; padding: 6px 6px calc(10px + env(safe-area-inset-bottom))">
       <template v-for="(t, $index) in v.tabs" :key="$index">
         <button type="button" @click="t.go" :style="t.style" :aria-current="t.on ? 'page' : null">
-          <span :style="t.iconWrap">{{ t.label }}</span>
-          <span v-if="t.on" aria-hidden="true" style="position: absolute; bottom: 2px; width: 18px; height: 3px; border-radius: 2px; background: linear-gradient(90deg,#DE0B0C,#FF7A45)"></span>
+          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" :stroke-width="t.on ? 2 : 1.6" stroke-linecap="round" stroke-linejoin="round"><path :d="t.d"></path></svg>
+          <span style="font-size: 11px; white-space: nowrap">{{ t.label }}</span>
         </button>
       </template>
     </nav>
@@ -1840,6 +1882,7 @@ var ICONS = {
   me: 'M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8M4 21c0-4 4-6 8-6s8 2 8 6',
   dispatch: 'M2 6h12v10H2zM14 9h4l4 4v3h-8M6 19a2 2 0 1 0 0-.01M18 19a2 2 0 1 0 0-.01',
   unpaid: 'M4 4h16v16l-3-2-3 2-2-2-2 2-3-2-3 2zM8 9h8M8 13h5',
+  truck: 'M2 6h12v10H2zM14 9h4l4 4v3h-8M6 19a2 2 0 1 0 0-.01M18 19a2 2 0 1 0 0-.01',
   settings: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'
 };
 
@@ -2174,7 +2217,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v38 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v39 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2858,7 +2901,7 @@ function build() {
     var on = s.tab === t[0];
     return { label: t[1], d: ICONS[t[0]],
       on: on, emo: TAB_EMO[t[0]],
-      style: { position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', minHeight: '60px', padding: '4px 0 6px', border: 'none', borderRadius: '16px', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', fontSize: '11.5px', fontWeight: on ? 800 : 600, color: on ? '#0B1533' : '#94A3B8' },
+      style: { position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', minHeight: '60px', padding: '4px 0 6px', border: 'none', borderRadius: '16px', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', fontSize: '11px', fontWeight: on ? 700 : 500, color: on ? '#1B2A6B' : '#A0A7B4' },
       iconWrap: { minWidth: '44px', height: '36px', padding: '0 10px', boxSizing: 'border-box', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .2s', whiteSpace: 'nowrap', fontSize: '14px', fontWeight: 800, color: on ? '#FFFFFF' : '#64748B',
         background: on ? 'linear-gradient(135deg,#1E2E9E,#0B1533)' : 'transparent', boxShadow: on ? '0 8px 16px -8px rgba(11,21,51,.8)' : 'none', transform: on ? 'translateY(-2px)' : 'none' },
       emoStyle: { width: on ? '24px' : '22px', height: on ? '24px' : '22px', objectFit: 'contain', filter: on ? 'drop-shadow(0 2px 3px rgba(0,0,0,.35))' : 'grayscale(.85) opacity(.55)' },
@@ -3188,7 +3231,7 @@ function build() {
     scopeName: scopeName, company: scopeName, co: { room: co.teams_room || (scopeName + ' Teams방') },
     showMeBadge: isDriver && s.tab !== 'home',
     showCoBadge: s.tab === 'home',
-    headerTitleStyle: { margin: 0, fontSize: s.tab === 'home' ? '18px' : '22px', fontWeight: 800, color: '#0D278D', whiteSpace: 'nowrap' }, coInitial: (scopeName || '?').charAt(0),
+    headerTitleStyle: { margin: 0, fontSize: s.tab === 'home' ? '21px' : '24px', fontWeight: 800, color: '#111827', whiteSpace: 'nowrap' }, coInitial: (scopeName || '?').charAt(0),
     headerTitle: s.tab === 'home' ? (isDriver ? (meD ? meD.name + ' ' + (meD.rank || '기사') + '님' : '홈') : (s.adminMe ? s.adminMe.name + ' ' + (s.adminMe.is_super ? '운영총괄' : '관리자') : '관리자')) : titles[s.tab], isAdminRole: !isDriver, isDriverRole: isDriver, tabs: tabs,
     dHome: isDriver && s.tab === 'home', aHome: !isDriver && s.tab === 'home',
     lv: (function () { var id = (!isDriver && s.tab === 'settings' && s.adminView === 'detail' && s.selId) || (isDriver && s.tab === 'me' && s.meSub === 'info' && meD && meD.id); return id ? lvView(id) : null; })(),
