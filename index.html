@@ -2426,7 +2426,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v51 · 2026.12.16'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v52 · 2026.12.16'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -4442,36 +4442,61 @@ function build() {
   };
 }
 
-// ---------- 휴대폰 뒤로가기: 앱이 꺼지지 않고 홈으로 ----------
-// 열린 창 닫기 → 하위 화면에서 나오기 → 홈 탭 → (관리자) 업체 선택 → 마지막에만 "한 번 더 누르면 종료"
+// ---------- 휴대폰 뒤로가기: 앱이 꺼지지 않고 홈까지 한 단계씩 ----------
+// 원리: 화면을 한 단계 들어갈 때마다(사용자가 누른 순간) 기록을 하나 쌓고, 뒤로가기 한 번 = 한 단계 위로.
+// 홈(관리자는 업체 선택)에 오면 기록을 딱 1개만 남겨 두고 → 뒤로가기 1번: "한 번 더 누르면 앱이 닫혀요" → 2번째: 종료.
+// (안드로이드 크롬은 사용자가 누르지 않은 순간에 쌓인 기록을 건너뛰어서, 뒤로가기 처리 중에는 기록을 쌓지 않음)
 var BACK_CLOSE = ['reduceOpen', 'leaseOpen', 'noticeOpen', 'dispOpen', 'mgrOpen', 'addCoOpen', 'noticeStatusOpen', 'noticeDelAsk'];
 var BACK_NULL = ['ctrView', 'ctrForm', 'dx', 'yimp', 'slipPrev', 'admForm', 'admReset', 'admDel', 'dedForm', 'bulkDed', 'tabOpen', 'schForm', 'recvForm', 'recvSend', 'apForm', 'drvForm', 'coEdit', 'retireArm', 'recvDel', 'schDel'];
-var backExitAt = 0;
-function handleBack() {
-  if (S.mustPw) return true;                       // 첫 비밀번호 바꾸기 창은 닫지 않음
-  for (var i = 0; i < BACK_CLOSE.length; i++) if (S[BACK_CLOSE[i]]) { S[BACK_CLOSE[i]] = false; return true; }
-  for (var j = 0; j < BACK_NULL.length; j++) if (S[BACK_NULL[j]]) { S[BACK_NULL[j]] = null; return true; }
-  if (S.screen === 'signup') { if (S.step === 2 || S.step === 3) S.step -= 1; else S.screen = 'login'; return true; }
-  if (S.screen === 'app') {
-    if (S.tab === 'dispatch' && S.dispSel) { S.dispSel = null; return true; }
-    if (S.tab === 'notice' && S.noticeSel) { S.noticeSel = null; return true; }
-    if (S.tab === 'settings' && S.adminView && S.adminView !== 'menu' && !(isStaffCo(S.company) && S.adminView === 'list')) {
-      S.adminView = S.adminView === 'detail' ? 'list' : 'menu'; return true;
+// st 를 한 단계 뒤로 (st 는 S 또는 S 복사본). 옮겼으면 true, 더 갈 곳 없으면 false
+function backStep(st) {
+  if (st.mustPw) return false;                     // 첫 비밀번호 바꾸기 창은 닫지 않음
+  for (var i = 0; i < BACK_CLOSE.length; i++) if (st[BACK_CLOSE[i]]) { st[BACK_CLOSE[i]] = false; return true; }
+  for (var j = 0; j < BACK_NULL.length; j++) if (st[BACK_NULL[j]]) { st[BACK_NULL[j]] = null; return true; }
+  if (st.screen === 'signup') { if (st.step === 2 || st.step === 3) st.step -= 1; else st.screen = 'login'; return true; }
+  if (st.screen === 'app') {
+    if (st.tab === 'dispatch' && st.dispSel) { st.dispSel = null; return true; }
+    if (st.tab === 'notice' && st.noticeSel) { st.noticeSel = null; return true; }
+    if (st.tab === 'settings' && st.adminView && st.adminView !== 'menu' && !(isStaffCo(st.company) && st.adminView === 'list')) {
+      st.adminView = st.adminView === 'detail' ? 'list' : 'menu'; return true;
     }
-    if (S.tab === 'me' && S.meSub && S.meSub !== 'menu') { S.meSub = 'menu'; return true; }
-    if (S.tab !== 'home') { S.tab = 'home'; S.adminView = 'menu'; S.meSub = 'menu'; S.dispSel = null; S.noticeSel = null; return true; }
-    if (S.role === 'admin') { S.screen = 'pick'; return true; }   // 관리자: 업체 홈 → 업체 선택
+    if (st.tab === 'me' && st.meSub && st.meSub !== 'menu') { st.meSub = 'menu'; return true; }
+    if (st.tab !== 'home') { st.tab = 'home'; st.adminView = 'menu'; st.meSub = 'menu'; st.dispSel = null; st.noticeSel = null; return true; }
+    if (st.role === 'admin') { st.screen = 'pick'; return true; }   // 관리자: 업체 홈 → 업체 선택
   }
-  return false;                                    // 더 갈 곳 없음 (기사 홈·업체 선택·로그인)
+  return false;
+}
+function atRoot() { var c = Object.assign({}, S); return !backStep(c); }
+function navKey() {
+  var k = [S.screen, S.role, S.company, S.tab, S.adminView, S.meSub, S.dispSel, S.noticeSel, S.step, !!S.mustPw];
+  BACK_CLOSE.forEach(function (n) { k.push(!!S[n]); }); BACK_NULL.forEach(function (n) { k.push(!!S[n]); });
+  return JSON.stringify(k);
+}
+var BK = { depth: 0, ignore: 0, inPop: false, ready: false };
+window.__jyBK = BK;
+function backDrainTo(n) { var extra = BK.depth - n; if (extra > 0) { BK.ignore += 1; BK.depth = n; history.go(-extra); } }   // history.go 는 popstate 를 1번만 냄
+function onNavChange() {
+  if (!BK.ready || BK.inPop || BK.ignore > 0) return;
+  try {
+    if (atRoot()) { if (BK.depth === 0) { history.pushState({ jy: 1 }, ''); BK.depth = 1; } else backDrainTo(1); }
+    else { history.pushState({ jy: 1 }, ''); BK.depth += 1; }   // 사용자가 한 단계 들어감 → 기록 1개
+  } catch (e) { console.error(e); }
 }
 function setupBack() {
   try {
-    if (!(history.state && history.state.jy)) { history.replaceState({ jyBase: 1 }, ''); history.pushState({ jy: 1 }, ''); }
+    history.replaceState({ jyBase: 1 }, ''); history.pushState({ jy: 1 }, ''); BK.depth = 1; BK.ready = true;
+    // 홈에서 "한 번 더" 안내 뒤 사용자가 화면을 누르면 지킴 기록 1개를 다시 둠
+    document.addEventListener('pointerdown', function () {
+      if (BK.depth === 0 && !BK.inPop) { try { history.pushState({ jy: 1 }, ''); BK.depth = 1; } catch (e) { /* ignore */ } }
+    }, true);
     window.addEventListener('popstate', function () {
-      if (handleBack()) { history.pushState({ jy: 1 }, ''); return; }
-      var now = Date.now();
-      if (now - backExitAt < 2000) { history.back(); return; }  // 2초 안에 한 번 더 → 진짜 종료
-      backExitAt = now; flash('한 번 더 누르면 앱이 닫혀요'); history.pushState({ jy: 1 }, '');
+      if (BK.ignore > 0) { BK.ignore -= 1; return; }   // 우리가 기록을 줄이느라 난 이동은 무시
+      BK.depth = Math.max(0, BK.depth - 1);
+      BK.inPop = true;
+      try {
+        if (backStep(S)) { if (atRoot()) backDrainTo(1); }        // 한 단계 위로, 홈에 오면 지킴 기록 1개만 남김
+        else { flash('한 번 더 누르면 앱이 닫혀요'); backDrainTo(0); }  // 홈에서 뒤로: 안내 → 다음 뒤로가기에 종료
+      } finally { Vue.nextTick(function () { BK.inPop = false; }); }
     });
   } catch (e) { console.error('뒤로가기 설정 실패', e); }
 }
@@ -4480,6 +4505,7 @@ Vue.createApp({
   template: '#tpl',
   setup: function () {
     var v = Vue.computed(build);
+    Vue.watch(navKey, onNavChange, { flush: 'sync' });
     Vue.onMounted(function () { setupBack(); boot(); });
     return { v: v };
   }
