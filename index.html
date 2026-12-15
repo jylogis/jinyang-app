@@ -270,7 +270,9 @@ a{color:#1E4FD8;text-decoration:none}
     <p style="margin: 0 0 6px; font-size: 14px; color: #4B5563; line-height: 1.6">업체마다 공지사항, 급여, 팀즈 감지, 기사 정보가 따로 관리돼요.</p>
     <template v-if="v.noCompanies"><p style="margin: 0; font-size: 14px; color: #4B5563">등록된 업체가 없어요. 아래에서 업체를 추가해 주세요.</p></template>
     <template v-for="(c, $index) in v.companyCards" :key="$index">
-      <button type="button" @click="c.pick" style="display: flex; align-items: center; gap: 14px; min-height: 88px; padding: 16px; border: 1px solid #D1D5DB; border-radius: 16px; background: #FFFFFF; font-family: inherit; text-align: left; cursor: pointer">
+      <div style="display: flex; flex-direction: column; border: 1px solid #D1D5DB; border-radius: 16px; background: #FFFFFF; overflow: hidden">
+      <div style="display: flex; align-items: stretch">
+      <button type="button" @click="c.pick" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 88px; padding: 16px; border: none; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
         <span style="width: 48px; height: 48px; border-radius: 14px; background: #1E4FD8; color: #FFFFFF; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none">{{ c.initial }}</span>
         <span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
           <span style="font-size: 17px; font-weight: 800; color: #111827">{{ c.name }}</span>
@@ -279,6 +281,15 @@ a{color:#1E4FD8;text-decoration:none}
         </span>
         <span style="font-size: 22px; color: #4B5563">›</span>
       </button>
+      <button v-if="c.canEdit" type="button" @click="c.toggleEdit" :aria-label="c.name + ' 이름 수정'" style="flex: none; align-self: center; margin-right: 12px; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #C7D0F0; background: #F3F6FF; color: #1E3A8A; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap">{{ c.editing ? '취소' : '이름 수정' }}</button>
+      </div>
+      <template v-if="c.editing">
+        <div style="display: flex; gap: 8px; padding: 0 16px 16px">
+          <input :aria-label="c.name + ' 새 이름'" :value="c.editName" @input="c.onName" @keyup.enter="c.saveName" placeholder="새 업체 이름" style="flex: 1; min-width: 0; min-height: 48px; box-sizing: border-box; border: 1px solid #1E4FD8; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px">
+          <button type="button" @click="c.saveName" style="min-height: 48px; padding: 0 18px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-weight: 800; font-size: 15px; cursor: pointer">저장</button>
+        </div>
+      </template>
+      </div>
     </template>
     <button v-if="v.isRealAdmin" type="button" @click="v.openAddCo" style="min-height: 56px; border: 1px dashed #9CA3AF; border-radius: 16px; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer">+ 업체 추가</button>
     <button v-if="v.isMgrMode" type="button" @click="v.toDriverMode" style="min-height: 52px; border: none; border-radius: 16px; background: linear-gradient(135deg,#FF7A45 0%,#F34720 45%,#DE0B0C 100%); color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">기사 모드로 돌아가기</button>
@@ -333,6 +344,24 @@ a{color:#1E4FD8;text-decoration:none}
 
       <template v-if="v.dHome">
         <div style="display: flex; flex-direction: column; gap: 14px">
+          <template v-if="v.myRecv">
+            <div style="background: #FFFFFF; border: 3px solid #DC2626; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                <span style="font-size: 17px; font-weight: 800; color: #B91C1C">미수금 입금 안내</span>
+                <span v-if="v.myRecv.payDate" style="font-size: 13px; font-weight: 800; color: #FFFFFF; background: #DC2626; padding: 4px 10px; border-radius: 999px; white-space: nowrap">입금 {{ v.myRecv.payDate }}</span>
+              </div>
+              <span style="font-size: 30px; font-weight: 800; color: #111827">₩{{ v.myRecv.total }}</span>
+              <div style="display: flex; flex-direction: column; gap: 6px; background: #FEF2F2; border-radius: 12px; padding: 10px 12px">
+                <div v-for="it in v.myRecv.items" :key="it.id" style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px">
+                  <span style="color: #374151">{{ it.item }}<span v-if="it.due" style="color: #6B7280"> · {{ it.due }}</span></span>
+                  <span style="font-weight: 700; white-space: nowrap">{{ it.amount }}원 <span v-if="it.status !== '미납'" style="font-size: 12px; color: #92400E">({{ it.status }})</span></span>
+                </div>
+              </div>
+              <span v-if="v.myRecv.msg" style="font-size: 14px; color: #374151; line-height: 1.6">{{ v.myRecv.msg }}</span>
+              <button v-if="v.myRecv.hasUnpaid" type="button" @click="v.myRecv.report" style="min-height: 50px; border: none; border-radius: 14px; background: #DC2626; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer">입금했어요</button>
+              <span v-else style="font-size: 13px; font-weight: 700; color: #92400E; background: #FEF3C7; border-radius: 10px; padding: 8px 12px">입금 확인 중이에요. 관리자가 확인하면 사라져요.</span>
+            </div>
+          </template>
           <template v-if="v.me.pending">
             <div style="background: #FEF3C7; border-radius: 14px; padding: 12px 14px; font-size: 14px; color: #78350F; font-weight: 500">관리자 승인 대기 중이에요. 승인되면 알림으로 알려드릴게요.</div>
           </template>
@@ -733,6 +762,94 @@ a{color:#1E4FD8;text-decoration:none}
       </template>
 
       
+      <template v-if="v.tUnpaid">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="background: linear-gradient(135deg,#B91C1C,#7F1D1D); border-radius: 18px; padding: 18px; color: #FFFFFF; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 13px; opacity: .9">{{ v.scopeName }} · 받을 미수금 (미납 + 입금 확인 중)</span>
+            <span style="font-size: 30px; font-weight: 800">₩{{ v.rc.total }}</span>
+            <span style="font-size: 13px; opacity: .9">기사 {{ v.rc.people }}명 · 미납 {{ v.rc.unpaidCount }}명</span>
+          </div>
+
+          <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 16px; font-weight: 800; color: #0F172A">입금 날짜 알림</span>
+            <span style="font-size: 13px; color: #4B5563; line-height: 1.6">미납인 기사 전체에게 본인 금액과 입금 날짜를 알림으로 보내요. 기사 앱 홈에도 입금 날짜가 표시돼요.</span>
+            <span v-if="v.rc.lastText" style="font-size: 12px; color: #475569; background: #F1F5F9; border-radius: 10px; padding: 8px 10px">마지막 · {{ v.rc.lastText }}</span>
+            <template v-if="v.rc.send">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #374151">입금 날짜
+                <input type="date" :value="v.rc.send.date" @change="v.rc.onSendDate" style="min-height: 46px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 15px"></label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #374151">덧붙일 말 (선택)
+                <input :value="v.rc.send.msg" @input="v.rc.onSendMsg" placeholder="예: 입금 계좌 국민 000-000 진양로지스틱스" style="min-height: 46px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 15px"></label>
+              <div style="font-size: 13px; color: #1E3A8A; background: #EEF2FF; border-radius: 10px; padding: 10px 12px; line-height: 1.6"><b>알림 미리보기</b><br>입금 안내 · 미수금<br>{{ v.rc.sendPreview }}</div>
+              <div style="display: flex; gap: 8px">
+                <button type="button" @click="v.rc.closeSend" style="min-height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; cursor: pointer">취소</button>
+                <button type="button" @click="v.rc.doSend" :style="{ flex: 1, minHeight: '50px', border: 'none', borderRadius: '14px', background: v.rc.sendArm ? '#DC2626' : '#1E4FD8', color: '#FFFFFF', fontFamily: 'inherit', fontSize: '15px', fontWeight: 800, cursor: 'pointer' }">{{ v.rc.sendLabel }}</button>
+              </div>
+            </template>
+            <button v-else type="button" @click="v.rc.openSend" style="min-height: 50px; border: none; border-radius: 14px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">입금 날짜 알림 보내기</button>
+          </div>
+
+          <template v-if="v.rc.form">
+            <div style="background: #FFFFFF; border: 2px solid #1E4FD8; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+              <span style="font-size: 16px; font-weight: 800; color: #0F172A">미수금 추가</span>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #374151">기사
+                <select :value="v.rc.form.driverId" @change="v.rc.onF('driverId')($event)" style="min-height: 46px; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 10px; font-family: inherit; font-size: 15px; background: #FFFFFF"><option value="">기사 고르기</option><option v-for="d in v.rc.drvOpts" :key="d.id" :value="d.id">{{ d.name }}</option></select></label>
+              <span style="font-size: 13px; font-weight: 700; color: #374151">항목</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <button v-for="it in v.rc.items" :key="it" type="button" @click="v.rc.pickItem(it)" :style="{ minHeight: '38px', padding: '0 14px', borderRadius: '999px', fontFamily: 'inherit', fontSize: '14px', fontWeight: 700, cursor: 'pointer', border: v.rc.form.item === it ? '2px solid #1E4FD8' : '1px solid #D1D5DB', background: v.rc.form.item === it ? '#EEF2FF' : '#FFFFFF', color: v.rc.form.item === it ? '#1E3A8A' : '#374151' }">{{ it }}</button>
+              </div>
+              <div style="display: flex; gap: 8px">
+                <label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #374151">금액 (원)
+                  <input inputmode="numeric" :value="v.rc.form.amount" @input="v.rc.onF('amount')($event)" placeholder="예: 300000" style="min-height: 46px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 15px"></label>
+                <label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #374151">입금 기한
+                  <input type="date" :value="v.rc.form.due" @change="v.rc.onF('due')($event)" style="min-height: 46px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 10px; font-family: inherit; font-size: 15px"></label>
+              </div>
+              <input :value="v.rc.form.memo" @input="v.rc.onF('memo')($event)" placeholder="메모 (선택, 기사에게는 안 보여요)" style="min-height: 46px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 15px">
+              <span v-if="v.rc.err" style="font-size: 13px; font-weight: 700; color: #B91C1C">{{ v.rc.err }}</span>
+              <div style="display: flex; gap: 8px">
+                <button type="button" @click="v.rc.closeForm" style="min-height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; cursor: pointer">취소</button>
+                <button type="button" @click="v.rc.save" style="flex: 1; min-height: 50px; border: none; border-radius: 14px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">저장</button>
+              </div>
+            </div>
+          </template>
+          <button v-else type="button" @click="v.rc.openForm" style="min-height: 50px; border: 1px dashed #9CA3AF; border-radius: 14px; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">+ 미수금 추가</button>
+
+          <template v-if="!v.rc.has"><div style="background: #FFFFFF; border-radius: 16px; padding: 24px; text-align: center; font-size: 14px; color: #64748B">받을 미수금이 없어요</div></template>
+          <div v-for="g in v.rc.groups" :key="g.id" style="background: #FFFFFF; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; align-items: center; gap: 8px">
+              <span style="font-size: 17px; font-weight: 800; color: #0F172A">{{ g.name }}</span>
+              <span v-if="g.checking" style="font-size: 12px; font-weight: 800; color: #92400E; background: #FEF3C7; padding: 3px 8px; border-radius: 8px">입금했다고 함</span>
+              <span style="margin-left: auto; font-size: 17px; font-weight: 800; color: #B91C1C; white-space: nowrap">{{ g.total }}원</span>
+            </div>
+            <div v-for="r in g.rows" :key="r.id" style="border-top: 1px solid #F1F5F9; padding-top: 8px; display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; align-items: center; gap: 8px">
+                <span :style="r.stStyle">{{ r.status }}</span>
+                <span style="font-size: 14px; font-weight: 700; color: #111827">{{ r.item }}</span>
+                <span :style="{ fontSize: '12px', color: r.overdue ? '#B91C1C' : '#64748B', fontWeight: r.overdue ? 800 : 500 }">{{ r.due }}{{ r.overdue ? ' · 기한 지남' : '' }}</span>
+                <span style="margin-left: auto; font-size: 15px; font-weight: 800; white-space: nowrap">{{ r.amount }}원</span>
+              </div>
+              <span v-if="r.memo" style="font-size: 12px; color: #475569">{{ r.memo }}</span>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                <button type="button" @click="r.setDone" style="min-height: 38px; padding: 0 14px; border: none; border-radius: 10px; background: #16A34A; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">완납 처리</button>
+                <button v-if="r.checking" type="button" @click="r.setUnpaid" style="min-height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">미납으로 되돌리기</button>
+                <button type="button" @click="r.del" :style="{ minHeight: '38px', padding: '0 12px', borderRadius: '10px', border: '1px solid ' + (r.delArm ? '#DC2626' : '#D1D5DB'), background: r.delArm ? '#DC2626' : '#FFFFFF', color: r.delArm ? '#FFFFFF' : '#6B7280', fontFamily: 'inherit', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }">{{ r.delArm ? '한 번 더 누르면 삭제' : '삭제' }}</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" @click="v.rc.toggleDone" style="min-height: 44px; border: none; background: transparent; color: #475569; font-family: inherit; font-size: 14px; text-decoration: underline; cursor: pointer">{{ v.rc.showDone ? '완납 내역 닫기' : '완납 내역 보기' }}</button>
+          <template v-if="v.rc.showDone">
+            <div style="background: #FFFFFF; border-radius: 16px; padding: 4px 16px">
+              <div v-if="!v.rc.doneRows.length" style="padding: 14px 0; font-size: 14px; color: #64748B; text-align: center">완납 내역이 없어요</div>
+              <div v-for="(r, i) in v.rc.doneRows" :key="r.id" :style="{ display: 'flex', alignItems: 'center', gap: '8px', minHeight: '48px', borderTop: i === 0 ? 'none' : '1px solid #F1F5F9', fontSize: '14px' }">
+                <span style="font-weight: 700">{{ r.name }}</span><span style="color: #64748B">{{ r.item }}</span>
+                <span style="margin-left: auto; font-weight: 700">{{ r.amount }}원</span><span style="font-size: 12px; color: #166534">{{ r.paidText }}</span>
+                <button type="button" @click="r.setUnpaid" style="min-height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid #D1D5DB; background: #FFFFFF; color: #6B7280; font-family: inherit; font-size: 12px; cursor: pointer">되돌리기</button>
+              </div>
+            </div>
+          </template>
+        </div>
+      </template>
+
       <template v-if="v.tTeams">
         <div style="display: flex; flex-direction: column; gap: 12px">
           <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
@@ -1710,6 +1827,7 @@ var ICONS = {
   teams: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 12h.01',
   me: 'M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8M4 21c0-4 4-6 8-6s8 2 8 6',
   dispatch: 'M2 6h12v10H2zM14 9h4l4 4v3h-8M6 19a2 2 0 1 0 0-.01M18 19a2 2 0 1 0 0-.01',
+  unpaid: 'M4 4h16v16l-3-2-3 2-2-2-2 2-3-2-3 2zM8 9h8M8 13h5',
   settings: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'
 };
 
@@ -1740,7 +1858,7 @@ var TAB_CONF = [
   { key: 'pay', label: '정산', emo: 'money', view: '내 정보 → 정산에서 본인 정산서·임대료를 봐요', edit: '정산 수정 (다음 단계에서 연결 예정)' },
   { key: 'teams', label: '팀즈', emo: 'sat', view: '팀즈 탭에서 감지된 메시지를 봐요', edit: '감지 설정 (다음 단계에서 연결 예정)' }
 ];
-var TAB_EMO_KEYS = { home: 'house', dispatch: 'truck', notice: 'mega', pay: 'money', teams: 'sat', me: 'user', settings: 'gear' };
+var TAB_EMO_KEYS = { unpaid: 'bank', home: 'house', dispatch: 'truck', notice: 'mega', pay: 'money', teams: 'sat', me: 'user', settings: 'gear' };
 var EMO_BASE = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/';
 function emo(p) { return EMO_BASE + encodeURI(p); }
 var EMO = {
@@ -1976,6 +2094,7 @@ var S = Vue.reactive({
   step: 1, err: '', form: emptyForm(),
   companies: [], company: null,
   drivers: [], rrn: {}, docs: {}, urls: {}, notices: [], myReads: {}, nstats: {}, teams: [], payslips: [], reduces: [], leases: [],
+  recv: [], recvAlerts: [], recvForm: null, recvErr: '', recvSend: null, recvDel: null, recvShowDone: false,
   adminView: 'menu', selId: null, search: '', showRrn: false, editMe: false, pushOn: true,
   reduceOpen: false, leaseOpen: false, leaseErr: '', leaseForm: { driverId: null, amount: '', due: iso(eom()), memo: '' },
   noticeOpen: false, noticeErr: '', noticeForm: { id: null, title: '', body: '', must: false, starts: iso(today0()), ends: '' },
@@ -2043,7 +2162,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v35 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v36 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2086,9 +2205,20 @@ async function loadAll() {
   S.managers = await q(sb.from('managers').select('*'));
   S.myMgr = S.managers.find(function (m) { return m.driver_id === S.uid; }) || null;
   await loadDispatches();
+  await loadRecv();
   await refreshUrls();
   await refreshStats();
 }
+// 미수금 — 따로 불러와서 문제가 생겨도 앱의 다른 기능은 그대로 동작
+async function loadRecv() {
+  try {
+    if (S.role === 'admin' && S.mgrMode) { S.recv = []; S.recvAlerts = []; return; }
+    S.recv = await q(sb.from('receivables').select('*').order('created_at', { ascending: false }));
+    S.recvAlerts = await q(sb.from('receivable_alerts').select('*').order('created_at', { ascending: false }).limit(20));
+  } catch (e) { console.error('미수금 불러오기 실패', e); S.recv = []; S.recvAlerts = []; }
+}
+function recvMd(v) { if (!v) return ''; var p = String(v).slice(0, 10).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + '/' + (+p[2]) + '(' + '일월화수목금토'.charAt(d.getDay()) + ')'; }
+var RECV_ITEMS = ['지입료', '임대료', '보험료', '사고처리', '기타'];
 async function loadRouteFees() {
   var rf = {};
   if (S.role === 'admin' && !S.mgrMode) (await q(sb.from('route_fees').select('route_id,fee'))).forEach(function (r) { rf[r.route_id] = r.fee; });
@@ -2702,7 +2832,7 @@ function build() {
   }
   var tabDefs = isDriver
     ? [['home', '홈'], ['notice', '공지'], ['dispatch', '배차'], ['teams', '팀즈'], ['me', '내 정보']].filter(function (t) { return t[0] === 'home' || t[0] === 'me' || tabCan(t[0], 'view'); })
-    : [['home', '홈'], ['notice', '공지'], ['dispatch', '배차'], ['pay', '급여'], ['teams', '팀즈'], ['settings', '설정']];
+    : [['home', '홈'], ['notice', '공지'], ['dispatch', '배차'], ['pay', '급여'], ['unpaid', '미수금'], ['teams', '팀즈'], ['settings', '설정']].filter(function (t) { return t[0] !== 'unpaid' || !s.mgrMode; });
   var tabs = tabDefs.map(function (t) {
     var on = s.tab === t[0];
     return { label: t[1], d: ICONS[t[0]],
@@ -2713,7 +2843,7 @@ function build() {
       emoStyle: { width: on ? '24px' : '22px', height: on ? '24px' : '22px', objectFit: 'contain', filter: on ? 'drop-shadow(0 2px 3px rgba(0,0,0,.35))' : 'grayscale(.85) opacity(.55)' },
       go: function () { S.tab = t[0]; if (t[0] === 'pay' && S.role === 'admin' && !S.mgrMode) { S.settle = null; S.dedForm = null; S.bulkDed = null; run(loadSettleInfo); } if (t[0] === 'settings') S.adminView = 'menu'; if (t[0] === 'me') S.meSub = 'menu'; if (t[0] === 'dispatch') S.dispSel = null; if (t[0] === 'notice') { S.noticeSel = null; S.noticeStatusOpen = false; S.noticeDelAsk = false; } S.armKey = null; S.editMe = false; S.showRrn = false; S.delAsk = null; } };
   });
-  var titles = { home: '홈', dispatch: '배차', notice: '공지사항', pay: '급여내역', teams: '팀즈 감지', me: '내 정보', settings: '설정' };
+  var titles = { home: '홈', dispatch: '배차', notice: '공지사항', pay: '급여내역', unpaid: '미수금', teams: '팀즈 감지', me: '내 정보', settings: '설정' };
 
   // 공지
   var scopeNotices; scopeNotices = s.notices.filter(function (n) { return n.company_id === scopeId; });
@@ -2991,7 +3121,19 @@ function build() {
     companyCards: s.companies.filter(function (c) { return !s.mgrMode || !s.myMgr || s.myMgr.scope === 'all' || (s.myMgr.company_ids || []).indexOf(c.id) >= 0; }).map(function (c) {
       var ds = s.drivers.filter(function (d) { return d.company_id === c.id; });
       var p = ds.filter(function (d) { return d.status === '승인 대기'; }).length;
-      return { name: c.name, initial: c.name.charAt(0), camp: (c.camp && c.camp !== '[캠프명]') ? c.camp : c.name, total: ds.length, pending: p, hasPending: p > 0,
+      var editing = s.coEdit === c.id;
+      return { id: c.id, name: c.name, initial: c.name.charAt(0), camp: (c.camp && c.camp !== '[캠프명]') ? c.camp : c.name, total: ds.length, pending: p, hasPending: p > 0,
+        canEdit: !isDriver && !s.mgrMode, editing: editing, editName: s.coEditName,
+        toggleEdit: function () { if (editing) S.coEdit = null; else { S.coEdit = c.id; S.coEditName = c.name; } },
+        onName: function (e) { S.coEditName = e.target.value; },
+        saveName: function () {
+          var n = String(S.coEditName || '').trim(); if (!n) return;
+          if (n === c.name) { S.coEdit = null; return; }
+          run(async function () {
+            try { await q(sb.from('companies').update({ name: n }).eq('id', c.id)); S.coEdit = null; await loadAll(); flash('업체 이름을 ' + n + '(으)로 바꿨어요'); }
+            catch (e) { fail(e, '이름을 바꾸지 못했어요 (같은 이름이 있는지 확인해 주세요)'); }
+          });
+        },
         pick: function () { S.company = c.id; S.screen = 'app'; S.tab = 'home'; S.adminView = 'menu'; S.search = ''; S.selId = null; applyNav(); } };
     }),
     noCompanies: s.companies.length === 0,
@@ -3667,6 +3809,94 @@ function build() {
           });
         } };
     }),
+
+    // 미수금 (관리자 계정만)
+    tUnpaid: !isDriver && !s.mgrMode && s.tab === 'unpaid',
+    rc: (function () {
+      if (isDriver || s.mgrMode || s.tab !== 'unpaid') return { groups: [] };
+      var rows = s.recv.filter(function (r) { return r.company_id === scopeId; });
+      var open = rows.filter(function (r) { return r.status !== '완납'; });
+      var byD = {}; open.forEach(function (r) { (byD[r.driver_id] = byD[r.driver_id] || []).push(r); });
+      function nameOf(id) { var d = s.drivers.find(function (x) { return x.id === id; }); return d ? d.name : '(삭제된 기사)'; }
+      var unpaidIds = Object.keys(byD).filter(function (id) { return byD[id].some(function (r) { return r.status === '미납'; }); });
+      var total = open.reduce(function (a, r) { return a + Number(r.amount || 0); }, 0);
+      var lastA = s.recvAlerts.filter(function (a) { return a.company_id === scopeId; })[0] || null;
+      function rowV(r) {
+        var st = r.status;
+        return { id: r.id, item: r.item || '미수금', amount: won(r.amount), due: r.due ? recvMd(r.due) + ' 까지' : '기한 없음', memo: r.memo, status: st,
+          overdue: st === '미납' && r.due && r.due < iso(today0()), checking: st === '입금 확인 중', done: st === '완납', paidText: r.paid_at ? dotD(r.paid_at) + ' 완납' : '완납',
+          delArm: s.recvDel === r.id,
+          stStyle: { fontSize: '12px', fontWeight: 800, padding: '3px 9px', borderRadius: '8px', whiteSpace: 'nowrap', background: st === '미납' ? '#FEE2E2' : (st === '완납' ? '#DCFCE7' : '#FEF3C7'), color: st === '미납' ? '#B91C1C' : (st === '완납' ? '#166534' : '#92400E') },
+          setDone: function () { run(async function () { try { await q(sb.from('receivables').update({ status: '완납', paid_at: new Date().toISOString() }).eq('id', r.id)); await loadRecv(); flash(nameOf(r.driver_id) + ' · ' + (r.item || '미수금') + ' 완납 처리했어요'); } catch (e) { fail(e, '완납 처리하지 못했어요'); } }); },
+          setUnpaid: function () { run(async function () { try { await q(sb.from('receivables').update({ status: '미납', paid_at: null }).eq('id', r.id)); await loadRecv(); flash('미납으로 되돌렸어요'); } catch (e) { fail(e); } }); },
+          del: function () {
+            if (S.recvDel !== r.id) { S.recvDel = r.id; return; }
+            run(async function () { try { await q(sb.from('receivables').delete().eq('id', r.id)); S.recvDel = null; await loadRecv(); flash('미수금 항목을 지웠어요'); } catch (e) { fail(e, '지우지 못했어요'); } });
+          } };
+      }
+      var groups = Object.keys(byD).map(function (id) {
+        var list = byD[id]; var t = list.reduce(function (a, r) { return a + Number(r.amount || 0); }, 0);
+        return { id: id, name: nameOf(id), totalN: t, total: won(t), count: list.length, checking: list.some(function (r) { return r.status === '입금 확인 중'; }), rows: list.map(rowV) };
+      }).sort(function (a, b) { return b.totalN - a.totalN; });
+      var f = s.recvForm, snd = s.recvSend;
+      var drvOpts = scopeDrivers.filter(function (d) { return d.status !== '승인 대기'; }).map(function (d) { return { id: d.id, name: d.name + (d.rank && d.rank !== '기사' ? ' ' + d.rank : '') }; });
+      return {
+        groups: groups, has: groups.length > 0, people: groups.length, total: won(total), unpaidCount: unpaidIds.length,
+        lastText: lastA ? dotD(lastA.created_at) + ' 발송 · 입금 날짜 ' + recvMd(lastA.pay_date) + ' · 기사 ' + lastA.drivers + '명' : '',
+        // 입금 날짜 알림 보내기
+        send: snd, sendArm: !!(snd && snd.arm),
+        openSend: function () { S.recvSend = { date: iso(addDays(today0(), 3)), msg: '', arm: false }; },
+        closeSend: function () { S.recvSend = null; },
+        onSendDate: function (e) { S.recvSend = Object.assign({}, S.recvSend, { date: e.target.value, arm: false }); },
+        onSendMsg: function (e) { S.recvSend = Object.assign({}, S.recvSend, { msg: e.target.value, arm: false }); },
+        sendLabel: snd ? (snd.arm ? '한 번 더 누르면 ' + unpaidIds.length + '명에게 발송' : '미납 기사 ' + unpaidIds.length + '명에게 보내기') : '',
+        sendPreview: snd && snd.date ? '미수금 ○○○원을 ' + recvMd(snd.date) + '까지 입금 부탁드려요.' + (snd.msg.trim() ? ' ' + snd.msg.trim() : '') : '',
+        doSend: function () {
+          var x = S.recvSend; if (!x || !x.date) return;
+          if (!unpaidIds.length) { flash('미납인 기사가 없어요'); return; }
+          if (!x.arm) { S.recvSend = Object.assign({}, x, { arm: true }); return; }
+          run(async function () {
+            try {
+              var a = await q(sb.from('receivable_alerts').insert({ company_id: scopeId, pay_date: x.date, message: x.msg.trim(), drivers: unpaidIds.length }).select('id').single());
+              var r = await pushCall({ kind: 'receivable', alert_id: a.id });
+              S.recvSend = null; await loadRecv();
+              if (r && r.ok) flash('입금 날짜 알림을 보냈어요 · 기사 ' + r.drivers + '명 · 알림 ' + r.sent + '대');
+              else flash('기사 앱 홈에는 입금 날짜가 표시돼요 · 폰 알림은 보내지 못했어요 (다시 로그인 후 시도)');
+            } catch (e) { fail(e, '알림을 보내지 못했어요'); }
+          });
+        },
+        // 미수금 추가
+        form: f, err: s.recvErr, items: RECV_ITEMS, drvOpts: drvOpts,
+        openForm: function () { S.recvForm = { driverId: '', item: '지입료', amount: '', due: iso(addDays(today0(), 7)), memo: '' }; S.recvErr = ''; },
+        closeForm: function () { S.recvForm = null; S.recvErr = ''; },
+        onF: function (k) { return function (e) { var o = {}; o[k] = e.target.value; S.recvForm = Object.assign({}, S.recvForm, o); }; },
+        pickItem: function (it) { S.recvForm = Object.assign({}, S.recvForm, { item: it }); },
+        save: function () {
+          var x = S.recvForm; var amt = +String(x.amount).replace(/[^0-9]/g, '');
+          if (!x.driverId) { S.recvErr = '기사를 골라 주세요'; return; }
+          if (!(amt > 0)) { S.recvErr = '금액을 입력해 주세요'; return; }
+          run(async function () {
+            try { await q(sb.from('receivables').insert({ company_id: scopeId, driver_id: x.driverId, item: (x.item || '').trim(), amount: amt, due: x.due || null, memo: (x.memo || '').trim() })); S.recvForm = null; await loadRecv(); flash(nameOf(x.driverId) + ' 미수금 ' + won(amt) + '원을 추가했어요'); }
+            catch (e) { fail(e, '미수금을 저장하지 못했어요'); }
+          });
+        },
+        showDone: s.recvShowDone, toggleDone: function () { S.recvShowDone = !S.recvShowDone; },
+        doneRows: rows.filter(function (r) { return r.status === '완납'; }).slice(0, 30).map(function (r) { var v = rowV(r); v.name = nameOf(r.driver_id); return v; })
+      };
+    })(),
+    myRecv: (function () {
+      if (!isDriver) return null;
+      var mine = s.recv.filter(function (r) { return r.driver_id === s.uid && r.status !== '완납'; });
+      if (!mine.length) return null;
+      var total = mine.reduce(function (a, r) { return a + Number(r.amount || 0); }, 0);
+      var hasUnpaid = mine.some(function (r) { return r.status === '미납'; });
+      var al = s.recvAlerts.filter(function (a) { return meD && a.company_id === meD.company_id; })[0] || null;
+      var dues = mine.filter(function (r) { return r.due; }).map(function (r) { return r.due; }).sort();
+      var pay = al ? al.pay_date : (dues[0] || '');
+      return { total: won(total), payDate: pay ? recvMd(pay) + '까지' : '', msg: al ? al.message : '', hasUnpaid: hasUnpaid, checking: !hasUnpaid,
+        items: mine.map(function (r) { return { id: r.id, item: r.item || '미수금', amount: won(r.amount), due: r.due ? recvMd(r.due) : '', status: r.status }; }),
+        report: function () { run(async function () { try { await q(sb.rpc('receivable_report_paid')); await loadRecv(); flash('입금 확인을 요청했어요. 관리자가 확인하면 사라져요'); } catch (e) { fail(e); } }); } };
+    })(),
 
     hasToast: !!s.toast, toast: s.toast
   };

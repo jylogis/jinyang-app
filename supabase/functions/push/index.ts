@@ -1,6 +1,7 @@
 // 진양 푸시 알림 서버 (Supabase Edge Function: push)
 // GET            → 앱이 구독할 때 쓰는 공개키 반환 (처음 한 번 자동 생성해서 DB에 보관)
 // POST {notice_id} → 공지 업체의 기사들 폰으로 알림 발송 (관리 권한 있는 사람만)
+// POST {kind:'receivable', alert_id} → 미수금 있는 기사에게 입금 날짜 알림 (관리자 계정만)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 
@@ -59,6 +60,7 @@ Deno.serve(async (req) => {
       return json({ ok: true, ...sent });
     }
     if (body.kind === 'dispatch_request' || body.kind === 'dispatch_assigned') return json(await dispatchPush(body, u.user.id, userDb, keys));
+    if (body.kind === 'receivable') return json(await receivablePush(body, u.user.id, userDb, keys));
     const { data: n } = await admin.from('notices').select('id,company_id,title,body,starts_at,ends_at').eq('id', body.notice_id).single();
     if (!n) return json({ error: 'notice not found' }, 404);
     const { data: can } = await userDb.rpc('can_manage', { cid: n.company_id });
@@ -122,6 +124,33 @@ async function dispatchPush(body: any, uid: string, userDb: any, keys: { pub: st
   return { ok: true, people: 1, ...sent };
 }
 
+// 미수금 입금 날짜 알림: 관리자 계정만 → 그 업체에서 '미납' 미수금이 있는 기사 각자에게 본인 금액으로 발송
+// deno-lint-ignore no-explicit-any
+async function receivablePush(body: any, uid: string, userDb: any, keys: { pub: string; priv: string }) {
+  const { data: isAdm } = await userDb.rpc('is_admin');
+  if (!isAdm) return { error: 'forbidden' };
+  const { data: a } = await admin.from('receivable_alerts').select('*').eq('id', body.alert_id).maybeSingle();
+  if (!a) return { error: 'alert not found' };
+  const { data: rows } = await admin.from('receivables').select('driver_id,amount').eq('company_id', a.company_id).eq('status', '미납');
+  const sum: Record<string, number> = {};
+  (rows || []).forEach((r: { driver_id: string; amount: number }) => { sum[r.driver_id] = (sum[r.driver_id] || 0) + Number(r.amount || 0); });
+  const ids = Object.keys(sum);
+  const p = String(a.pay_date).split('-');
+  const wd = ['일', '월', '화', '수', '목', '금', '토'][new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()];
+  const md = (+p[1]) + '/' + (+p[2]) + '(' + wd + ')';
+  const msg = String(a.message || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  let devices = 0, sent = 0, removed = 0;
+  // deno-lint-ignore no-explicit-any
+  const errors: any[] = [];
+  for (const id of ids) {
+    const r = await sendTo([id], { title: '입금 안내 · 미수금', body: '미수금 ' + sum[id].toLocaleString('ko-KR') + '원을 ' + md + '까지 입금 부탁드려요.' + (msg ? ' ' + msg : ''), url: './?source=noti&tab=home', tag: 'recv-' + a.id }, keys);
+    devices += r.devices; sent += r.sent; removed += r.removed; if (r.errors) errors.push(...r.errors);
+  }
+  await admin.from('receivable_alerts').update({ drivers: ids.length }).eq('id', a.id);
+  await log({ kind: 'receivable', company_id: a.company_id, title: '미수금 입금 안내 · ' + md, sent_by: uid, drivers: ids.length, devices, sent, removed, errors });
+  return { ok: true, drivers: ids.length, devices, sent, removed };
+}
+
 // 발송 기록 저장 (실패해도 알림 자체는 막지 않음)
 async function log(row: Record<string, unknown>) {
   const { error } = await admin.from('push_logs').insert(row);
@@ -129,7 +158,7 @@ async function log(row: Record<string, unknown>) {
 }
 
 async function sendTo(userIds: string[], payload: Record<string, string>, keys: { pub: string; priv: string }) {
-  if (!userIds.length) return { devices: 0, sent: 0, removed: 0 };
+  if (!userIds.length) return { devices: 0, sent: 0, removed: 0, errors: [] as { code?: number; body?: string; host?: string }[] };
   webpush.setVapidDetails('mailto:admin@jinyang.app', keys.pub, keys.priv);
   const { data: subs } = await admin.from('push_subs').select('endpoint,p256dh,auth').in('user_id', userIds);
   let sent = 0, removed = 0;
