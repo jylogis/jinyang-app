@@ -318,7 +318,8 @@ html .jy-root .jy-nav button span{background:none !important}
       <div class="jy-pick-card">
       <div style="display: flex; align-items: stretch">
       <button type="button" @click="c.pick" @pointerdown="c.pressStart" @pointerup="c.pressEnd" @pointerleave="c.pressEnd" @pointercancel="c.pressEnd" @contextmenu.prevent :aria-label="c.name + (c.canEdit ? ' (길게 누르면 이름 수정)' : '')" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 88px; padding: 16px; border: none; background: transparent; font-family: inherit; text-align: left; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation">
-        <span style="width: 46px; height: 46px; border-radius: 14px; background: #E9ECF6; color: #1B2A6B; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none">{{ c.initial }}</span>
+        <span v-if="c.logo" style="position: relative; width: 46px; height: 46px; border-radius: 14px; background: #FFFFFF; border: 1px solid #EEF0F3; display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; color: #1B2A6B; font-size: 18px; font-weight: 800">{{ c.initial }}<img :src="c.logo" alt="" aria-hidden="true" onerror="this.style.display='none'" style="position: absolute; inset: 2px; width: 40px; height: 40px; object-fit: contain; background: #FFFFFF"></span>
+        <span v-else style="width: 46px; height: 46px; border-radius: 14px; background: #E9ECF6; color: #1B2A6B; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none">{{ c.initial }}</span>
         <span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
           <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="font-size: 16px; font-weight: 800; color: #111827">{{ c.name }}</span><span v-if="c.lease" style="font-size: 11.5px; font-weight: 700; color: #C2321A; background: #FDECE8; padding: 3px 8px; border-radius: 7px; white-space: nowrap">넘버 임대</span><span v-if="c.hasPending" style="font-size: 11.5px; font-weight: 700; color: #8A5A00; background: #FFF4D6; padding: 3px 8px; border-radius: 7px; white-space: nowrap">승인 대기 {{ c.pending }}명</span><span v-if="c.apNew" style="font-size: 11.5px; font-weight: 700; color: #1B2A6B; background: #E9ECF6; padding: 3px 8px; border-radius: 7px; white-space: nowrap">자동이체 {{ c.apNew }}건</span></span>
           <span style="font-size: 13px; color: #6B7280">기사 {{ c.total }}명</span>
@@ -331,6 +332,10 @@ html .jy-root .jy-nav button span{background:none !important}
           <input :aria-label="c.name + ' 새 이름'" :value="c.editName" @input="c.onName" @keyup.enter="c.saveName" placeholder="새 업체 이름" style="flex: 1; min-width: 0; min-height: 48px; box-sizing: border-box; border: 1px solid #1E4FD8; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px">
           <button type="button" @click="c.saveName" style="min-height: 48px; padding: 0 18px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-family: inherit; font-weight: 800; font-size: 15px; cursor: pointer">저장</button>
           <button type="button" @click="c.toggleEdit" style="min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; cursor: pointer">취소</button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; padding: 0 16px 16px">
+          <label style="flex: 1; min-height: 44px; border-radius: 12px; border: 1px dashed #C9CFE3; background: #F6F7F9; color: #1B2A6B; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer">{{ c.logoBusy ? '올리는 중…' : (c.logo ? '로고 바꾸기' : '로고 올리기') }}<input type="file" accept="image/*" @change="c.pickLogo" :aria-label="c.name + ' 로고 그림 고르기'" style="display: none"></label>
+          <button v-if="c.logo" type="button" @click="c.clearLogo" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #6B7280; font-family: inherit; font-size: 14px; cursor: pointer">로고 빼기</button>
         </div>
       </template>
       </div>
@@ -345,6 +350,16 @@ html .jy-root .jy-nav button span{background:none !important}
 
 
 <template v-if="v.isApp">
+  <div v-if="v.mustPw" role="dialog" aria-modal="true" aria-label="처음 비밀번호 바꾸기" style="position: fixed; inset: 0; z-index: 90; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 20px">
+    <div style="width: 100%; max-width: 420px; background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 18px; font-weight: 800; color: #111827">비밀번호를 새로 정해 주세요</span>
+      <span style="font-size: 13px; color: #6B7280; line-height: 1.6">관리자가 정해 준 처음 비밀번호로 로그인하셨어요. 본인만 아는 비밀번호로 바꿔 주세요.</span>
+      <input type="password" :value="v.mustPw.next" @input="v.mpOn('next')($event)" aria-label="새 비밀번호" placeholder="새 비밀번호 (6자리 이상)" autocomplete="new-password" style="min-height: 50px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px">
+      <input type="password" :value="v.mustPw.next2" @input="v.mpOn('next2')($event)" aria-label="새 비밀번호 확인" placeholder="새 비밀번호 한 번 더" autocomplete="new-password" style="min-height: 50px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px">
+      <span v-if="v.mustPw.err" style="font-size: 13px; font-weight: 700; color: #B91C1C">{{ v.mustPw.err }}</span>
+      <button type="button" @click="v.mpSave" style="min-height: 52px; border: none; border-radius: 14px; background: #1B2A6B; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer">비밀번호 바꾸기</button>
+    </div>
+  </div>
   <div style="height: 100dvh; display: flex; flex-direction: column">
     <div class="jy-head" style="flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 16px 20px 18px">
       <div style="display: flex; align-items: center; gap: 10px; min-width: 0; position: relative; z-index: 1">
@@ -1515,6 +1530,23 @@ html .jy-root .jy-nav button span{background:none !important}
           <button type="button" @click="v.goMenu" style="align-self: flex-start; min-height: 40px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 14px; color: #374151; cursor: pointer">‹ 설정</button>
           <input type="search" aria-label="기사 이름 또는 전화번호 검색" :value="v.search" @input="v.onSearch" placeholder="이름 또는 전화번호 검색" style="min-height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px">
           <span style="font-size: 13px; color: #4B5563">{{ v.company }} 기사 {{ v.stats.total }}명 · 승인 대기 {{ v.stats.pending }}명</span>
+          <button v-if="v.canAddDriver && !v.df" type="button" @click="v.dfOpen" style="min-height: 48px; border: none; border-radius: 14px; background: #1B2A6B; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">+ 기사 등록</button>
+          <div v-if="v.df" style="background: #FFFFFF; border: 2px solid #1B2A6B; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 16px; font-weight: 800; color: #111827">기사 등록</span>
+            <span style="font-size: 12px; color: #6B7280; line-height: 1.6">등록하면 바로 활성 기사가 돼요. 기사님은 휴대폰 번호와 처음 비밀번호로 로그인하고, 첫 로그인 때 비밀번호를 새로 정해요.</span>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #374151">이름<input :value="v.df.name" @input="v.dfOn('name')($event)" aria-label="기사 이름" autocomplete="off" style="min-height: 46px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #374151">휴대폰 번호 (로그인 아이디)<input :value="v.df.phone" @input="v.dfOn('phone')($event)" aria-label="기사 휴대폰 번호" inputmode="tel" placeholder="010-0000-0000" autocomplete="off" style="min-height: 46px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px"></label>
+            <div style="display: flex; gap: 8px">
+              <label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #374151">소속 업체<select :value="v.df.company_id" @change="v.dfOn('company_id')($event)" aria-label="소속 업체" style="min-height: 46px; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 10px; font-family: inherit; font-size: 15px"><option value="">고르기</option><option v-for="c in v.dfCos" :key="c.id" :value="c.id">{{ c.name }}</option></select></label>
+              <label style="width: 110px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #374151">직급<select :value="v.df.rank" @change="v.dfOn('rank')($event)" aria-label="직급" style="min-height: 46px; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 10px; font-family: inherit; font-size: 15px"><option v-for="rk in v.dfRanks" :key="rk" :value="rk">{{ rk }}</option></select></label>
+            </div>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #374151">처음 비밀번호 (6자리 이상)<input :value="v.df.pw" @input="v.dfOn('pw')($event)" aria-label="처음 비밀번호" type="text" autocomplete="off" placeholder="기사님께 따로 알려 줄 비밀번호" style="min-height: 46px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px"></label>
+            <span v-if="v.dfErr" style="font-size: 13px; font-weight: 700; color: #B91C1C">{{ v.dfErr }}</span>
+            <div style="display: flex; gap: 8px">
+              <button type="button" @click="v.dfClose" style="min-height: 50px; padding: 0 18px; border-radius: 14px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; cursor: pointer">취소</button>
+              <button type="button" @click="v.dfSave" style="flex: 1; min-height: 50px; border: none; border-radius: 14px; background: #1B2A6B; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">등록하기</button>
+            </div>
+          </div>
           <div style="background: #FFFFFF; border-radius: 16px; padding: 0 16px; display: flex; flex-direction: column">
             <template v-for="(r, $index) in v.rows" :key="$index">
               <button type="button" @click="r.open" style="display: flex; align-items: center; gap: 10px; min-height: 64px; border: none; border-bottom: 1px solid #E5E7EB; background: transparent; font-family: inherit; text-align: left; cursor: pointer; padding: 8px 0">
@@ -2248,7 +2280,7 @@ var S = Vue.reactive({
   step: 1, err: '', form: emptyForm(),
   companies: [], company: null,
   drivers: [], rrn: {}, docs: {}, urls: {}, notices: [], myReads: {}, nstats: {}, teams: [], payslips: [], reduces: [], leases: [],
-  coSet: {}, retireArm: null, showRetired: false, apReqs: [], apForm: null, apErr: '', apShowDone: false, recv: [], recvAlerts: [], recvForm: null, recvErr: '', recvSend: null, recvDel: null, recvShowDone: false,
+  coSet: {}, drvForm: null, drvErr: '', mustPw: null, logoBusy: false, retireArm: null, showRetired: false, apReqs: [], apForm: null, apErr: '', apShowDone: false, recv: [], recvAlerts: [], recvForm: null, recvErr: '', recvSend: null, recvDel: null, recvShowDone: false,
   adminView: 'menu', selId: null, search: '', showRrn: false, editMe: false, pushOn: true,
   reduceOpen: false, leaseOpen: false, leaseErr: '', leaseForm: { driverId: null, amount: '', due: iso(eom()), memo: '' },
   noticeOpen: false, noticeErr: '', noticeForm: { id: null, title: '', body: '', must: false, starts: iso(today0()), ends: '' },
@@ -2316,7 +2348,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v43 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v44 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2832,6 +2864,11 @@ function audText(table, id) {
   return out.join(' · ');
 }
 var ADMIN_FN = SB_URL + '/functions/v1/admin-accounts';
+var DRIVER_FN = SB_URL + '/functions/v1/driver-accounts';
+async function driverFn(body) {
+  try { var r = await fetch(DRIVER_FN, { method: 'POST', headers: await pushHeaders(), body: JSON.stringify(body) }); var j = await r.json(); if (!r.ok && !j.error) j.error = 'HTTP ' + r.status; return j; }
+  catch (e) { return { error: '서버에 연결하지 못했어요' }; }
+}
 async function adminFn(body) {
   try { var r = await fetch(ADMIN_FN, { method: 'POST', headers: await pushHeaders(), body: JSON.stringify(body) }); var j = await r.json(); if (!r.ok && !j.error) j.error = 'HTTP ' + r.status; return j; }
   catch (e) { return { error: '서버에 연결하지 못했어요' }; }
@@ -2916,6 +2953,7 @@ async function afterAuth(user) {
   else {
     if (!S.drivers.find(function (d) { return d.id === user.id; })) { await sb.auth.signOut(); S.screen = 'login'; S.loginErr = '기사 정보가 없는 계정이에요. 관리자에게 문의해 주세요'; return; }
     if (S.drivers.find(function (d) { return d.id === user.id && d.status === '퇴사'; })) { await sb.auth.signOut(); S.uid = null; S.drivers = []; S.screen = 'login'; S.loginErr = '퇴사 처리된 계정이에요. 회사에 문의해 주세요'; return; }
+    S.mustPw = (user.user_metadata && user.user_metadata.must_change_pw) ? { next: '', next2: '', err: '' } : null;
     S.screen = 'app'; S.tab = 'home'; applyNav();
   }
 }
@@ -3300,6 +3338,31 @@ function build() {
       var editing = s.coEdit === c.id;
       return { id: c.id, name: c.name, initial: c.name.charAt(0), camp: (c.camp && c.camp !== '[캠프명]') ? c.camp : c.name, total: ds.length, pending: p, hasPending: p > 0,
         canEdit: !isDriver && !s.mgrMode, editing: editing, editName: s.coEditName, lease: isLeaseCo(c.id),
+        logo: (s.coSet[c.id] && s.coSet[c.id].logo_url) || '', logoBusy: s.logoBusy,
+        pickLogo: function (e) {
+          var file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
+          if (!/^image\//.test(file.type)) { flash('그림 파일(PNG·JPG)만 올릴 수 있어요'); return; }
+          if (file.size > 3 * 1024 * 1024) { flash('3MB 이하 그림으로 올려 주세요'); return; }
+          S.logoBusy = true;
+          run(async function () {
+            try {
+              var ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+              var path = c.id + '/' + Date.now() + '.' + ext;
+              var up = await sb.storage.from('company-logos').upload(path, file, { upsert: true, contentType: file.type });
+              if (up.error) throw up.error;
+              var url = sb.storage.from('company-logos').getPublicUrl(path).data.publicUrl;
+              await q(sb.from('company_settings').upsert({ company_id: c.id, logo_url: url, updated_at: new Date().toISOString() }, { onConflict: 'company_id' }));
+              await loadCoSet(); flash(c.name + ' 로고를 넣었어요');
+            } catch (err) { fail(err, '로고를 올리지 못했어요'); }
+            finally { S.logoBusy = false; }
+          });
+        },
+        clearLogo: function () {
+          run(async function () {
+            try { await q(sb.from('company_settings').upsert({ company_id: c.id, logo_url: null, updated_at: new Date().toISOString() }, { onConflict: 'company_id' })); await loadCoSet(); flash(c.name + ' 로고를 뺐어요'); }
+            catch (err) { fail(err, '로고를 빼지 못했어요'); }
+          });
+        },
         apNew: (!isDriver && !s.mgrMode) ? s.apReqs.filter(function (r) { return r.company_id === c.id && r.status === '신청'; }).length : 0,
         // 길게 누르기(0.6초) → 이름 수정 (관리자 계정만). 길게 누른 뒤의 클릭은 업체 열기로 넘어가지 않음
         pressStart: function () {
@@ -3377,6 +3440,39 @@ function build() {
     // 홈
     me: meView, stats: stats, rows: rows, noRows: rows.length === 0, pendingRows: pendingRows, noPending: pendingRows.length === 0,
     reduceRows: reduceRows, noReduce: reduceRows.length === 0,
+    // 관리자가 기사 등록 (관리자 계정만)
+    canAddDriver: !isDriver && !s.mgrMode,
+    df: s.drvForm, dfErr: s.drvErr, dfRanks: RANKS, dfCos: s.companies.map(function (c) { return { id: c.id, name: c.name }; }),
+    dfOpen: function () { S.drvForm = { name: '', phone: '', company_id: S.company || '', rank: '기사', pw: '' }; S.drvErr = ''; },
+    dfClose: function () { S.drvForm = null; S.drvErr = ''; },
+    dfOn: function (k) { return function (e) { var o = {}; o[k] = e.target.value; S.drvForm = Object.assign({}, S.drvForm, o); S.drvErr = ''; }; },
+    dfSave: function () {
+      var f = S.drvForm; if (!f) return;
+      if (!f.name.trim()) { S.drvErr = '이름을 입력해 주세요'; return; }
+      if (!/^01[0-9]{8,9}$/.test(digits(f.phone))) { S.drvErr = '휴대폰 번호를 정확히 입력해 주세요'; return; }
+      if (!f.company_id) { S.drvErr = '소속 업체를 골라 주세요'; return; }
+      if (String(f.pw).length < 6) { S.drvErr = '처음 비밀번호는 6자리 이상으로 정해 주세요'; return; }
+      run(async function () {
+        var r = await driverFn({ action: 'create', name: f.name.trim(), phone: f.phone, company_id: f.company_id, rank: f.rank, password: f.pw });
+        if (!r || r.error || !r.ok) { S.drvErr = (r && r.error) || '등록하지 못했어요'; return; }
+        var nm = f.name.trim(), ph = fmtPhone(f.phone);
+        S.drvForm = null; await loadAll();
+        flash(nm + ' 기사를 등록했어요 · 아이디 ' + ph + ', 처음 비밀번호를 기사님께 알려 주세요');
+      });
+    },
+    // 관리자가 등록한 기사 — 첫 로그인 때 비밀번호 바꾸기
+    mustPw: isDriver ? s.mustPw : null,
+    mpOn: function (k) { return function (e) { var o = {}; o[k] = e.target.value; o.err = ''; S.mustPw = Object.assign({}, S.mustPw, o); }; },
+    mpSave: function () {
+      var m = S.mustPw; if (!m) return;
+      if (String(m.next).length < 6) { S.mustPw = Object.assign({}, m, { err: '새 비밀번호는 6자리 이상으로 정해 주세요' }); return; }
+      if (m.next !== m.next2) { S.mustPw = Object.assign({}, m, { err: '두 칸이 서로 달라요' }); return; }
+      run(async function () {
+        var r = await sb.auth.updateUser({ password: m.next, data: { must_change_pw: false } });
+        if (r.error) { S.mustPw = Object.assign({}, S.mustPw, { err: '바꾸지 못했어요: ' + r.error.message }); return; }
+        S.mustPw = null; flash('비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 써 주세요');
+      });
+    },
     // 퇴사한 기사 (목록 아래 접어서)
     retiredCount: retiredDrivers.length, showRetired: s.showRetired, toggleRetired: function () { S.showRetired = !S.showRetired; },
     retiredRows: retiredDrivers.map(function (d) { var r = rowOf(d); r.when = d.retired_at ? dotD(d.retired_at) + ' 퇴사' : '퇴사'; return r; }),
