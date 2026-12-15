@@ -322,7 +322,7 @@ html .jy-root .jy-nav button span{background:none !important}
         <span v-else style="width: 46px; height: 46px; border-radius: 14px; background: #E9ECF6; color: #1B2A6B; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none">{{ c.initial }}</span>
         <span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
           <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="font-size: 16px; font-weight: 800; color: #111827">{{ c.name }}</span><span v-if="c.lease" style="font-size: 11.5px; font-weight: 700; color: #C2321A; background: #FDECE8; padding: 3px 8px; border-radius: 7px; white-space: nowrap">넘버 임대</span><span v-if="c.hasPending" style="font-size: 11.5px; font-weight: 700; color: #8A5A00; background: #FFF4D6; padding: 3px 8px; border-radius: 7px; white-space: nowrap">승인 대기 {{ c.pending }}명</span><span v-if="c.apNew" style="font-size: 11.5px; font-weight: 700; color: #1B2A6B; background: #E9ECF6; padding: 3px 8px; border-radius: 7px; white-space: nowrap">자동이체 {{ c.apNew }}건</span></span>
-          <span style="font-size: 13px; color: #6B7280">기사 {{ c.total }}명</span>
+          <span style="font-size: 13px; color: #6B7280">{{ c.staff ? '직원' : '기사' }} {{ c.total }}명</span>
         </span>
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C0C5CF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
       </button>
@@ -369,11 +369,14 @@ html .jy-root .jy-nav button span{background:none !important}
           <h1 :style="v.headerTitleStyle">{{ v.headerTitle }}</h1>
         </div>
       </div>
+      <span style="display: flex; align-items: center; gap: 6px; position: relative; z-index: 1">
+      <button v-if="v.staffNav" type="button" @click="v.staffNav.go" style="min-height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">{{ v.staffNav.label }}</button>
       <template v-if="v.isAdminRole">
         <button type="button" @click="v.goPick" class="jy-cobtn" style="position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 14px; border: 1px solid #C7D0F0; border-radius: 22px; background: #F3F6FF; font-family: inherit; font-size: 13px; font-weight: 700; color: #0D278D; cursor: pointer; white-space: nowrap">
           업체 변경
         </button>
       </template>
+      </span>
       <template v-if="v.showMeBadge">
         <span style="position: relative; z-index: 1; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: linear-gradient(135deg,#FF7A45 0%,#F34720 45%,#DE0B0C 100%); color: #FFFFFF; white-space: nowrap">{{ v.me.name }} {{ v.me.rank }}</span>
       </template>
@@ -992,6 +995,88 @@ html .jy-root .jy-nav button span{background:none !important}
         </div>
       </template>
 
+      <template v-if="v.tCal && v.cal">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 18px; padding: 12px 10px 10px">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px">
+              <button type="button" @click="v.cal.prev" aria-label="이전 달" style="width: 40px; height: 40px; border: none; background: transparent; font-size: 22px; color: #6B7280; cursor: pointer">‹</button>
+              <span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 18px; font-weight: 800; color: #111827">{{ v.cal.title }}</span><button type="button" @click="v.cal.goToday" style="min-height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #1B2A6B; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer">오늘</button></span>
+              <button type="button" @click="v.cal.next" aria-label="다음 달" style="width: 40px; height: 40px; border: none; background: transparent; font-size: 22px; color: #6B7280; cursor: pointer">›</button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 12px; font-weight: 700; color: #9CA3AF; padding-bottom: 4px">
+              <span v-for="(w, i) in v.cal.weekdays" :key="w" :style="{ color: i === 0 ? '#DC2626' : (i === 6 ? '#2563EB' : '#9CA3AF') }">{{ w }}</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px">
+              <template v-for="c in v.cal.cells" :key="c.key">
+                <span v-if="c.blank"></span>
+                <button v-else type="button" @click="c.pick" :aria-label="c.iso + (c.count ? ' 일정 ' + c.count + '개' : '')" :style="{ minHeight: '52px', border: 'none', borderRadius: '12px', background: c.isSel ? '#1B2A6B' : (c.isToday ? '#E9ECF6' : 'transparent'), display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: '4px', paddingTop: '7px', fontFamily: 'inherit', cursor: 'pointer' }">
+                  <span :style="{ fontSize: '14px', fontWeight: c.isToday || c.isSel ? 800 : 600, color: c.numColor }">{{ c.day }}</span>
+                  <span style="display: flex; gap: 3px; height: 6px"><span v-for="dt in c.dots" :key="dt.k" :style="{ width: '6px', height: '6px', borderRadius: '3px', background: c.isSel ? '#FFFFFF' : dt.c }"></span></span>
+                </button>
+              </template>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 6px 0; font-size: 12px; color: #6B7280">
+              <span v-for="k in v.cal.kinds" :key="k.name" style="display: flex; align-items: center; gap: 4px"><span :style="{ width: '8px', height: '8px', borderRadius: '4px', background: k.fg }"></span>{{ k.name }}</span>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px">
+            <span style="font-size: 16px; font-weight: 800; color: #111827">{{ v.cal.selText }}{{ v.cal.isTodaySel ? ' · 오늘' : '' }}</span>
+            <button v-if="!v.cal.form" type="button" @click="v.cal.add" style="min-height: 38px; padding: 0 14px; border: none; border-radius: 12px; background: #1B2A6B; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">+ 일정 추가</button>
+          </div>
+
+          <template v-if="v.cal.form">
+            <div style="background: #FFFFFF; border: 2px solid #1B2A6B; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+              <span style="font-size: 16px; font-weight: 800">{{ v.cal.form.id ? '일정 고치기' : '일정 추가' }}</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <button v-for="k in v.cal.kinds" :key="k.name" type="button" @click="v.cal.pickKind(k.name)" :style="{ minHeight: '36px', padding: '0 14px', borderRadius: '999px', fontFamily: 'inherit', fontSize: '14px', fontWeight: 700, cursor: 'pointer', border: v.cal.form.kind === k.name ? '2px solid ' + k.fg : '1px solid #E5E7EB', background: v.cal.form.kind === k.name ? k.bg : '#FFFFFF', color: v.cal.form.kind === k.name ? k.fg : '#374151' }">{{ k.name }}</button>
+              </div>
+              <input :value="v.cal.form.title" @input="v.cal.on('title')($event)" aria-label="일정 제목" placeholder="제목 (예: 다이소 월간 회의)" style="min-height: 48px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px">
+              <div style="display: flex; gap: 8px">
+                <label style="flex: 1.3; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #374151">날짜<input type="date" :value="v.cal.form.date" @change="v.cal.on('date')($event)" aria-label="일정 날짜" style="min-height: 46px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 8px; font-family: inherit; font-size: 15px"></label>
+                <label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #374151">시작<input type="time" :value="v.cal.form.start" @change="v.cal.on('start')($event)" aria-label="시작 시간" style="min-height: 46px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 6px; font-family: inherit; font-size: 15px"></label>
+                <label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #374151">끝<input type="time" :value="v.cal.form.end" @change="v.cal.on('end')($event)" aria-label="끝 시간" style="min-height: 46px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 6px; font-family: inherit; font-size: 15px"></label>
+              </div>
+              <input :value="v.cal.form.place" @input="v.cal.on('place')($event)" aria-label="장소" placeholder="장소 (선택)" style="min-height: 46px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 15px">
+              <textarea :value="v.cal.form.memo" @input="v.cal.on('memo')($event)" aria-label="메모" placeholder="메모 (선택)" rows="2" style="box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 15px; resize: vertical"></textarea>
+              <span style="font-size: 12px; color: #6B7280">시간을 비워 두면 종일 일정이에요</span>
+              <span v-if="v.cal.err" style="font-size: 13px; font-weight: 700; color: #B91C1C">{{ v.cal.err }}</span>
+              <div style="display: flex; gap: 8px">
+                <button type="button" @click="v.cal.close" style="min-height: 50px; padding: 0 18px; border-radius: 14px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; cursor: pointer">취소</button>
+                <button type="button" @click="v.cal.save" style="flex: 1; min-height: 50px; border: none; border-radius: 14px; background: #1B2A6B; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">저장</button>
+              </div>
+            </div>
+          </template>
+
+          <div v-if="!v.cal.dayList.length && !v.cal.form" style="background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 18px; padding: 20px; text-align: center; font-size: 14px; color: #6B7280">이 날은 일정이 없어요</div>
+          <div v-for="r in v.cal.dayList" :key="r.id" style="background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 18px; padding: 14px 16px; display: flex; gap: 12px">
+            <span :style="r.bar"></span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+              <div style="display: flex; align-items: center; gap: 6px"><span :style="r.pill">{{ r.kind }}</span><span style="font-size: 13px; font-weight: 700; color: #374151; font-variant-numeric: tabular-nums">{{ r.time }}</span></div>
+              <span style="font-size: 16px; font-weight: 800; color: #111827; word-break: keep-all">{{ r.title }}</span>
+              <span v-if="r.place" style="font-size: 13px; color: #4B5563">장소 · {{ r.place }}</span>
+              <span v-if="r.memo" style="font-size: 13px; color: #4B5563; white-space: pre-wrap">{{ r.memo }}</span>
+              <span style="font-size: 11px; color: #9CA3AF">{{ r.by }} 작성</span>
+              <div v-if="r.canEdit" style="display: flex; gap: 6px; margin-top: 2px">
+                <button type="button" @click="r.edit" style="min-height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">고치기</button>
+                <button type="button" @click="r.del" :style="{ minHeight: '34px', padding: '0 12px', borderRadius: '10px', border: '1px solid ' + (r.delArm ? '#DC2626' : '#E5E7EB'), background: r.delArm ? '#DC2626' : '#FFFFFF', color: r.delArm ? '#FFFFFF' : '#6B7280', fontFamily: 'inherit', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }">{{ r.delArm ? '한 번 더 누르면 삭제' : '삭제' }}</button>
+              </div>
+            </div>
+          </div>
+
+          <template v-if="v.cal.upcoming.length">
+            <span style="font-size: 14px; font-weight: 800; color: #6B7280; padding: 6px 2px 0">다가오는 일정</span>
+            <div style="background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 18px; padding: 4px 16px">
+              <div v-for="(r, i) in v.cal.upcoming" :key="r.id" :style="{ display: 'flex', alignItems: 'center', gap: '10px', minHeight: '52px', borderTop: i === 0 ? 'none' : '1px solid #F1F5F9' }">
+                <span style="width: 64px; flex: none; font-size: 13px; font-weight: 800; color: #111827">{{ r.dateText }}</span>
+                <span :style="r.pill">{{ r.kind }}</span>
+                <span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.title }}</span>
+              </div>
+            </div>
+          </template>
+        </div>
+      </template>
+
       <template v-if="v.tTeams">
         <div style="display: flex; flex-direction: column; gap: 12px">
           <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
@@ -1461,6 +1546,7 @@ html .jy-root .jy-nav button span{background:none !important}
             <span v-else style="font-size: 13px; color: #94A3B8">지정된 사람이 없어요 (관리자만 관리)</span>
             <div style="display: flex; gap: 8px; flex-wrap: wrap">
             <button type="button" @click="c.toggleEdit" style="min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">{{ c.editing ? '취소' : '이름 수정' }}</button>
+            <button type="button" @click="c.toggleStaff" :aria-pressed="c.staff ? 'true' : 'false'" :style="{ minHeight: '36px', padding: '0 12px', borderRadius: '10px', border: c.staff ? '2px solid #1B2A6B' : '1px solid #D1D5DB', background: c.staff ? '#E9ECF6' : '#FFFFFF', color: c.staff ? '#1B2A6B' : '#374151', fontFamily: 'inherit', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }">{{ c.staff ? '✓ 직원용 업체' : '직원용 업체로 바꾸기' }}</button>
             <button type="button" @click="c.toggleLease" :aria-pressed="c.lease ? 'true' : 'false'" :style="{ minHeight: '36px', padding: '0 12px', borderRadius: '10px', border: c.lease ? '2px solid #B91C1C' : '1px solid #D1D5DB', background: c.lease ? '#FEF2F2' : '#FFFFFF', color: c.lease ? '#B91C1C' : '#374151', fontFamily: 'inherit', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }">{{ c.lease ? '✓ 넘버 임대 업체' : '넘버 임대 업체로 바꾸기' }}</button>
             </div>
             <span v-if="c.lease" style="font-size: 12px; color: #64748B">넘버 임대 업체: 배차·급여·팀즈를 숨기고 공지·미수금(임대료)만 써요</span>
@@ -1529,10 +1615,10 @@ html .jy-root .jy-nav button span{background:none !important}
         <div style="display: flex; flex-direction: column; gap: 12px">
           <button type="button" @click="v.goMenu" style="align-self: flex-start; min-height: 40px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 14px; color: #374151; cursor: pointer">‹ 설정</button>
           <input type="search" aria-label="기사 이름 또는 전화번호 검색" :value="v.search" @input="v.onSearch" placeholder="이름 또는 전화번호 검색" style="min-height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px">
-          <span style="font-size: 13px; color: #4B5563">{{ v.company }} 기사 {{ v.stats.total }}명 · 승인 대기 {{ v.stats.pending }}명</span>
-          <button v-if="v.canAddDriver && !v.df" type="button" @click="v.dfOpen" style="min-height: 48px; border: none; border-radius: 14px; background: #1B2A6B; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">+ 기사 등록</button>
+          <span style="font-size: 13px; color: #4B5563">{{ v.company }} {{ v.memberWord }} {{ v.stats.total }}명 · 승인 대기 {{ v.stats.pending }}명</span>
+          <button v-if="v.canAddDriver && !v.df" type="button" @click="v.dfOpen" style="min-height: 48px; border: none; border-radius: 14px; background: #1B2A6B; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">+ {{ v.memberWord }} 등록</button>
           <div v-if="v.df" style="background: #FFFFFF; border: 2px solid #1B2A6B; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
-            <span style="font-size: 16px; font-weight: 800; color: #111827">기사 등록</span>
+            <span style="font-size: 16px; font-weight: 800; color: #111827">{{ v.memberWord }} 등록</span>
             <span style="font-size: 12px; color: #6B7280; line-height: 1.6">등록하면 바로 활성 기사가 돼요. 기사님은 휴대폰 번호와 처음 비밀번호로 로그인하고, 첫 로그인 때 비밀번호를 새로 정해요.</span>
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #374151">이름<input :value="v.df.name" @input="v.dfOn('name')($event)" aria-label="기사 이름" autocomplete="off" style="min-height: 46px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px"></label>
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #374151">휴대폰 번호 (로그인 아이디)<input :value="v.df.phone" @input="v.dfOn('phone')($event)" aria-label="기사 휴대폰 번호" inputmode="tel" placeholder="010-0000-0000" autocomplete="off" style="min-height: 46px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px"></label>
@@ -1748,7 +1834,7 @@ html .jy-root .jy-nav button span{background:none !important}
       </template>
     </div>
 
-    <nav class="jy-nav" aria-label="하단 메뉴" style="flex: none; display: flex; gap: 2px; background: #FFFFFF; border-top: 1px solid #E5E7EB; padding: 6px 6px calc(10px + env(safe-area-inset-bottom))">
+    <nav v-if="v.tabs.length" class="jy-nav" aria-label="하단 메뉴" style="flex: none; display: flex; gap: 2px; background: #FFFFFF; border-top: 1px solid #E5E7EB; padding: 6px 6px calc(10px + env(safe-area-inset-bottom))">
       <template v-for="(t, $index) in v.tabs" :key="$index">
         <button type="button" @click="t.go" :style="t.style" :aria-current="t.on ? 'page' : null">
           <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" :stroke-width="t.on ? 2 : 1.6" stroke-linecap="round" stroke-linejoin="round"><path :d="t.d"></path></svg>
@@ -2280,7 +2366,7 @@ var S = Vue.reactive({
   step: 1, err: '', form: emptyForm(),
   companies: [], company: null,
   drivers: [], rrn: {}, docs: {}, urls: {}, notices: [], myReads: {}, nstats: {}, teams: [], payslips: [], reduces: [], leases: [],
-  coSet: {}, drvForm: null, drvErr: '', mustPw: null, logoBusy: false, retireArm: null, showRetired: false, apReqs: [], apForm: null, apErr: '', apShowDone: false, recv: [], recvAlerts: [], recvForm: null, recvErr: '', recvSend: null, recvDel: null, recvShowDone: false,
+  coSet: {}, scheds: [], calMonth: null, calDay: null, schForm: null, schErr: '', schDel: null, drvForm: null, drvErr: '', mustPw: null, logoBusy: false, retireArm: null, showRetired: false, apReqs: [], apForm: null, apErr: '', apShowDone: false, recv: [], recvAlerts: [], recvForm: null, recvErr: '', recvSend: null, recvDel: null, recvShowDone: false,
   adminView: 'menu', selId: null, search: '', showRrn: false, editMe: false, pushOn: true,
   reduceOpen: false, leaseOpen: false, leaseErr: '', leaseForm: { driverId: null, amount: '', due: iso(eom()), memo: '' },
   noticeOpen: false, noticeErr: '', noticeForm: { id: null, title: '', body: '', must: false, starts: iso(today0()), ends: '' },
@@ -2348,7 +2434,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v44 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v45 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2394,6 +2480,7 @@ async function loadAll() {
   await loadDispatches();
   await loadRecv();
   await loadAutopay();
+  await loadScheds();
   await refreshUrls();
   await refreshStats();
 }
@@ -2412,6 +2499,14 @@ async function loadAutopay() {
 }
 var AP_BANKS = ['국민', '신한', '우리', '하나', '농협', '기업', '카카오뱅크', '토스뱅크', '케이뱅크', '새마을금고', '우체국', '신협', 'SC제일', '부산', '대구', '경남', '광주', '전북', '수협', '씨티'];
 function apMask(no) { var d = String(no || '').replace(/[^0-9]/g, ''); return d.length > 4 ? '•••• ' + d.slice(-4) : d; }
+// 업무 일정 (직원용 업체) — 따로 불러와서 실패해도 다른 기능은 그대로
+async function loadScheds() {
+  try { S.scheds = await q(sb.from('schedules').select('*').order('date').order('start_time').limit(2000)); }
+  catch (e) { console.error('일정 불러오기 실패', e); S.scheds = []; }
+}
+function isStaffCo(id) { return !!(id && S.coSet[id] && S.coSet[id].staff_only); }
+var SCH_KINDS = [['회의', '#1B2A6B', '#E9ECF6'], ['교육', '#15803D', '#DCFCE7'], ['업체방문', '#C2321A', '#FDECE8'], ['기타', '#4B5563', '#F1F5F9']];
+function schColor(k) { var f = SCH_KINDS.find(function (x) { return x[0] === k; }) || SCH_KINDS[3]; return { fg: f[1], bg: f[2] }; }
 function isLeaseCo(id) { return !!(id && S.coSet[id] && S.coSet[id].lease_only); }
 // 미수금 — 따로 불러와서 문제가 생겨도 앱의 다른 기능은 그대로 동작
 async function loadRecv() {
@@ -3044,9 +3139,11 @@ function build() {
     return !!t.enabled && !!(t.perms && t.perms[myRank] && t.perms[myRank][kind]);
   }
   var leaseCo = isDriver ? !!(meD && isLeaseCo(meD.company_id)) : isLeaseCo(s.company);
+  var staffCo = isDriver ? !!(meD && isStaffCo(meD.company_id)) : isStaffCo(s.company);
   var tabDefs = isDriver
     ? [['home', '홈'], ['notice', '공지'], ['autopay', '자동이체'], ['dispatch', '배차'], ['teams', '팀즈'], ['me', '내 정보']].filter(function (t) { if (t[0] === 'autopay') return leaseCo; return t[0] === 'home' || t[0] === 'me' || (tabCan(t[0], 'view') && !(leaseCo && (t[0] === 'dispatch' || t[0] === 'teams'))); })
     : [['home', '홈'], ['notice', '공지'], ['dispatch', '배차'], ['pay', '급여'], ['unpaid', '미수금'], ['autopay', '자동이체'], ['teams', '팀즈'], ['settings', '설정']].filter(function (t) { if (t[0] === 'unpaid' || t[0] === 'autopay') return leaseCo && !s.mgrMode; if (t[0] === 'dispatch' || t[0] === 'pay' || t[0] === 'teams') return !leaseCo; return true; });
+  if (staffCo) tabDefs = [];
   var tabs = tabDefs.map(function (t) {
     var on = s.tab === t[0];
     return { label: t[1], d: ICONS[t[0]],
@@ -3337,7 +3434,7 @@ function build() {
       var p = ds.filter(function (d) { return d.status === '승인 대기'; }).length;
       var editing = s.coEdit === c.id;
       return { id: c.id, name: c.name, initial: c.name.charAt(0), camp: (c.camp && c.camp !== '[캠프명]') ? c.camp : c.name, total: ds.length, pending: p, hasPending: p > 0,
-        canEdit: !isDriver && !s.mgrMode, editing: editing, editName: s.coEditName, lease: isLeaseCo(c.id),
+        canEdit: !isDriver && !s.mgrMode, editing: editing, editName: s.coEditName, lease: isLeaseCo(c.id), staff: isStaffCo(c.id),
         logo: (s.coSet[c.id] && s.coSet[c.id].logo_url) || '', logoBusy: s.logoBusy,
         pickLogo: function (e) {
           var file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
@@ -3405,11 +3502,11 @@ function build() {
 
     // 공통 머리
     scopeName: scopeName, company: scopeName, co: { room: co.teams_room || (scopeName + ' Teams방') },
-    showMeBadge: isDriver && s.tab !== 'home',
-    showCoBadge: s.tab === 'home',
+    showMeBadge: isDriver && s.tab !== 'home' && !staffCo,
+    showCoBadge: s.tab === 'home' && !(isDriver ? !!(meD && isStaffCo(meD.company_id)) : isStaffCo(s.company)),
     headerTitleStyle: { margin: 0, fontSize: s.tab === 'home' ? '21px' : '24px', fontWeight: 800, color: '#111827', whiteSpace: 'nowrap' }, coInitial: (scopeName || '?').charAt(0),
-    headerTitle: s.tab === 'home' ? (isDriver ? (meD ? meD.name + ' ' + (meD.rank || '기사') + '님' : '홈') : (s.adminMe ? s.adminMe.name + ' ' + (s.adminMe.is_super ? '운영총괄' : '관리자') : '관리자')) : titles[s.tab], isAdminRole: !isDriver, isDriverRole: isDriver, tabs: tabs,
-    dHome: isDriver && s.tab === 'home', aHome: !isDriver && s.tab === 'home',
+    headerTitle: (staffCo && s.tab === 'home') ? '업무 일정' : s.tab === 'home' ? (isDriver ? (meD ? meD.name + ' ' + (meD.rank || '기사') + '님' : '홈') : (s.adminMe ? s.adminMe.name + ' ' + (s.adminMe.is_super ? '운영총괄' : '관리자') : '관리자')) : titles[s.tab], isAdminRole: !isDriver, isDriverRole: isDriver, tabs: tabs,
+    dHome: isDriver && s.tab === 'home' && !staffCo, aHome: !isDriver && s.tab === 'home' && !staffCo,
     lv: (function () { var id = (!isDriver && s.tab === 'settings' && s.adminView === 'detail' && s.selId) || (isDriver && s.tab === 'me' && s.meSub === 'info' && meD && meD.id); return id ? lvView(id) : null; })(),
     ctr: (function () {
       var id = (!isDriver && s.tab === 'settings' && s.adminView === 'detail' && s.selId) || (isDriver && s.tab === 'me' && s.meSub === 'info' && meD && meD.id);
@@ -3440,6 +3537,74 @@ function build() {
     // 홈
     me: meView, stats: stats, rows: rows, noRows: rows.length === 0, pendingRows: pendingRows, noPending: pendingRows.length === 0,
     reduceRows: reduceRows, noReduce: reduceRows.length === 0,
+    memberWord: staffCo ? '직원' : '기사',
+    staffNav: !staffCo ? null : (s.tab === 'home'
+      ? (isDriver ? { label: '내 정보', go: function () { S.tab = 'me'; S.meSub = 'menu'; } } : (s.mgrMode ? null : { label: '직원 관리', go: function () { S.tab = 'settings'; S.adminView = 'list'; S.search = ''; } }))
+      : { label: '‹ 일정', go: function () { S.tab = 'home'; S.adminView = 'menu'; } }),
+    // 업무 일정 캘린더 (직원용 업체)
+    tCal: staffCo && s.tab === 'home',
+    cal: (function () {
+      if (!staffCo || s.tab !== 'home') return null;
+      var t0 = today0(), todayIso = iso(t0);
+      var mon = s.calMonth || todayIso.slice(0, 7), sel = s.calDay || todayIso;
+      var y = +mon.slice(0, 4), m = +mon.slice(5, 7);
+      var rows = s.scheds.filter(function (r) { return r.company_id === scopeId; });
+      var byDay = {}; rows.forEach(function (r) { (byDay[r.date] = byDay[r.date] || []).push(r); });
+      var first = new Date(y, m - 1, 1), startDow = first.getDay(), dim = new Date(y, m, 0).getDate();
+      var cells = [];
+      for (var i = 0; i < startDow; i++) cells.push({ key: 'b' + i, blank: true });
+      for (var d = 1; d <= dim; d++) {
+        var di = mon + '-' + pad(d), list = byDay[di] || [], dow = (startDow + d - 1) % 7;
+        cells.push({ key: di, blank: false, day: d, iso: di, isToday: di === todayIso, isSel: di === sel, count: list.length,
+          dots: list.slice(0, 3).map(function (r, k) { return { k: k, c: schColor(r.kind).fg }; }), more: list.length > 3,
+          numColor: di === sel ? '#FFFFFF' : (dow === 0 ? '#DC2626' : (dow === 6 ? '#2563EB' : '#111827')),
+          pick: (function (x) { return function () { S.calDay = x; S.schForm = null; S.schDel = null; }; })(di) });
+      }
+      function nameNow() { if (isDriver) return meD ? meD.name : ''; return s.adminMe ? s.adminMe.name : '관리자'; }
+      function rowV(r) {
+        var col = schColor(r.kind), mine = !isDriver || r.created_by === s.uid;
+        return { id: r.id, kind: r.kind, title: r.title, place: r.place, memo: r.memo, by: r.created_name,
+          time: r.start_time ? (r.start_time + (r.end_time ? ' ~ ' + r.end_time : '')) : '종일', dateText: recvMd(r.date),
+          pill: { fontSize: '12px', fontWeight: 800, padding: '3px 9px', borderRadius: '8px', background: col.bg, color: col.fg, whiteSpace: 'nowrap' },
+          bar: { width: '4px', alignSelf: 'stretch', borderRadius: '2px', background: col.fg, flex: 'none' },
+          canEdit: mine, delArm: s.schDel === r.id,
+          edit: function () { S.schForm = { id: r.id, kind: r.kind, title: r.title, date: r.date, start: r.start_time, end: r.end_time, place: r.place, memo: r.memo }; S.schErr = ''; },
+          del: function () {
+            if (S.schDel !== r.id) { S.schDel = r.id; return; }
+            run(async function () { try { await q(sb.from('schedules').delete().eq('id', r.id)); S.schDel = null; await loadScheds(); flash('일정을 지웠어요'); } catch (e) { fail(e, '지우지 못했어요'); } });
+          } };
+      }
+      var dayList = (byDay[sel] || []).map(rowV);
+      var upcoming = rows.filter(function (r) { return r.date > sel; }).slice(0, 5).map(rowV);
+      var f = s.schForm;
+      return {
+        title: y + '년 ' + m + '월', weekdays: ['일', '월', '화', '수', '목', '금', '토'], cells: cells,
+        selText: recvMd(sel), dayList: dayList, upcoming: upcoming, isTodaySel: sel === todayIso,
+        kinds: SCH_KINDS.map(function (k) { return { name: k[0], fg: k[1], bg: k[2] }; }),
+        monthCount: rows.filter(function (r) { return r.date.slice(0, 7) === mon; }).length,
+        prev: function () { var dd = new Date(y, m - 2, 1); S.calMonth = dd.getFullYear() + '-' + pad(dd.getMonth() + 1); },
+        next: function () { var dd = new Date(y, m, 1); S.calMonth = dd.getFullYear() + '-' + pad(dd.getMonth() + 1); },
+        goToday: function () { S.calMonth = todayIso.slice(0, 7); S.calDay = todayIso; },
+        form: f, err: s.schErr,
+        add: function () { S.schForm = { id: null, kind: '회의', title: '', date: sel, start: '', end: '', place: '', memo: '' }; S.schErr = ''; },
+        close: function () { S.schForm = null; S.schErr = ''; },
+        on: function (k) { return function (e) { var o = {}; o[k] = e.target.value; S.schForm = Object.assign({}, S.schForm, o); S.schErr = ''; }; },
+        pickKind: function (k) { S.schForm = Object.assign({}, S.schForm, { kind: k }); },
+        save: function () {
+          var x = S.schForm; if (!x) return;
+          if (!String(x.title).trim()) { S.schErr = '제목을 입력해 주세요'; return; }
+          if (!x.date) { S.schErr = '날짜를 골라 주세요'; return; }
+          if (x.start && x.end && x.end < x.start) { S.schErr = '끝나는 시간이 시작 시간보다 빨라요'; return; }
+          var row = { kind: x.kind, title: String(x.title).trim(), date: x.date, start_time: x.start || '', end_time: x.end || '', place: String(x.place || '').trim(), memo: String(x.memo || '').trim(), updated_at: new Date().toISOString() };
+          run(async function () {
+            try {
+              if (x.id) await q(sb.from('schedules').update(row).eq('id', x.id));
+              else { row.company_id = scopeId; row.created_by = s.uid; row.created_name = nameNow(); await q(sb.from('schedules').insert(row)); }
+              S.schForm = null; S.calDay = x.date; S.calMonth = x.date.slice(0, 7); await loadScheds(); flash(x.id ? '일정을 고쳤어요' : '일정을 넣었어요');
+            } catch (e) { fail(e, '일정을 저장하지 못했어요'); }
+          });
+        } };
+    })(),
     // 관리자가 기사 등록 (관리자 계정만)
     canAddDriver: !isDriver && !s.mgrMode,
     df: s.drvForm, dfErr: s.drvErr, dfRanks: RANKS, dfCos: s.companies.map(function (c) { return { id: c.id, name: c.name }; }),
@@ -3740,7 +3905,14 @@ function build() {
       return { id: c.id, name: c.name, total: s.drivers.filter(function (d) { return d.company_id === c.id && d.status !== '퇴사'; }).length,
         managers: s.managers.filter(function (m) { return m.scope === 'companies' && (m.company_ids || []).indexOf(c.id) >= 0; }).map(function (m) { return driverShort(m.driver_id); }),
         editing: editing, editName: s.coEditName,
-        lease: isLeaseCo(c.id),
+        lease: isLeaseCo(c.id), staff: isStaffCo(c.id),
+        toggleStaff: function () {
+          var on = !isStaffCo(c.id);
+          run(async function () {
+            try { await q(sb.from('company_settings').upsert({ company_id: c.id, staff_only: on, updated_at: new Date().toISOString() }, { onConflict: 'company_id' })); await loadCoSet(); flash(c.name + (on ? ' → 직원용 업체로 바꿨어요 (하단 탭 대신 업무 일정 캘린더)' : ' → 일반 업체로 바꿨어요')); }
+            catch (e) { fail(e, '업체 종류를 바꾸지 못했어요'); }
+          });
+        },
         toggleLease: function () {
           var on = !isLeaseCo(c.id);
           run(async function () {
