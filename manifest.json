@@ -2,7 +2,7 @@
  "id": "./",
  "name": "진양로지스틱스",
  "short_name": "진양",
- "description": "진양로지스틱스 기사 전용 앱",
+ "description": "진양로지스틱스 전용 앱",
  "lang": "ko",
  "start_url": "./?source=pwa",
  "scope": "./",
