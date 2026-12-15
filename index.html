@@ -2043,7 +2043,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v34 · 2026.12.14'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v35 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2895,7 +2895,7 @@ function build() {
     busy: s.busy, splash: s.splash, splashOut: s.splashOut, appVersion: APP_VERSION, appVerShort: APP_VERSION.split(' ')[0],
     isSuper: !!(s.adminMe && s.adminMe.is_super) && s.role === 'admin' && !s.mgrMode,
     aud: function (t, id) { return (s.adminMe && s.adminMe.is_super && s.role === 'admin' && !s.mgrMode && id) ? audText(t, id) : ''; },
-    adminLabel: s.adminMe ? s.adminMe.name + ' ' + (s.adminMe.is_super ? '총관리자' : '관리자') : '관리자',
+    adminLabel: s.adminMe ? s.adminMe.name + ' ' + (s.adminMe.is_super ? '운영총괄' : '관리자') : '관리자',
     selIdRaw: s.selId,
     sMyAcc: !isDriver && s.tab === 'settings' && s.adminView === 'myacc',
     sAdmins: !isDriver && s.tab === 'settings' && s.adminView === 'admins' && !!(s.adminMe && s.adminMe.is_super),
@@ -3019,7 +3019,7 @@ function build() {
     showMeBadge: isDriver && s.tab !== 'home',
     showCoBadge: s.tab === 'home',
     headerTitleStyle: { margin: 0, fontSize: s.tab === 'home' ? '18px' : '22px', fontWeight: 800, color: '#0D278D', whiteSpace: 'nowrap' }, coInitial: (scopeName || '?').charAt(0),
-    headerTitle: s.tab === 'home' ? (isDriver ? (meD ? meD.name + ' ' + (meD.rank || '기사') + '님' : '홈') : (s.adminMe ? s.adminMe.name + ' ' + (s.adminMe.is_super ? '총관리자' : '관리자') : '관리자')) : titles[s.tab], isAdminRole: !isDriver, isDriverRole: isDriver, tabs: tabs,
+    headerTitle: s.tab === 'home' ? (isDriver ? (meD ? meD.name + ' ' + (meD.rank || '기사') + '님' : '홈') : (s.adminMe ? s.adminMe.name + ' ' + (s.adminMe.is_super ? '운영총괄' : '관리자') : '관리자')) : titles[s.tab], isAdminRole: !isDriver, isDriverRole: isDriver, tabs: tabs,
     dHome: isDriver && s.tab === 'home', aHome: !isDriver && s.tab === 'home',
     lv: (function () { var id = (!isDriver && s.tab === 'settings' && s.adminView === 'detail' && s.selId) || (isDriver && s.tab === 'me' && s.meSub === 'info' && meD && meD.id); return id ? lvView(id) : null; })(),
     ctr: (function () {
