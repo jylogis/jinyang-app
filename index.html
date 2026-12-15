@@ -277,6 +277,7 @@ a{color:#1E4FD8;text-decoration:none}
         <span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
           <span style="font-size: 17px; font-weight: 800; color: #111827">{{ c.name }}</span>
           <span style="font-size: 13px; color: #4B5563">{{ c.camp }} · 기사 {{ c.total }}명</span>
+          <span v-if="c.lease" style="align-self: flex-start; font-size: 12px; font-weight: 800; color: #B91C1C; background: #FEF2F2; padding: 2px 8px; border-radius: 8px">넘버 임대 · 임대료 관리</span>
           <template v-if="c.hasPending"><span style="align-self: flex-start; font-size: 12px; font-weight: 700; color: #92400E; background: #FEF3C7; padding: 2px 8px; border-radius: 8px">승인 대기 {{ c.pending }}명</span></template>
         </span>
         <span style="font-size: 22px; color: #4B5563">›</span>
@@ -347,7 +348,7 @@ a{color:#1E4FD8;text-decoration:none}
           <template v-if="v.myRecv">
             <div style="background: #FFFFFF; border: 3px solid #DC2626; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-                <span style="font-size: 17px; font-weight: 800; color: #B91C1C">미수금 입금 안내</span>
+                <span style="font-size: 17px; font-weight: 800; color: #B91C1C">{{ v.leaseCo ? '넘버 임대료 입금 안내' : '미수금 입금 안내' }}</span>
                 <span v-if="v.myRecv.payDate" style="font-size: 13px; font-weight: 800; color: #FFFFFF; background: #DC2626; padding: 4px 10px; border-radius: 999px; white-space: nowrap">입금 {{ v.myRecv.payDate }}</span>
               </div>
               <span style="font-size: 30px; font-weight: 800; color: #111827">₩{{ v.myRecv.total }}</span>
@@ -394,7 +395,13 @@ a{color:#1E4FD8;text-decoration:none}
             <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800; color: #9A3412">신청할 수 있는 배차 {{ v.openCount }}건</span><span style="font-size: 12px; color: #9A3412">미배정 배차를 신청하면 담당자에게 알림이 가요</span></span>
             <span aria-hidden="true" style="font-size: 18px; color: #9A3412">›</span>
           </button>
-          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <template v-if="v.leaseDrvEmpty && !v.myRecv">
+            <div style="background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 17px; font-weight: 800; color: #0F172A">넘버 임대료</span>
+              <span style="font-size: 14px; color: #475569">지금 납부할 임대료가 없어요. 납부할 금액과 입금 날짜가 생기면 여기에 표시되고 알림으로 알려드려요.</span>
+            </div>
+          </template>
+          <div v-if="!v.leaseCo" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
             <button v-for="hd in v.homeDays" :key="hd.key" type="button" @click="hd.go" :style="hd.cardStyle">
               <span style="display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%">
                 <span style="display: flex; flex-direction: column; align-items: flex-start">
@@ -1317,7 +1324,11 @@ a{color:#1E4FD8;text-decoration:none}
             <span style="font-size: 12px; font-weight: 700; color: #475569">관리 권한자</span>
             <span v-if="c.managers.length" style="display: flex; flex-wrap: wrap; gap: 6px"><span v-for="m in c.managers" :key="m" class="jy-pill" style="background: linear-gradient(135deg,#E0E7FF,#C7D2FE); color: #1E3A8A; padding-left: 10px">{{ m }}</span></span>
             <span v-else style="font-size: 13px; color: #94A3B8">지정된 사람이 없어요 (관리자만 관리)</span>
-            <button type="button" @click="c.toggleEdit" style="align-self: flex-start; min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">{{ c.editing ? '취소' : '이름 수정' }}</button>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button type="button" @click="c.toggleEdit" style="min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">{{ c.editing ? '취소' : '이름 수정' }}</button>
+            <button type="button" @click="c.toggleLease" :aria-pressed="c.lease ? 'true' : 'false'" :style="{ minHeight: '36px', padding: '0 12px', borderRadius: '10px', border: c.lease ? '2px solid #B91C1C' : '1px solid #D1D5DB', background: c.lease ? '#FEF2F2' : '#FFFFFF', color: c.lease ? '#B91C1C' : '#374151', fontFamily: 'inherit', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }">{{ c.lease ? '✓ 넘버 임대 업체' : '넘버 임대 업체로 바꾸기' }}</button>
+            </div>
+            <span v-if="c.lease" style="font-size: 12px; color: #64748B">넘버 임대 업체: 배차·급여·팀즈를 숨기고 공지·미수금(임대료)만 써요</span>
           </div>
           <button type="button" @click="v.goPick" style="min-height: 48px; border-radius: 14px; border: 1px dashed #9CA3AF; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; cursor: pointer">+ 업체 추가는 「업체 변경」 화면에서</button>
         </div>
@@ -2094,7 +2105,7 @@ var S = Vue.reactive({
   step: 1, err: '', form: emptyForm(),
   companies: [], company: null,
   drivers: [], rrn: {}, docs: {}, urls: {}, notices: [], myReads: {}, nstats: {}, teams: [], payslips: [], reduces: [], leases: [],
-  recv: [], recvAlerts: [], recvForm: null, recvErr: '', recvSend: null, recvDel: null, recvShowDone: false,
+  coSet: {}, recv: [], recvAlerts: [], recvForm: null, recvErr: '', recvSend: null, recvDel: null, recvShowDone: false,
   adminView: 'menu', selId: null, search: '', showRrn: false, editMe: false, pushOn: true,
   reduceOpen: false, leaseOpen: false, leaseErr: '', leaseForm: { driverId: null, amount: '', due: iso(eom()), memo: '' },
   noticeOpen: false, noticeErr: '', noticeForm: { id: null, title: '', body: '', must: false, starts: iso(today0()), ends: '' },
@@ -2162,7 +2173,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v36 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v37 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2204,11 +2215,18 @@ async function loadAll() {
   var ts = {}; (await q(sb.from('tab_settings').select('*'))).forEach(function (r) { ts[r.tab] = r; }); S.tabSet = ts;
   S.managers = await q(sb.from('managers').select('*'));
   S.myMgr = S.managers.find(function (m) { return m.driver_id === S.uid; }) || null;
+  await loadCoSet();
   await loadDispatches();
   await loadRecv();
   await refreshUrls();
   await refreshStats();
 }
+// 업체 종류(넘버 임대 전용 업체 등) — 따로 불러와서 실패해도 앱은 일반 업체처럼 동작
+async function loadCoSet() {
+  try { var m = {}; (await q(sb.from('company_settings').select('*'))).forEach(function (r) { m[r.company_id] = r; }); S.coSet = m; }
+  catch (e) { console.error('업체 설정 불러오기 실패', e); S.coSet = {}; }
+}
+function isLeaseCo(id) { return !!(id && S.coSet[id] && S.coSet[id].lease_only); }
 // 미수금 — 따로 불러와서 문제가 생겨도 앱의 다른 기능은 그대로 동작
 async function loadRecv() {
   try {
@@ -2218,7 +2236,7 @@ async function loadRecv() {
   } catch (e) { console.error('미수금 불러오기 실패', e); S.recv = []; S.recvAlerts = []; }
 }
 function recvMd(v) { if (!v) return ''; var p = String(v).slice(0, 10).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + '/' + (+p[2]) + '(' + '일월화수목금토'.charAt(d.getDay()) + ')'; }
-var RECV_ITEMS = ['지입료', '임대료', '보험료', '사고처리', '기타'];
+var RECV_ITEMS = ['임대료', '지입료', '보험료', '사고처리', '기타'];
 async function loadRouteFees() {
   var rf = {};
   if (S.role === 'admin' && !S.mgrMode) (await q(sb.from('route_fees').select('route_id,fee'))).forEach(function (r) { rf[r.route_id] = r.fee; });
@@ -2830,9 +2848,10 @@ function build() {
     var t = s.tabSet[tab]; if (!t) return tab !== 'teams';
     return !!t.enabled && !!(t.perms && t.perms[myRank] && t.perms[myRank][kind]);
   }
+  var leaseCo = isDriver ? !!(meD && isLeaseCo(meD.company_id)) : isLeaseCo(s.company);
   var tabDefs = isDriver
-    ? [['home', '홈'], ['notice', '공지'], ['dispatch', '배차'], ['teams', '팀즈'], ['me', '내 정보']].filter(function (t) { return t[0] === 'home' || t[0] === 'me' || tabCan(t[0], 'view'); })
-    : [['home', '홈'], ['notice', '공지'], ['dispatch', '배차'], ['pay', '급여'], ['unpaid', '미수금'], ['teams', '팀즈'], ['settings', '설정']].filter(function (t) { return t[0] !== 'unpaid' || !s.mgrMode; });
+    ? [['home', '홈'], ['notice', '공지'], ['dispatch', '배차'], ['teams', '팀즈'], ['me', '내 정보']].filter(function (t) { return t[0] === 'home' || t[0] === 'me' || (tabCan(t[0], 'view') && !(leaseCo && (t[0] === 'dispatch' || t[0] === 'teams'))); })
+    : [['home', '홈'], ['notice', '공지'], ['dispatch', '배차'], ['pay', '급여'], ['unpaid', '미수금'], ['teams', '팀즈'], ['settings', '설정']].filter(function (t) { if (t[0] === 'unpaid') return leaseCo && !s.mgrMode; if (t[0] === 'dispatch' || t[0] === 'pay' || t[0] === 'teams') return !leaseCo; return true; });
   var tabs = tabDefs.map(function (t) {
     var on = s.tab === t[0];
     return { label: t[1], d: ICONS[t[0]],
@@ -3123,7 +3142,7 @@ function build() {
       var p = ds.filter(function (d) { return d.status === '승인 대기'; }).length;
       var editing = s.coEdit === c.id;
       return { id: c.id, name: c.name, initial: c.name.charAt(0), camp: (c.camp && c.camp !== '[캠프명]') ? c.camp : c.name, total: ds.length, pending: p, hasPending: p > 0,
-        canEdit: !isDriver && !s.mgrMode, editing: editing, editName: s.coEditName,
+        canEdit: !isDriver && !s.mgrMode, editing: editing, editName: s.coEditName, lease: isLeaseCo(c.id),
         toggleEdit: function () { if (editing) S.coEdit = null; else { S.coEdit = c.id; S.coEditName = c.name; } },
         onName: function (e) { S.coEditName = e.target.value; },
         saveName: function () {
@@ -3195,7 +3214,7 @@ function build() {
     reduceRows: reduceRows, noReduce: reduceRows.length === 0,
     anyStats: !!(stats.total || stats.pending || stats.missing || stats.reduce),
     adminAllClear: reduceRows.length === 0 && pendingRows.length === 0,
-    myPay: myPay, homeNormal: !myLease, homeLease: !!myLease, lease: leaseView(myLease),
+    myPay: myPay, homeNormal: !myLease && !leaseCo, homeLease: !!myLease && !leaseCo, leaseCo: leaseCo, leaseDrvEmpty: isDriver && leaseCo, lease: leaseView(myLease),
     latestMsg: teamsMsgs[0] || null,
 
     // 공지
@@ -3427,6 +3446,14 @@ function build() {
       return { id: c.id, name: c.name, total: s.drivers.filter(function (d) { return d.company_id === c.id; }).length,
         managers: s.managers.filter(function (m) { return m.scope === 'companies' && (m.company_ids || []).indexOf(c.id) >= 0; }).map(function (m) { return driverShort(m.driver_id); }),
         editing: editing, editName: s.coEditName,
+        lease: isLeaseCo(c.id),
+        toggleLease: function () {
+          var on = !isLeaseCo(c.id);
+          run(async function () {
+            try { await q(sb.from('company_settings').upsert({ company_id: c.id, lease_only: on, updated_at: new Date().toISOString() }, { onConflict: 'company_id' })); await loadCoSet(); flash(c.name + (on ? ' → 넘버 임대 업체로 바꿨어요 (배차·급여·팀즈 숨김, 미수금 탭 표시)' : ' → 일반 업체로 바꿨어요')); }
+            catch (e) { fail(e, '업체 종류를 바꾸지 못했어요'); }
+          });
+        },
         toggleEdit: function () { if (editing) S.coEdit = null; else { S.coEdit = c.id; S.coEditName = c.name; } },
         onName: function (e) { S.coEditName = e.target.value; },
         saveName: function () {
@@ -3506,7 +3533,7 @@ function build() {
     }),
     meMenu: isDriver && s.tab === 'me' && s.meSub === 'menu' ? [
       ['pay', '정산', '정산서 · 넘버 임대료', EMO.money], ['info', '내 정보', '기본 정보 · 면허·차량 · 서류 · 계약서 · 감차', EMO.card], ['manage', '관리 모드', '맡은 업체의 기사·배차·공지 관리', EMO.shield]
-    ].filter(function (x) { return (x[0] !== 'pay' || tabCan('pay', 'view')) && (x[0] !== 'manage' || !!s.myMgr); }).map(function (x, i) {
+    ].filter(function (x) { return (x[0] !== 'pay' || (tabCan('pay', 'view') && !leaseCo)) && (x[0] !== 'manage' || !!s.myMgr); }).map(function (x, i) {
       return { key: x[0], label: x[1], desc: x[2], emo: x[3], go: function () { if (x[0] === 'manage') { toManageMode(); return; } S.meSub = x[0]; S.editMe = false; S.showRrn = false; },
         rowStyle: { width: '100%', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '68px', border: 'none', borderTop: i === 0 ? 'none' : '1px solid #EEF2F7', background: 'transparent', fontFamily: 'inherit', cursor: 'pointer', padding: '0' } };
     }) : null,
@@ -3535,7 +3562,7 @@ function build() {
         } };
     }),
     dispRows: dispRows,
-    openCount: openList.length,
+    openCount: leaseCo ? 0 : openList.length,
     goOpen: function () { var f = openList.slice().sort(function (a, b) { return a.work_date.localeCompare(b.work_date); })[0]; S.tab = 'dispatch'; S.dispDate = f ? f.work_date : iso(today0()); S.dispSel = f ? f.id : null; run(loadDispatches); },
     dispDateText: fmtDate(parseD(s.dispDate)), isToday: s.dispDate === iso(today0()),
     showFee: !isDriver && !s.mgrMode,
@@ -3867,7 +3894,7 @@ function build() {
         },
         // 미수금 추가
         form: f, err: s.recvErr, items: RECV_ITEMS, drvOpts: drvOpts,
-        openForm: function () { S.recvForm = { driverId: '', item: '지입료', amount: '', due: iso(addDays(today0(), 7)), memo: '' }; S.recvErr = ''; },
+        openForm: function () { S.recvForm = { driverId: '', item: '임대료', amount: '', due: iso(addDays(today0(), 7)), memo: '' }; S.recvErr = ''; },
         closeForm: function () { S.recvForm = null; S.recvErr = ''; },
         onF: function (k) { return function (e) { var o = {}; o[k] = e.target.value; S.recvForm = Object.assign({}, S.recvForm, o); }; },
         pickItem: function (it) { S.recvForm = Object.assign({}, S.recvForm, { item: it }); },
