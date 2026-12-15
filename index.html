@@ -1661,7 +1661,7 @@ html .jy-root .jy-nav button span{background:none !important}
       
       <template v-if="v.sDetail">
         <div style="display: flex; flex-direction: column; gap: 12px">
-          <button type="button" @click="v.goDriverList" style="align-self: flex-start; min-height: 40px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 14px; color: #374151; cursor: pointer">‹ {{ v.company }} 기사 목록</button>
+          <button type="button" @click="v.goDriverList" style="align-self: flex-start; min-height: 40px; border: none; background: transparent; padding: 0; font-family: inherit; font-size: 14px; color: #374151; cursor: pointer">‹ {{ v.company }} {{ v.memberWord }} 목록</button>
           <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 12px">
             <span style="width: 52px; height: 52px; border-radius: 26px; background: #E0E7FF; color: #1E3A8A; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ v.sel.initial }}</span>
             <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
@@ -2434,7 +2434,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v46 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v47 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
