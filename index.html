@@ -900,6 +900,75 @@ html .jy-root .jy-nav button span{background:none !important}
         </div>
       </template>
 
+      <template v-if="v.tApDrv && v.ap">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 16px; font-weight: 800; color: #111827">넘버 임대료 자동이체 신청</span>
+            <span style="font-size: 13px; color: #6B7280; line-height: 1.6">임대료를 매달 자동으로 낼 계좌를 적어서 보내 주세요. 관리자가 확인한 뒤 등록해 드려요.</span>
+          </div>
+          <template v-if="v.ap.last">
+            <div style="background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 14px; font-weight: 800; color: #111827">최근 신청 · {{ v.ap.last.date }}</span><span :style="v.ap.last.stStyle">{{ v.ap.last.status }}</span></div>
+              <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #6B7280">은행</span><span style="font-weight: 700">{{ v.ap.last.bank }}</span></div>
+              <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #6B7280">예금주</span><span style="font-weight: 700">{{ v.ap.last.holder }}</span></div>
+              <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #6B7280">계좌번호</span><span style="font-weight: 700; font-variant-numeric: tabular-nums">{{ v.ap.last.acc }}</span></div>
+              <span v-if="v.ap.last.memo" style="font-size: 13px; color: #374151; background: #F6F7F9; border-radius: 10px; padding: 8px 10px">관리자 메모 · {{ v.ap.last.memo }}</span>
+              <button v-if="!v.ap.form" type="button" @click="v.ap.open" style="min-height: 46px; border-radius: 14px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">계좌 바꿔서 다시 신청</button>
+            </div>
+          </template>
+          <template v-if="v.ap.showForm">
+            <div style="background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #374151">은행명
+                <select :value="v.ap.cur.bank" @change="v.ap.onF('bank')($event)" aria-label="은행명" style="min-height: 50px; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px"><option value="">은행 고르기</option><option v-for="b in v.ap.banks" :key="b" :value="b">{{ b }}</option><option value="기타">기타 (직접 입력)</option></select></label>
+              <input v-if="v.ap.cur.bank === '기타'" :value="v.ap.cur.bankEtc" @input="v.ap.onF('bankEtc')($event)" aria-label="은행명 직접 입력" placeholder="은행명 직접 입력" style="min-height: 50px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #374151">예금주
+                <input :value="v.ap.cur.holder" @input="v.ap.onF('holder')($event)" aria-label="예금주" placeholder="통장에 적힌 이름" autocomplete="off" style="min-height: 50px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #374151">계좌번호
+                <input :value="v.ap.cur.acc" @input="v.ap.onF('acc')($event)" aria-label="계좌번호" inputmode="numeric" placeholder="숫자만 입력 (- 없이)" autocomplete="off" style="min-height: 50px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px; font-variant-numeric: tabular-nums"></label>
+              <span v-if="v.ap.err" style="font-size: 13px; font-weight: 700; color: #B91C1C">{{ v.ap.err }}</span>
+              <span style="font-size: 12px; color: #6B7280; line-height: 1.6">보낸 계좌번호는 본인과 관리자만 볼 수 있어요.</span>
+              <div style="display: flex; gap: 8px">
+                <button v-if="v.ap.form && v.ap.last" type="button" @click="v.ap.close" style="min-height: 52px; padding: 0 18px; border-radius: 14px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; cursor: pointer">취소</button>
+                <button type="button" @click="v.ap.send" style="flex: 1; min-height: 52px; border: none; border-radius: 14px; background: #1B2A6B; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer">전송하기</button>
+              </div>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      <template v-if="v.tApAdm">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 18px; padding: 16px; display: flex; align-items: center; justify-content: space-between">
+            <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800; color: #111827">새 자동이체 신청</span><span style="font-size: 12px; color: #6B7280">{{ v.scopeName }} · 기사님이 보낸 계좌를 확인해 주세요</span></span>
+            <span style="font-size: 24px; font-weight: 800; color: #1B2A6B">{{ v.apa.newCount }}건</span>
+          </div>
+          <div v-if="!v.apa.has" style="background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 18px; padding: 24px; text-align: center; font-size: 14px; color: #6B7280">확인할 신청이 없어요</div>
+          <div v-for="r in v.apa.list" :key="r.id" style="background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 17px; font-weight: 800">{{ r.name }}</span><span :style="r.stStyle">새 신청</span><span style="margin-left: auto; font-size: 12px; color: #6B7280">{{ r.date }}</span></div>
+            <div style="display: grid; grid-template-columns: 64px 1fr; gap: 6px 10px; font-size: 14px; background: #F6F7F9; border-radius: 12px; padding: 12px">
+              <span style="color: #6B7280">은행</span><span style="font-weight: 700">{{ r.bank }}</span>
+              <span style="color: #6B7280">예금주</span><span style="font-weight: 700">{{ r.holder }}</span>
+              <span style="color: #6B7280">계좌번호</span><span style="font-weight: 800; font-variant-numeric: tabular-nums; word-break: break-all">{{ r.acc }}</span>
+            </div>
+            <div style="display: flex; gap: 6px">
+              <button type="button" @click="r.set('확인 완료')()" style="flex: 1; min-height: 44px; border: none; border-radius: 12px; background: #16A34A; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">확인 완료</button>
+              <button type="button" @click="r.copy" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">계좌 복사</button>
+              <button type="button" @click="r.set('반려')()" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #FECACA; background: #FFFFFF; color: #B91C1C; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">반려</button>
+            </div>
+          </div>
+          <button type="button" @click="v.apa.toggleDone" style="min-height: 44px; border: none; background: transparent; color: #6B7280; font-family: inherit; font-size: 14px; text-decoration: underline; cursor: pointer">{{ v.apa.showDone ? '처리한 내역 닫기' : '처리한 내역 보기' }}</button>
+          <template v-if="v.apa.showDone">
+            <div style="background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 18px; padding: 4px 16px">
+              <div v-if="!v.apa.done.length" style="padding: 14px 0; font-size: 14px; color: #6B7280; text-align: center">처리한 내역이 없어요</div>
+              <div v-for="(r, i) in v.apa.done" :key="r.id" :style="{ display: 'flex', alignItems: 'center', gap: '8px', minHeight: '52px', borderTop: i === 0 ? 'none' : '1px solid #F1F5F9', fontSize: '13px' }">
+                <span style="font-weight: 800; font-size: 14px">{{ r.name }}</span><span style="color: #6B7280">{{ r.bank }} {{ r.acc }}</span>
+                <span style="margin-left: auto" :style="r.stStyle">{{ r.status }}</span>
+              </div>
+            </div>
+          </template>
+        </div>
+      </template>
+
       <template v-if="v.tTeams">
         <div style="display: flex; flex-direction: column; gap: 12px">
           <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
@@ -1882,6 +1951,7 @@ var ICONS = {
   me: 'M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8M4 21c0-4 4-6 8-6s8 2 8 6',
   dispatch: 'M2 6h12v10H2zM14 9h4l4 4v3h-8M6 19a2 2 0 1 0 0-.01M18 19a2 2 0 1 0 0-.01',
   unpaid: 'M4 4h16v16l-3-2-3 2-2-2-2 2-3-2-3 2zM8 9h8M8 13h5',
+  autopay: 'M3 6h18v12H3zM3 10h18M7 15h4M15 15l2 2 3-4',
   truck: 'M2 6h12v10H2zM14 9h4l4 4v3h-8M6 19a2 2 0 1 0 0-.01M18 19a2 2 0 1 0 0-.01',
   settings: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'
 };
@@ -2149,7 +2219,7 @@ var S = Vue.reactive({
   step: 1, err: '', form: emptyForm(),
   companies: [], company: null,
   drivers: [], rrn: {}, docs: {}, urls: {}, notices: [], myReads: {}, nstats: {}, teams: [], payslips: [], reduces: [], leases: [],
-  coSet: {}, recv: [], recvAlerts: [], recvForm: null, recvErr: '', recvSend: null, recvDel: null, recvShowDone: false,
+  coSet: {}, apReqs: [], apForm: null, apErr: '', apShowDone: false, recv: [], recvAlerts: [], recvForm: null, recvErr: '', recvSend: null, recvDel: null, recvShowDone: false,
   adminView: 'menu', selId: null, search: '', showRrn: false, editMe: false, pushOn: true,
   reduceOpen: false, leaseOpen: false, leaseErr: '', leaseForm: { driverId: null, amount: '', due: iso(eom()), memo: '' },
   noticeOpen: false, noticeErr: '', noticeForm: { id: null, title: '', body: '', must: false, starts: iso(today0()), ends: '' },
@@ -2217,7 +2287,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v39 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v40 · 2026.12.15'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2262,6 +2332,7 @@ async function loadAll() {
   await loadCoSet();
   await loadDispatches();
   await loadRecv();
+  await loadAutopay();
   await refreshUrls();
   await refreshStats();
 }
@@ -2271,6 +2342,15 @@ async function loadCoSet() {
   catch (e) { console.error('업체 설정 불러오기 실패', e); S.coSet = {}; }
 }
 var lpTimer = null, lpFired = false;
+// 자동이체 신청 — 따로 불러와서 실패해도 다른 기능은 그대로
+async function loadAutopay() {
+  try {
+    if (S.role === 'admin' && S.mgrMode) { S.apReqs = []; return; }
+    S.apReqs = await q(sb.from('autopay_requests').select('*').order('created_at', { ascending: false }).limit(200));
+  } catch (e) { console.error('자동이체 신청 불러오기 실패', e); S.apReqs = []; }
+}
+var AP_BANKS = ['국민', '신한', '우리', '하나', '농협', '기업', '카카오뱅크', '토스뱅크', '케이뱅크', '새마을금고', '우체국', '신협', 'SC제일', '부산', '대구', '경남', '광주', '전북', '수협', '씨티'];
+function apMask(no) { var d = String(no || '').replace(/[^0-9]/g, ''); return d.length > 4 ? '•••• ' + d.slice(-4) : d; }
 function isLeaseCo(id) { return !!(id && S.coSet[id] && S.coSet[id].lease_only); }
 // 미수금 — 따로 불러와서 문제가 생겨도 앱의 다른 기능은 그대로 동작
 async function loadRecv() {
@@ -2895,8 +2975,8 @@ function build() {
   }
   var leaseCo = isDriver ? !!(meD && isLeaseCo(meD.company_id)) : isLeaseCo(s.company);
   var tabDefs = isDriver
-    ? [['home', '홈'], ['notice', '공지'], ['dispatch', '배차'], ['teams', '팀즈'], ['me', '내 정보']].filter(function (t) { return t[0] === 'home' || t[0] === 'me' || (tabCan(t[0], 'view') && !(leaseCo && (t[0] === 'dispatch' || t[0] === 'teams'))); })
-    : [['home', '홈'], ['notice', '공지'], ['dispatch', '배차'], ['pay', '급여'], ['unpaid', '미수금'], ['teams', '팀즈'], ['settings', '설정']].filter(function (t) { if (t[0] === 'unpaid') return leaseCo && !s.mgrMode; if (t[0] === 'dispatch' || t[0] === 'pay' || t[0] === 'teams') return !leaseCo; return true; });
+    ? [['home', '홈'], ['notice', '공지'], ['autopay', '자동이체'], ['dispatch', '배차'], ['teams', '팀즈'], ['me', '내 정보']].filter(function (t) { if (t[0] === 'autopay') return leaseCo; return t[0] === 'home' || t[0] === 'me' || (tabCan(t[0], 'view') && !(leaseCo && (t[0] === 'dispatch' || t[0] === 'teams'))); })
+    : [['home', '홈'], ['notice', '공지'], ['dispatch', '배차'], ['pay', '급여'], ['unpaid', '미수금'], ['autopay', '자동이체'], ['teams', '팀즈'], ['settings', '설정']].filter(function (t) { if (t[0] === 'unpaid' || t[0] === 'autopay') return leaseCo && !s.mgrMode; if (t[0] === 'dispatch' || t[0] === 'pay' || t[0] === 'teams') return !leaseCo; return true; });
   var tabs = tabDefs.map(function (t) {
     var on = s.tab === t[0];
     return { label: t[1], d: ICONS[t[0]],
@@ -2907,7 +2987,7 @@ function build() {
       emoStyle: { width: on ? '24px' : '22px', height: on ? '24px' : '22px', objectFit: 'contain', filter: on ? 'drop-shadow(0 2px 3px rgba(0,0,0,.35))' : 'grayscale(.85) opacity(.55)' },
       go: function () { S.tab = t[0]; if (t[0] === 'pay' && S.role === 'admin' && !S.mgrMode) { S.settle = null; S.dedForm = null; S.bulkDed = null; run(loadSettleInfo); } if (t[0] === 'settings') S.adminView = 'menu'; if (t[0] === 'me') S.meSub = 'menu'; if (t[0] === 'dispatch') S.dispSel = null; if (t[0] === 'notice') { S.noticeSel = null; S.noticeStatusOpen = false; S.noticeDelAsk = false; } S.armKey = null; S.editMe = false; S.showRrn = false; S.delAsk = null; } };
   });
-  var titles = { home: '홈', dispatch: '배차', notice: '공지사항', pay: '급여내역', unpaid: '미수금', teams: '팀즈 감지', me: '내 정보', settings: '설정' };
+  var titles = { home: '홈', dispatch: '배차', notice: '공지사항', pay: '급여내역', unpaid: '미수금', autopay: '자동이체 신청', teams: '팀즈 감지', me: '내 정보', settings: '설정' };
 
   // 공지
   var scopeNotices; scopeNotices = s.notices.filter(function (n) { return n.company_id === scopeId; });
@@ -3889,6 +3969,52 @@ function build() {
         } };
     }),
 
+    // 자동이체 신청 — 기사(넘버 임대 업체)
+    tApDrv: isDriver && s.tab === 'autopay',
+    ap: (function () {
+      if (!isDriver || s.tab !== 'autopay') return null;
+      var mine = s.apReqs.filter(function (r) { return r.driver_id === s.uid; });
+      var last = mine[0] || null, f = s.apForm;
+      var stStyle = function (st) { return { fontSize: '12px', fontWeight: 800, padding: '3px 9px', borderRadius: '8px', background: st === '확인 완료' ? '#DCFCE7' : (st === '반려' ? '#FEE2E2' : '#FFF4D6'), color: st === '확인 완료' ? '#166534' : (st === '반려' ? '#B91C1C' : '#8A5A00') }; };
+      return {
+        last: last ? { bank: last.bank, holder: last.holder, acc: apMask(last.account_no), status: last.status === '신청' ? '관리자 확인 중' : last.status, stStyle: stStyle(last.status), date: dotD(last.created_at), memo: last.admin_memo } : null,
+        form: f, err: s.apErr, banks: AP_BANKS, showForm: !!f || !last,
+        open: function () { S.apForm = { bank: '', bankEtc: '', holder: meD ? meD.name : '', acc: '' }; S.apErr = ''; },
+        close: function () { S.apForm = null; S.apErr = ''; },
+        onF: function (k) { return function (e) { var o = {}; o[k] = e.target.value; S.apForm = Object.assign({}, S.apForm || { bank: '', bankEtc: '', holder: meD ? meD.name : '', acc: '' }, o); S.apErr = ''; }; },
+        cur: f || { bank: '', bankEtc: '', holder: meD ? meD.name : '', acc: '' },
+        send: function () {
+          var x = S.apForm || { bank: '', bankEtc: '', holder: meD ? meD.name : '', acc: '' };
+          var bank = x.bank === '기타' ? String(x.bankEtc || '').trim() : x.bank;
+          var digits = String(x.acc || '').replace(/[^0-9]/g, '');
+          if (!bank) { S.apErr = '은행을 골라 주세요'; return; }
+          if (!String(x.holder || '').trim()) { S.apErr = '예금주를 입력해 주세요'; return; }
+          if (digits.length < 6 || digits.length > 20) { S.apErr = '계좌번호를 숫자로 정확히 입력해 주세요'; return; }
+          run(async function () {
+            try { await q(sb.from('autopay_requests').insert({ company_id: meD.company_id, driver_id: s.uid, bank: bank, holder: String(x.holder).trim(), account_no: String(x.acc).trim(), status: '신청' })); S.apForm = null; await loadAutopay(); flash('자동이체 신청을 보냈어요. 관리자가 확인하면 알려드려요'); }
+            catch (e) { fail(e, '신청을 보내지 못했어요. 잠시 후 다시 시도해 주세요'); }
+          });
+        } };
+    })(),
+    // 자동이체 신청 — 관리자 확인 (관리자 계정만)
+    tApAdm: !isDriver && !s.mgrMode && s.tab === 'autopay',
+    apa: (function () {
+      if (isDriver || s.mgrMode || s.tab !== 'autopay') return { list: [] };
+      var rows = s.apReqs.filter(function (r) { return r.company_id === scopeId; });
+      function nameOf(id) { var d = s.drivers.find(function (x) { return x.id === id; }); return d ? d.name : '(삭제된 기사)'; }
+      function rowV(r) {
+        var st = r.status;
+        return { id: r.id, name: nameOf(r.driver_id), bank: r.bank, holder: r.holder, acc: r.account_no, date: dotD(r.created_at), status: st, isNew: st === '신청',
+          checkedText: r.checked_at ? dotD(r.checked_at) + ' ' + st : '',
+          stStyle: { fontSize: '12px', fontWeight: 800, padding: '3px 9px', borderRadius: '8px', whiteSpace: 'nowrap', background: st === '확인 완료' ? '#DCFCE7' : (st === '반려' ? '#FEE2E2' : '#FFF4D6'), color: st === '확인 완료' ? '#166534' : (st === '반려' ? '#B91C1C' : '#8A5A00') },
+          set: function (to) { return function () { run(async function () { try { await q(sb.from('autopay_requests').update({ status: to, checked_at: new Date().toISOString(), checked_by: s.uid }).eq('id', r.id)); await loadAutopay(); flash(nameOf(r.driver_id) + ' 자동이체 신청을 ' + to + ' 처리했어요'); } catch (e) { fail(e); } }); }; },
+          copy: function () { try { navigator.clipboard.writeText(String(r.account_no)); flash('계좌번호를 복사했어요'); } catch (e) { flash(String(r.account_no)); } } };
+      }
+      var pend = rows.filter(function (r) { return r.status === '신청'; });
+      return { list: pend.map(rowV), newCount: pend.length, has: pend.length > 0,
+        showDone: s.apShowDone, toggleDone: function () { S.apShowDone = !S.apShowDone; },
+        done: rows.filter(function (r) { return r.status !== '신청'; }).slice(0, 50).map(rowV) };
+    })(),
     // 미수금 (관리자 계정만)
     tUnpaid: !isDriver && !s.mgrMode && s.tab === 'unpaid',
     rc: (function () {
