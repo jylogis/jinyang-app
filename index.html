@@ -663,6 +663,15 @@ html .jy-root .jy-nav button span{background:none !important}
                 <div v-if="d.listDriverNote" style="font-size: 12px; color: #92400E; background: #FFFBEB; border-radius: 10px; padding: 6px 10px">{{ d.listDriverNote }}</div>
                 <div v-if="d.isList" style="display: flex; flex-direction: column; gap: 8px">
                   <span style="font-size: 12px; font-weight: 700; color: #475569">{{ d.shipText }}<template v-if="d.loadNote"> · {{ d.loadNote }}</template></span>
+                  <div v-if="d.assigned && d.runSteps.length" class="jy-runbox" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; border: 1px solid #E2E8F0; background: #F8FAFC">
+                    <span style="font-size: 12px; font-weight: 800; color: #475569">상차 · 매장 {{ d.stops.length }}곳 한 번에 기록</span>
+                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+                      <div v-for="x in d.runSteps" :key="x.key" style="display: flex; flex-direction: column; gap: 2px">
+                        <button type="button" @click="x.stamp" :disabled="!x.canTap" :aria-label="'전체 매장 ' + x.label" :style="x.style"><span style="font-size: 13px; font-weight: 800">{{ x.btnText }}</span><span v-if="x.has" style="font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums">{{ x.text }}</span><span v-if="x.part" style="font-size: 11px; font-weight: 700; color: #C2410C">{{ x.part }}</span></button>
+                        <button v-if="x.has && v.canClear" type="button" @click="x.clear" style="min-height: 26px; border: none; background: transparent; font-family: inherit; font-size: 11px; color: #64748B; text-decoration: underline; cursor: pointer">기록 취소</button>
+                      </div>
+                    </div>
+                  </div>
                   <span style="font-size: 12px; font-weight: 800; color: #475569">매장별 배송 ({{ d.stops.length }}곳 · 합산 {{ d.cbmText }} CBM)</span>
                   <div v-for="st in d.stops" :key="st.id" :style="st.boxStyle">
                     <div style="display: flex; align-items: flex-start; gap: 8px">
@@ -673,7 +682,7 @@ html .jy-root .jy-nav button span{background:none !important}
                       </span>
                       <span style="flex: none; text-align: right; line-height: 1.1"><span style="display: block; font-size: 16px; font-weight: 800; color: #0D278D; font-variant-numeric: tabular-nums">{{ st.cbm }}</span><span style="font-size: 10px; font-weight: 800; color: #64748B">CBM</span></span>
                     </div>
-                    <div v-if="d.assigned" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+                    <div v-if="d.assigned" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px">
                       <div v-for="x in st.steps" :key="x.key" style="display: flex; flex-direction: column; gap: 2px">
                         <button type="button" @click="x.stamp" :disabled="!x.canTap" :aria-label="st.store + ' ' + x.label" :style="x.style"><span style="font-size: 13px; font-weight: 800">{{ x.btnText }}</span><span v-if="x.has" style="font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums">{{ x.text }}</span></button>
                         <button v-if="x.has && v.canClear" type="button" @click="x.clear" style="min-height: 26px; border: none; background: transparent; font-family: inherit; font-size: 11px; color: #64748B; text-decoration: underline; cursor: pointer">기록 취소</button>
@@ -2454,7 +2463,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v55 · 2026.12.16'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v56 · 2026.12.16'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2772,6 +2781,27 @@ async function saveYongcha() {
       flash('리스트 ' + pick.length + '개 반영 · 새 배차 ' + nNew + '건' + (nUpd ? ' · 바뀐 배차 ' + nUpd + '건' : '') + (nDel ? ' · 빠진 배차 ' + nDel + '건' : '') + (nAuto ? ' (기사 ' + nAuto + '건 자동 배정)' : ''));
     } catch (e) { S.yimp.progress = ''; S.yimp.err = '저장하지 못했어요: ' + (e.message || ''); console.error(e); }
   });
+}
+// 입차·상차완료는 상차지에서 한 번 — 그 배차의 모든 매장에 같은 시간으로 한꺼번에 기록/취소
+async function setRunTime(d, field, val) {
+  await run(async function () {
+    try {
+      var p = {}; p[field] = val;
+      var mine = S.stops.filter(function (x) { return x.dispatch_id === d.id; });
+      var ids = mine.filter(function (x) { return val ? !x[field] : !!x[field]; }).map(function (x) { return x.id; });
+      if (ids.length) await q(sb.from('dispatch_stops').update(p).in('id', ids));
+      var list = mine.map(function (x) { return ids.indexOf(x.id) >= 0 ? Object.assign({}, x, p) : x; });
+      await syncDispTimes(d, list);
+      await loadDispatches(); flash(val ? ({ arrive_at: '입차', pickup_at: '상차완료' })[field] + ' 기록했어요 (매장 ' + mine.length + '곳)' : '기록을 취소했어요');
+    } catch (e) { fail(e, '기록하지 못했어요'); }
+  });
+}
+async function syncDispTimes(d, list) {
+  var first = function (f) { var t = list.map(function (x) { return x[f]; }).filter(Boolean).sort(); return t[0] || null; };
+  var allDone = list.length && list.every(function (x) { return x.done_at; });
+  var dp = { arrive_at: first('arrive_at'), pickup_at: first('pickup_at'), done_at: allDone ? list.map(function (x) { return x.done_at; }).sort().pop() : null };
+  var ch = {}; ['arrive_at', 'pickup_at', 'done_at'].forEach(function (f) { if ((d[f] || null) !== dp[f]) ch[f] = dp[f]; });
+  if (Object.keys(ch).length) { try { await q(sb.from('dispatches').update(ch).eq('id', d.id)); } catch (e2) { console.error(e2); } }
 }
 async function setStopTime(d, st, field, val) {
   await run(async function () {
@@ -3316,12 +3346,29 @@ function build() {
       shipText: d.list_id ? ('배송 ' + mmddLabel(d.ship_date || d.work_date) + ' · ' + d.work_date.slice(5).replace('-', '') + ' 리스트') : '',
       listDriverNote: d.list_id && d.list_driver && d.list_driver !== driverShort(d.driver_id) ? '리스트 기사명: ' + d.list_driver : '',
       storeLine: (function () { var st = s.stops.filter(function (x) { return x.dispatch_id === d.id; }); return st.map(function (x) { return x.store; }).join(' → '); })(),
+      runSteps: (function () {
+        var st = s.stops.filter(function (x) { return x.dispatch_id === d.id; });
+        if (!st.length) return [];
+        return STEPS.filter(function (x) { return x[0] !== 'done_at'; }).map(function (x) {
+          var got = st.filter(function (y) { return y[x[0]]; }), all = got.length === st.length;
+          var t = all ? got.map(function (y) { return y[x[0]]; }).sort()[0] : null, tap = canStamp && !all, ak = d.id + ':run:' + x[0], armed = tap && s.armKey === ak;
+          return { key: x[0], label: x[1], has: !!t, canTap: tap, text: t ? hm(t) : '', btnText: armed ? '한 번 더' : x[1], part: !all && got.length ? got.length + '/' + st.length + '곳' : '',
+            style: { width: '100%', padding: '4px 2px', boxSizing: 'border-box', display: 'flex', flexDirection: t ? 'column' : 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: t ? '0' : '2px 6px', minHeight: '54px', borderRadius: '12px', fontFamily: 'inherit', cursor: tap ? 'pointer' : 'default',
+              border: t ? '2px solid #4F6BFF' : (armed ? '2px solid #F97316' : '1.5px dashed #CBD5E1'), background: t ? 'linear-gradient(180deg,#EEF2FF,#E0E7FF)' : (armed ? '#F97316' : '#FFFFFF'), color: t ? '#1E3A8A' : (armed ? '#FFFFFF' : '#334155') },
+            stamp: function () {
+              if (!tap) return;
+              if (S.armKey !== ak) { S.armKey = ak; clearTimeout(armTimer); armTimer = setTimeout(function () { if (S.armKey === ak) S.armKey = null; }, 4000); return; }
+              S.armKey = null; clearTimeout(armTimer); setRunTime(d, x[0], new Date().toISOString());
+            },
+            clear: function () { setRunTime(d, x[0], null); } };
+        });
+      })(),
       stops: s.stops.filter(function (x) { return x.dispatch_id === d.id; }).map(function (st, i) {
         var doneAll = st.done_at, cur = doneAll ? '배송완료' : (st.pickup_at ? '상차완료' : (st.arrive_at ? '입차' : ''));
         var tt = st.time_text || '', tm = tt.match(/\d{1,2}:\d{2}/g), tl = tm ? tm[tm.length - 1] : '';
         return { id: st.id, no: i + 1, store: st.store, time: tt, arrive: tl ? (/당착/.test(tt) ? '당착 ' : '') + tl : tt, shift: st.shift, kind: st.kind, cbm: cbm2(st.cbm), state: cur,
           boxStyle: { display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 12px', borderRadius: '14px', border: doneAll ? '1.5px solid #86EFAC' : '1px solid #E2E8F0', background: doneAll ? '#F0FDF4' : '#FFFFFF' },
-          steps: STEPS.map(function (x) {
+          steps: STEPS.filter(function (x) { return x[0] === 'done_at'; }).map(function (x) {
             var t = st[x[0]], tap = canStamp && !t, ak = st.id + ':' + x[0], armed = tap && s.armKey === ak;
             return { key: x[0], label: x[1], has: !!t, canTap: tap, text: t ? hm(t) : '', btnText: armed ? '한 번 더' : x[1],
               style: { width: '100%', padding: '4px 2px', boxSizing: 'border-box', display: 'flex', flexDirection: t ? 'column' : 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: t ? '0' : '2px 6px', minHeight: '54px', borderRadius: '12px', fontFamily: 'inherit', cursor: tap ? 'pointer' : 'default',
