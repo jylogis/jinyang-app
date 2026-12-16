@@ -1074,7 +1074,8 @@ html .jy-root .jy-nav button span{background:none !important}
                     <span style="display: flex; align-items: center; gap: 6px"><span style="font-size: 15px; font-weight: 800; color: #111827">{{ c.name }}</span><span v-if="c.rank" style="font-size: 11.5px; font-weight: 800; color: #1B2A6B; background: #E9ECF6; padding: 2px 8px; border-radius: 999px">{{ c.rank }}</span></span>
                     <span style="font-size: 13px; color: #4B5563; font-variant-numeric: tabular-nums">{{ c.phone || '연락처 없음' }}</span>
                   </span>
-                  <a v-if="c.tel" :href="c.tel" class="jy-call" :aria-label="c.name + ' ' + c.rank + '에게 전화 걸기'" style="flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #E7F6EC; color: #15803D; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>전화</a>
+                  <a v-if="c.tel" :href="c.tel" class="jy-call" :aria-label="c.name + ' ' + c.rank + '에게 전화 걸기'" style="flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #E7F6EC; color: #15803D; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>전화</a>
+                  <a v-if="c.sms" :href="c.sms" class="jy-sms" :aria-label="c.name + ' ' + c.rank + '에게 문자 보내기'" style="flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #E9ECF6; color: #1B2A6B; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>문자</a>
                 </div>
                 <span v-if="!r.contacts.length" style="font-size: 13px; color: #6B7280">등록된 담당자가 없어요</span>
                 <div v-if="v.canEditClients" style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap">
@@ -2535,7 +2536,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v57 · 2026.12.17'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v58 · 2026.12.17'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -3723,7 +3724,7 @@ function build() {
         var c = o.c, open = s.clientSel === c.id;
         return { id: c.id, name: c.name, memo: c.memo, open: open, sub: o.cs.length ? o.cs[0].name + (o.cs[0].rank ? ' ' + o.cs[0].rank : '') + (o.cs.length > 1 ? ' 외 ' + (o.cs.length - 1) + '명' : '') : '담당자 없음',
           initial: c.name.charAt(0),
-          contacts: o.cs.map(function (x) { return { id: x.id, name: x.name, rank: x.rank, phone: x.phone, tel: x.phone ? telHref(x.phone) : '' }; }),
+          contacts: o.cs.map(function (x) { return { id: x.id, name: x.name, rank: x.rank, phone: x.phone, tel: x.phone ? telHref(x.phone) : '', sms: x.phone ? 'sms:' + String(x.phone).replace(/[^0-9+]/g, '') : '' }; }),
           toggle: function () { S.clientSel = open ? null : c.id; S.clientDel = null; },
           edit: function () { S.clientErr = ''; S.clientForm = { id: c.id, name: c.name, memo: c.memo, contacts: o.cs.map(function (x) { return { id: x.id, name: x.name, rank: x.rank, phone: x.phone }; }) }; if (!S.clientForm.contacts.length) S.clientForm.contacts.push({ id: null, name: '', rank: '', phone: '' }); },
           askDel: function () { S.clientDel = c.id; }, delArmed: s.clientDel === c.id, cancelDel: function () { S.clientDel = null; },
