@@ -2146,7 +2146,7 @@ function loginEmail(id) { var t = String(id || '').trim().toLowerCase(); return 
 var RANKS = ['총괄', '이사', '팀장', '조장', '기사'];
 var TAB_CONF = [
   { key: 'notice', label: '공지', emo: 'mega', view: '공지 탭을 보고 필독 공지를 확인할 수 있어요', edit: '소속 업체에 공지를 작성할 수 있어요' },
-  { key: 'dispatch', label: '배차', emo: 'truck', view: '배차 탭에서 본인 배차를 보고 입차·픽업·완료를 기록해요', edit: '업체 배차 추가·수정 (다음 단계에서 연결 예정)' },
+  { key: 'dispatch', label: '배차', emo: 'truck', view: '배차 탭에서 본인 배차를 보고 입차·상차완료·배송완료를 기록해요', edit: '업체 배차 추가·수정 (다음 단계에서 연결 예정)' },
   { key: 'pay', label: '정산', emo: 'money', view: '내 정보 → 정산에서 본인 정산서·임대료를 봐요', edit: '정산 수정 (다음 단계에서 연결 예정)' },
   { key: 'teams', label: '팀즈', emo: 'sat', view: '팀즈 탭에서 감지된 메시지를 봐요', edit: '감지 설정 (다음 단계에서 연결 예정)' }
 ];
@@ -2454,7 +2454,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v54 · 2026.12.16'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v55 · 2026.12.16'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2785,7 +2785,7 @@ async function setStopTime(d, st, field, val) {
       var dp = { arrive_at: first('arrive_at'), pickup_at: first('pickup_at'), done_at: allDone ? list.map(function (x) { return x.done_at; }).sort().pop() : null };
       var ch = {}; ['arrive_at', 'pickup_at', 'done_at'].forEach(function (f) { if ((d[f] || null) !== dp[f]) ch[f] = dp[f]; });
       if (Object.keys(ch).length) { try { await q(sb.from('dispatches').update(ch).eq('id', d.id)); } catch (e2) { console.error(e2); } }
-      await loadDispatches(); flash(val ? st.store + ' ' + ({ arrive_at: '입차', pickup_at: '픽업', done_at: '완료' })[field] + ' 기록했어요' : '기록을 취소했어요');
+      await loadDispatches(); flash(val ? st.store + ' ' + ({ arrive_at: '입차', pickup_at: '상차완료', done_at: '배송완료' })[field] + ' 기록했어요' : '기록을 취소했어요');
     } catch (e) { fail(e, '기록하지 못했어요'); }
   });
 }
@@ -2962,7 +2962,7 @@ async function loadAudit() {
   var r = await sb.rpc('audit_latest'); if (r.error) return;
   var m = {}; (r.data || []).forEach(function (x) { m[x.table_name + ':' + x.row_id] = x; }); S.audit = m;
 }
-var FIELD_KO = { list_id: '용차리스트', cha: '차수', shift: '주/야간', ton: '톤수', total_cbm: 'CBM', list_driver: '리스트 기사명', out_date: '인출일', ship_date: '배송일', store: '매장', cbm: 'CBM', amount: '금액', name: '이름', driver_id: '담당 기사', route_id: '노선', route_name: '노선', fee: '배송료', memo: '상세내용', work_date: '날짜', arrive_at: '입차', pickup_at: '픽업', done_at: '완료',
+var FIELD_KO = { list_id: '용차리스트', cha: '차수', shift: '주/야간', ton: '톤수', total_cbm: 'CBM', list_driver: '리스트 기사명', out_date: '인출일', ship_date: '배송일', store: '매장', cbm: 'CBM', amount: '금액', name: '이름', driver_id: '담당 기사', route_id: '노선', route_name: '노선', fee: '배송료', memo: '상세내용', work_date: '날짜', arrive_at: '입차', pickup_at: '상차완료', done_at: '배송완료',
   title: '제목', body: '내용', must: '필독', starts_at: '시작일', ends_at: '종료일', status: '상태', rank: '직급', name: '이름', phone: '전화번호', sub_phone: '서브폰', address: '주소',
   company_id: '소속', license_type: '면허종류', license_no: '면허번호', cargo_cert_no: '자격번호', cert_date: '취득일', car_name: '차량명', car_year: '연식', car_no: '차량번호',
   files: '파일', start_date: '시작일', end_date: '종료일', enabled: '사용', notify: '알림', perms: '권한', rrn: '주민번호', path: '파일', camp: '캠프', teams_room: '팀즈방',
@@ -3246,10 +3246,10 @@ function build() {
   }) : [];
 
   // ---------- 배차 ----------
-  var STEPS = [['arrive_at', '입차'], ['pickup_at', '픽업'], ['done_at', '완료']];
+  var STEPS = [['arrive_at', '입차'], ['pickup_at', '상차완료'], ['done_at', '배송완료']];
   function dispStatus(d) {
-    if (d.done_at) return ['완료', '#065F46', 'linear-gradient(135deg,#D1FAE5,#A7F3D0)', EMO.check, d.done_at];
-    if (d.pickup_at) return ['픽업', '#1E3A8A', 'linear-gradient(135deg,#E0E7FF,#C7D2FE)', EMO.pkg, d.pickup_at];
+    if (d.done_at) return ['배송완료', '#065F46', 'linear-gradient(135deg,#D1FAE5,#A7F3D0)', EMO.check, d.done_at];
+    if (d.pickup_at) return ['상차완료', '#1E3A8A', 'linear-gradient(135deg,#E0E7FF,#C7D2FE)', EMO.pkg, d.pickup_at];
     if (d.arrive_at) return ['입차', '#92400E', 'linear-gradient(135deg,#FEF3C7,#FDE68A)', EMO.truck, d.arrive_at];
     return ['대기', '#334155', 'linear-gradient(135deg,#F1F5F9,#E2E8F0)', EMO.hour, null];
   }
@@ -3317,14 +3317,14 @@ function build() {
       listDriverNote: d.list_id && d.list_driver && d.list_driver !== driverShort(d.driver_id) ? '리스트 기사명: ' + d.list_driver : '',
       storeLine: (function () { var st = s.stops.filter(function (x) { return x.dispatch_id === d.id; }); return st.map(function (x) { return x.store; }).join(' → '); })(),
       stops: s.stops.filter(function (x) { return x.dispatch_id === d.id; }).map(function (st, i) {
-        var doneAll = st.done_at, cur = doneAll ? '완료' : (st.pickup_at ? '픽업' : (st.arrive_at ? '입차' : ''));
+        var doneAll = st.done_at, cur = doneAll ? '배송완료' : (st.pickup_at ? '상차완료' : (st.arrive_at ? '입차' : ''));
         var tt = st.time_text || '', tm = tt.match(/\d{1,2}:\d{2}/g), tl = tm ? tm[tm.length - 1] : '';
         return { id: st.id, no: i + 1, store: st.store, time: tt, arrive: tl ? (/당착/.test(tt) ? '당착 ' : '') + tl : tt, shift: st.shift, kind: st.kind, cbm: cbm2(st.cbm), state: cur,
           boxStyle: { display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 12px', borderRadius: '14px', border: doneAll ? '1.5px solid #86EFAC' : '1px solid #E2E8F0', background: doneAll ? '#F0FDF4' : '#FFFFFF' },
           steps: STEPS.map(function (x) {
             var t = st[x[0]], tap = canStamp && !t, ak = st.id + ':' + x[0], armed = tap && s.armKey === ak;
             return { key: x[0], label: x[1], has: !!t, canTap: tap, text: t ? hm(t) : '', btnText: armed ? '한 번 더' : x[1],
-              style: { width: '100%', minHeight: '46px', padding: '4px 2px', boxSizing: 'border-box', display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '2px 6px', borderRadius: '12px', fontFamily: 'inherit', cursor: tap ? 'pointer' : 'default',
+              style: { width: '100%', padding: '4px 2px', boxSizing: 'border-box', display: 'flex', flexDirection: t ? 'column' : 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: t ? '0' : '2px 6px', minHeight: '54px', borderRadius: '12px', fontFamily: 'inherit', cursor: tap ? 'pointer' : 'default',
                 border: t ? '2px solid #4F6BFF' : (armed ? '2px solid #F97316' : '1.5px dashed #CBD5E1'), background: t ? 'linear-gradient(180deg,#EEF2FF,#E0E7FF)' : (armed ? '#F97316' : '#FFFFFF'), color: t ? '#1E3A8A' : (armed ? '#FFFFFF' : '#334155') },
               textStyle: t ? { fontSize: '15px', fontWeight: 800, fontVariantNumeric: 'tabular-nums' } : (armed ? { fontSize: '12px', fontWeight: 800, color: '#C2410C' } : { fontSize: '10.5px', fontWeight: 600, color: '#64748B' }),
               stamp: function () {
@@ -3703,7 +3703,7 @@ function build() {
         var dn = st.filter(function (x) { return x.done_at; }).length, any = st.some(function (x) { return x.arrive_at || x.pickup_at || x.done_at; });
         var c = st.length ? (dn === st.length ? 'done' : (any ? 'run' : 'wait')) : (d.done_at ? 'done' : (d.arrive_at || d.pickup_at ? 'run' : 'wait'));
         if (c === 'done') nDone++;
-        var txt = c === 'done' ? '완료' : c === 'run' ? (st.length ? '진행 ' + dn + '/' + st.length : '진행 중') : '대기';
+        var txt = c === 'done' ? '배송완료' : c === 'run' ? (st.length ? '진행 ' + dn + '/' + st.length : '진행 중') : '대기';
         var col = { done: ['#15803D', '#E7F6EC'], run: ['#1B2A6B', '#E9ECF6'], wait: ['#6B7280', '#F1F3F6'] }[c];
         var assigned = !!d.driver_id;
         return { id: d.id, name: assigned ? driverShort(d.driver_id) : '미배정',
