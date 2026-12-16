@@ -1025,8 +1025,80 @@ html .jy-root .jy-nav button span{background:none !important}
         </div>
       </template>
 
+      <template v-if="v.tClients">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div v-if="v.staffSeg" role="tablist" style="display: flex; gap: 4px; padding: 4px; background: #E9ECF1; border-radius: 13px">
+            <button v-for="t in v.staffSeg" :key="t.key" type="button" role="tab" :aria-selected="t.on ? 'true' : 'false'" @click="t.go" :style="t.style">{{ t.label }}</button>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <input type="search" aria-label="거래처·담당자 검색" :value="v.clientQ" @input="v.onClientQ" placeholder="거래처·담당자·번호 검색" style="flex: 1; min-width: 0; min-height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 15px">
+            <button v-if="v.canEditClients && !v.clientForm" type="button" @click="v.clientAdd" style="flex: none; min-height: 48px; padding: 0 16px; border: none; border-radius: 12px; background: #1B2A6B; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap">+ 거래처 추가</button>
+          </div>
+          <div v-if="v.clientForm" class="jy-cform" style="background: #FFFFFF; border: 2px solid #1B2A6B; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 16px; font-weight: 800; color: #111827">{{ v.clientForm.id ? '거래처 고치기' : '거래처 추가' }}</span>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #374151">거래처 이름<input :value="v.clientForm.name" @input="v.clientOn('name')($event)" aria-label="거래처 이름" placeholder="예: CJ푸드빌 용인센터" autocomplete="off" style="min-height: 46px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: #374151">메모 (선택)<input :value="v.clientForm.memo" @input="v.clientOn('memo')($event)" aria-label="거래처 메모" placeholder="주소, 상차 시간 등" autocomplete="off" style="min-height: 46px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px"></label>
+            <span style="font-size: 13px; font-weight: 800; color: #374151; margin-top: 4px">담당자</span>
+            <div v-for="(c, i) in v.clientForm.contacts" :key="i" style="display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 12px; background: #F8FAFC; border: 1px solid #E5E7EB">
+              <div style="display: flex; gap: 6px">
+                <input :value="c.name" @input="v.ccOn(i, 'name')($event)" :aria-label="'담당자 ' + (i + 1) + ' 이름'" placeholder="이름" autocomplete="off" style="flex: 1.2; min-width: 0; min-height: 46px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px">
+                <input :value="c.rank" @input="v.ccOn(i, 'rank')($event)" :aria-label="'담당자 ' + (i + 1) + ' 직급'" placeholder="직급 (예: 과장)" autocomplete="off" style="flex: 1; min-width: 0; min-height: 46px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px">
+              </div>
+              <div style="display: flex; gap: 6px">
+                <input :value="c.phone" @input="v.ccOn(i, 'phone')($event)" :aria-label="'담당자 ' + (i + 1) + ' 연락처'" inputmode="tel" placeholder="연락처 010-0000-0000" autocomplete="off" style="flex: 1; min-width: 0; min-height: 46px; box-sizing: border-box; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px">
+                <button type="button" @click="v.ccDel(i)()" :aria-label="'담당자 ' + (i + 1) + ' 빼기'" style="flex: none; min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #B91C1C; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">빼기</button>
+              </div>
+            </div>
+            <button type="button" @click="v.ccAdd" style="min-height: 44px; border-radius: 12px; border: 1.5px dashed #CBD5E1; background: #FFFFFF; color: #1B2A6B; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer">+ 담당자 추가</button>
+            <span v-if="v.clientErr" style="font-size: 13px; font-weight: 700; color: #B91C1C">{{ v.clientErr }}</span>
+            <div style="display: flex; gap: 8px">
+              <button type="button" @click="v.clientCancel" style="min-height: 50px; padding: 0 18px; border-radius: 14px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 15px; cursor: pointer">취소</button>
+              <button type="button" @click="v.clientSave" style="flex: 1; min-height: 50px; border: none; border-radius: 14px; background: #1B2A6B; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer">저장하기</button>
+            </div>
+          </div>
+          <span style="font-size: 13px; color: #4B5563">거래처 {{ v.clientCount }}곳</span>
+          <div style="background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 18px; padding: 0 16px; display: flex; flex-direction: column">
+            <div v-for="r in v.clientRows" :key="r.id" style="display: flex; flex-direction: column; border-bottom: 1px solid #EEF0F3">
+              <button type="button" @click="r.toggle" :aria-expanded="r.open ? 'true' : 'false'" class="jy-client" style="display: flex; align-items: center; gap: 12px; min-height: 64px; border: none; background: transparent; font-family: inherit; text-align: left; cursor: pointer; padding: 8px 0">
+                <span style="width: 40px; height: 40px; border-radius: 12px; background: #E9ECF6; color: #1B2A6B; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none">{{ r.initial }}</span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 15.5px; font-weight: 800; color: #111827; word-break: keep-all">{{ r.name }}</span>
+                  <span style="font-size: 12.5px; color: #6B7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.sub }}</span>
+                </span>
+                <span style="font-size: 14px; color: #6B7280">{{ r.open ? '⌃' : '⌄' }}</span>
+              </button>
+              <div v-if="r.open" style="display: flex; flex-direction: column; gap: 8px; padding: 0 0 14px">
+                <span v-if="r.memo" style="font-size: 13px; color: #4B5563; background: #F8FAFC; border-radius: 10px; padding: 8px 10px">{{ r.memo }}</span>
+                <div v-for="c in r.contacts" :key="c.id" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #F8FAFC; border: 1px solid #EEF0F3">
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                    <span style="display: flex; align-items: center; gap: 6px"><span style="font-size: 15px; font-weight: 800; color: #111827">{{ c.name }}</span><span v-if="c.rank" style="font-size: 11.5px; font-weight: 800; color: #1B2A6B; background: #E9ECF6; padding: 2px 8px; border-radius: 999px">{{ c.rank }}</span></span>
+                    <span style="font-size: 13px; color: #4B5563; font-variant-numeric: tabular-nums">{{ c.phone || '연락처 없음' }}</span>
+                  </span>
+                  <a v-if="c.tel" :href="c.tel" class="jy-call" :aria-label="c.name + ' ' + c.rank + '에게 전화 걸기'" style="flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #E7F6EC; color: #15803D; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>전화</a>
+                </div>
+                <span v-if="!r.contacts.length" style="font-size: 13px; color: #6B7280">등록된 담당자가 없어요</span>
+                <div v-if="v.canEditClients" style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap">
+                  <template v-if="!r.delArmed">
+                    <button type="button" @click="r.edit" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #1B2A6B; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">고치기</button>
+                    <button type="button" @click="r.askDel" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #FECACA; background: #FFFFFF; color: #B91C1C; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">지우기</button>
+                  </template>
+                  <template v-else>
+                    <span style="align-self: center; font-size: 13px; font-weight: 700; color: #B91C1C">담당자까지 모두 지워져요</span>
+                    <button type="button" @click="r.cancelDel" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #374151; font-family: inherit; font-size: 13px; cursor: pointer">취소</button>
+                    <button type="button" @click="r.del" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: none; background: #B91C1C; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer">지우기</button>
+                  </template>
+                </div>
+              </div>
+            </div>
+            <span v-if="!v.clientRows.length" style="font-size: 14px; color: #6B7280; padding: 18px 0; text-align: center">{{ v.clientQ ? '검색 결과가 없어요' : (v.canEditClients ? '+ 거래처 추가로 첫 거래처를 넣어 주세요' : '아직 등록된 거래처가 없어요') }}</span>
+          </div>
+        </div>
+      </template>
       <template v-if="v.tCal && v.cal">
         <div style="display: flex; flex-direction: column; gap: 12px">
+          <div v-if="v.staffSeg" role="tablist" style="display: flex; gap: 4px; padding: 4px; background: #E9ECF1; border-radius: 13px">
+            <button v-for="t in v.staffSeg" :key="t.key" type="button" role="tab" :aria-selected="t.on ? 'true' : 'false'" @click="t.go" :style="t.style">{{ t.label }}</button>
+          </div>
           <div style="background: #FFFFFF; border: 1px solid #EEF0F3; border-radius: 18px; padding: 12px 10px 10px">
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px">
               <button type="button" @click="v.cal.prev" aria-label="이전 달" style="width: 40px; height: 40px; border: none; background: transparent; font-size: 22px; color: #6B7280; cursor: pointer">‹</button>
@@ -2395,7 +2467,7 @@ var S = Vue.reactive({
   step: 1, err: '', form: emptyForm(),
   companies: [], company: null,
   drivers: [], rrn: {}, docs: {}, urls: {}, notices: [], myReads: {}, nstats: {}, teams: [], payslips: [], reduces: [], leases: [],
-  coSet: {}, staffSignup: false, scheds: [], calMonth: null, calDay: null, schForm: null, schErr: '', schDel: null, drvForm: null, drvErr: '', mustPw: null, logoBusy: false, retireArm: null, showRetired: false, apReqs: [], apForm: null, apErr: '', apShowDone: false, recv: [], recvAlerts: [], recvForm: null, recvErr: '', recvSend: null, recvDel: null, recvShowDone: false,
+  coSet: {}, staffSignup: false, clients: [], ccontacts: [], clientQ: '', clientSel: null, clientForm: null, clientErr: '', clientDel: null, scheds: [], calMonth: null, calDay: null, schForm: null, schErr: '', schDel: null, drvForm: null, drvErr: '', mustPw: null, logoBusy: false, retireArm: null, showRetired: false, apReqs: [], apForm: null, apErr: '', apShowDone: false, recv: [], recvAlerts: [], recvForm: null, recvErr: '', recvSend: null, recvDel: null, recvShowDone: false,
   adminView: 'menu', selId: null, search: '', showRrn: false, editMe: false, pushOn: true,
   reduceOpen: false, leaseOpen: false, leaseErr: '', leaseForm: { driverId: null, amount: '', due: iso(eom()), memo: '' },
   noticeOpen: false, noticeErr: '', noticeForm: { id: null, title: '', body: '', must: false, starts: iso(today0()), ends: '' },
@@ -2463,7 +2535,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v56 · 2026.12.16'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v57 · 2026.12.17'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2510,6 +2582,7 @@ async function loadAll() {
   await loadRecv();
   await loadAutopay();
   await loadScheds();
+  await loadClients();
   await refreshUrls();
   await refreshStats();
 }
@@ -2533,6 +2606,14 @@ async function loadScheds() {
   try { S.scheds = await q(sb.from('schedules').select('*').order('date').order('start_time').limit(2000)); }
   catch (e) { console.error('일정 불러오기 실패', e); S.scheds = []; }
 }
+// 거래처 정보 (직원용 업체) — 따로 불러와서 실패해도 다른 기능은 그대로
+async function loadClients() {
+  try {
+    S.clients = await q(sb.from('clients').select('*').order('name').limit(2000));
+    S.ccontacts = await q(sb.from('client_contacts').select('*').order('sort').limit(5000));
+  } catch (e) { console.error('거래처 불러오기 실패', e); S.clients = []; S.ccontacts = []; }
+}
+function telHref(p) { return 'tel:' + String(p || '').replace(/[^0-9+]/g, ''); }
 function isStaffCo(id) { return !!(id && S.coSet[id] && S.coSet[id].staff_only); }
 var SCH_KINDS = [['회의', '#1B2A6B', '#E9ECF6'], ['교육', '#15803D', '#DCFCE7'], ['업체방문', '#C2321A', '#FDECE8'], ['기타', '#4B5563', '#F1F5F9']];
 function schColor(k) { var f = SCH_KINDS.find(function (x) { return x[0] === k; }) || SCH_KINDS[3]; return { fg: f[1], bg: f[2] }; }
@@ -3581,7 +3662,7 @@ function build() {
     showMeBadge: isDriver && s.tab !== 'home' && !staffCo,
     showCoBadge: s.tab === 'home' && !(isDriver ? !!(meD && isStaffCo(meD.company_id)) : isStaffCo(s.company)),
     headerTitleStyle: { margin: 0, fontSize: s.tab === 'home' ? '21px' : '24px', fontWeight: 800, color: '#111827', whiteSpace: 'nowrap' }, coInitial: (scopeName || '?').charAt(0),
-    headerTitle: (staffCo && s.tab === 'home') ? '업무 일정' : s.tab === 'home' ? (isDriver ? (meD ? meD.name + ' ' + (meD.rank || '기사') + '님' : '홈') : (s.adminMe ? s.adminMe.name + ' ' + (s.adminMe.is_super ? '운영총괄' : '관리자') : '관리자')) : titles[s.tab], isAdminRole: !isDriver, isDriverRole: isDriver, tabs: tabs,
+    headerTitle: (staffCo && s.tab === 'home') ? '업무 일정' : (staffCo && s.tab === 'clients') ? '거래처 정보' : s.tab === 'home' ? (isDriver ? (meD ? meD.name + ' ' + (meD.rank || '기사') + '님' : '홈') : (s.adminMe ? s.adminMe.name + ' ' + (s.adminMe.is_super ? '운영총괄' : '관리자') : '관리자')) : titles[s.tab], isAdminRole: !isDriver, isDriverRole: isDriver, tabs: tabs,
     dHome: isDriver && s.tab === 'home' && !staffCo, aHome: !isDriver && s.tab === 'home' && !staffCo,
     lv: staffView ? null : (function () { var id = (!isDriver && s.tab === 'settings' && s.adminView === 'detail' && s.selId) || (isDriver && s.tab === 'me' && s.meSub === 'info' && meD && meD.id); return id ? lvView(id) : null; })(),
     ctr: staffView ? null : (function () {
@@ -3614,9 +3695,72 @@ function build() {
     me: meView, stats: stats, rows: rows, noRows: rows.length === 0, pendingRows: pendingRows, noPending: pendingRows.length === 0,
     reduceRows: reduceRows, noReduce: reduceRows.length === 0,
     memberWord: staffCo ? '직원' : '기사', staffView: staffView, callRow: !isDriver && leaseCo,
-    staffNav: !staffCo ? null : (s.tab === 'home'
+    staffNav: !staffCo ? null : ((s.tab === 'home' || s.tab === 'clients')
       ? (isDriver ? { label: '내 정보', go: function () { S.tab = 'me'; S.meSub = 'menu'; } } : (s.mgrMode ? null : { label: '직원 관리', go: function () { S.tab = 'settings'; S.adminView = 'list'; S.search = ''; } }))
       : { label: '‹ 일정', go: function () { S.tab = 'home'; S.adminView = 'menu'; } }),
+    // 직원용 업체: 일정 / 거래처 전환
+    staffSeg: !staffCo || (s.tab !== 'home' && s.tab !== 'clients') ? null : [['home', '일정'], ['clients', '거래처']].map(function (x) {
+      var on = s.tab === x[0];
+      return { key: x[0], label: x[1], on: on, go: function () { S.tab = x[0]; S.clientSel = null; S.clientForm = null; S.clientDel = null; },
+        style: { flex: 1, minHeight: '42px', border: 'none', borderRadius: '10px', fontFamily: 'inherit', fontSize: '15px', fontWeight: 800, cursor: 'pointer',
+          background: on ? '#FFFFFF' : 'transparent', color: on ? '#1B2A6B' : '#6B7280', boxShadow: on ? '0 1px 3px rgba(15,23,42,.15)' : 'none' } };
+    }),
+    tClients: staffCo && s.tab === 'clients',
+    canEditClients: !isDriver && !s.mgrMode,
+    clientQ: s.clientQ, onClientQ: function (e) { S.clientQ = e.target.value; },
+    clientCount: s.clients.filter(function (c) { return c.company_id === scopeId; }).length,
+    clientRows: (function () {
+      if (!(staffCo && s.tab === 'clients')) return [];
+      var qq = s.clientQ.trim().toLowerCase(), digits = qq.replace(/[^0-9]/g, '');
+      return s.clients.filter(function (c) { return c.company_id === scopeId; }).map(function (c) {
+        var cs = s.ccontacts.filter(function (x) { return x.client_id === c.id; }).sort(function (a, b) { return a.sort - b.sort; });
+        return { c: c, cs: cs };
+      }).filter(function (o) {
+        if (!qq) return true;
+        if (o.c.name.toLowerCase().indexOf(qq) >= 0 || o.c.memo.toLowerCase().indexOf(qq) >= 0) return true;
+        return o.cs.some(function (x) { return x.name.toLowerCase().indexOf(qq) >= 0 || (digits.length >= 3 && x.phone.replace(/[^0-9]/g, '').indexOf(digits) >= 0); });
+      }).map(function (o) {
+        var c = o.c, open = s.clientSel === c.id;
+        return { id: c.id, name: c.name, memo: c.memo, open: open, sub: o.cs.length ? o.cs[0].name + (o.cs[0].rank ? ' ' + o.cs[0].rank : '') + (o.cs.length > 1 ? ' 외 ' + (o.cs.length - 1) + '명' : '') : '담당자 없음',
+          initial: c.name.charAt(0),
+          contacts: o.cs.map(function (x) { return { id: x.id, name: x.name, rank: x.rank, phone: x.phone, tel: x.phone ? telHref(x.phone) : '' }; }),
+          toggle: function () { S.clientSel = open ? null : c.id; S.clientDel = null; },
+          edit: function () { S.clientErr = ''; S.clientForm = { id: c.id, name: c.name, memo: c.memo, contacts: o.cs.map(function (x) { return { id: x.id, name: x.name, rank: x.rank, phone: x.phone }; }) }; if (!S.clientForm.contacts.length) S.clientForm.contacts.push({ id: null, name: '', rank: '', phone: '' }); },
+          askDel: function () { S.clientDel = c.id; }, delArmed: s.clientDel === c.id, cancelDel: function () { S.clientDel = null; },
+          del: function () { run(async function () { try { await q(sb.from('clients').delete().eq('id', c.id)); S.clientDel = null; S.clientSel = null; await loadClients(); flash(c.name + ' 거래처를 지웠어요'); } catch (e) { fail(e, '지우지 못했어요'); } }); } };
+      });
+    })(),
+    clientForm: s.clientForm, clientErr: s.clientErr,
+    clientAdd: function () { S.clientErr = ''; S.clientSel = null; S.clientForm = { id: null, name: '', memo: '', contacts: [{ id: null, name: '', rank: '', phone: '' }] }; },
+    clientOn: function (k) { return function (e) { S.clientForm[k] = e.target.value; }; },
+    ccOn: function (i, k) { return function (e) { S.clientForm.contacts[i][k] = e.target.value; }; },
+    ccAdd: function () { S.clientForm.contacts.push({ id: null, name: '', rank: '', phone: '' }); },
+    ccDel: function (i) { return function () { S.clientForm.contacts.splice(i, 1); }; },
+    clientCancel: function () { S.clientForm = null; S.clientErr = ''; },
+    clientSave: function () {
+      var f = S.clientForm, name = f.name.trim();
+      if (!name) { S.clientErr = '거래처 이름을 넣어 주세요'; return; }
+      var cs = f.contacts.map(function (x) { return { id: x.id, name: x.name.trim(), rank: x.rank.trim(), phone: x.phone.trim() }; }).filter(function (x) { return x.name || x.phone; });
+      if (cs.some(function (x) { return !x.name; })) { S.clientErr = '담당자 이름을 넣어 주세요'; return; }
+      if (cs.some(function (x) { return x.phone && x.phone.replace(/[^0-9]/g, '').length < 8; })) { S.clientErr = '연락처 번호를 확인해 주세요'; return; }
+      var dup = S.clients.find(function (c) { return c.company_id === scopeId && c.id !== f.id && c.name.replace(/\s/g, '') === name.replace(/\s/g, ''); });
+      if (dup) { S.clientErr = '같은 이름의 거래처가 이미 있어요'; return; }
+      run(async function () {
+        try {
+          var id = f.id;
+          if (id) await q(sb.from('clients').update({ name: name, memo: f.memo.trim(), updated_at: new Date().toISOString() }).eq('id', id));
+          else { var ins = await q(sb.from('clients').insert({ company_id: scopeId, name: name, memo: f.memo.trim() }).select().single()); id = ins.id; }
+          var keep = cs.filter(function (x) { return x.id; }).map(function (x) { return x.id; });
+          var old = S.ccontacts.filter(function (x) { return x.client_id === id && keep.indexOf(x.id) < 0; }).map(function (x) { return x.id; });
+          if (old.length) await q(sb.from('client_contacts').delete().in('id', old));
+          for (var i = 0; i < cs.length; i++) {
+            var row = { client_id: id, name: cs[i].name, rank: cs[i].rank, phone: cs[i].phone, sort: i };
+            if (cs[i].id) await q(sb.from('client_contacts').update(row).eq('id', cs[i].id)); else await q(sb.from('client_contacts').insert(row));
+          }
+          S.clientForm = null; S.clientSel = id; await loadClients(); flash(f.id ? '거래처를 고쳤어요' : name + ' 거래처를 넣었어요');
+        } catch (e) { S.clientErr = '저장하지 못했어요: ' + (e.message || ''); console.error(e); }
+      });
+    },
     // 업무 일정 캘린더 (직원용 업체)
     tCal: staffCo && s.tab === 'home',
     cal: (function () {
@@ -4555,7 +4699,7 @@ function build() {
 // 홈(관리자는 업체 선택)에 오면 기록을 딱 1개만 남겨 두고 → 뒤로가기 1번: "한 번 더 누르면 앱이 닫혀요" → 2번째: 종료.
 // (안드로이드 크롬은 사용자가 누르지 않은 순간에 쌓인 기록을 건너뛰어서, 뒤로가기 처리 중에는 기록을 쌓지 않음)
 var BACK_CLOSE = ['reduceOpen', 'leaseOpen', 'noticeOpen', 'dispOpen', 'mgrOpen', 'addCoOpen', 'noticeStatusOpen', 'noticeDelAsk'];
-var BACK_NULL = ['ctrView', 'ctrForm', 'dx', 'yimp', 'slipPrev', 'admForm', 'admReset', 'admDel', 'dedForm', 'bulkDed', 'tabOpen', 'schForm', 'recvForm', 'recvSend', 'apForm', 'drvForm', 'coEdit', 'retireArm', 'recvDel', 'schDel'];
+var BACK_NULL = ['clientForm', 'clientDel', 'clientSel', 'ctrView', 'ctrForm', 'dx', 'yimp', 'slipPrev', 'admForm', 'admReset', 'admDel', 'dedForm', 'bulkDed', 'tabOpen', 'schForm', 'recvForm', 'recvSend', 'apForm', 'drvForm', 'coEdit', 'retireArm', 'recvDel', 'schDel'];
 // st 를 한 단계 뒤로 (st 는 S 또는 S 복사본). 옮겼으면 true, 더 갈 곳 없으면 false
 function backStep(st) {
   if (st.mustPw) return false;                     // 첫 비밀번호 바꾸기 창은 닫지 않음
