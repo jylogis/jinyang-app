@@ -1653,15 +1653,18 @@ html .jy-root .jy-nav button span{background:none !important}
           </div>
           <div style="background: #FFFFFF; border-radius: 16px; padding: 0 16px; display: flex; flex-direction: column">
             <template v-for="(r, $index) in v.rows" :key="$index">
-              <button type="button" @click="r.open" style="display: flex; align-items: center; gap: 10px; min-height: 64px; border: none; border-bottom: 1px solid #E5E7EB; background: transparent; font-family: inherit; text-align: left; cursor: pointer; padding: 8px 0">
+              <div :style="v.callRow ? 'display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #E5E7EB' : 'display: contents'">
+              <button type="button" @click="r.open" :style="v.callRow ? 'flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 64px; border: none; background: transparent; font-family: inherit; text-align: left; cursor: pointer; padding: 8px 0' : 'display: flex; align-items: center; gap: 10px; min-height: 64px; border: none; border-bottom: 1px solid #E5E7EB; background: transparent; font-family: inherit; text-align: left; cursor: pointer; padding: 8px 0'">
                 <span style="width: 40px; height: 40px; border-radius: 20px; background: #E0E7FF; color: #1E3A8A; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none">{{ r.initial }}</span>
                 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
                   <span style="display: flex; align-items: center; gap: 6px"><span style="font-size: 15px; font-weight: 700; color: #111827">{{ r.name }}</span><span style="display: inline-block; width: fit-content; align-self: flex-start; font-size: 11px; font-weight: 800; color: #1E3A8A; background: linear-gradient(135deg,#E0E7FF,#C7D2FE); padding: 2px 8px; border-radius: 999px; margin-left: 4px">{{ r.rank }}</span><template v-if="r.pending"><span style="font-size: 11px; font-weight: 700; color: #92400E; background: #FEF3C7; padding: 1px 6px; border-radius: 6px">승인 대기</span></template><template v-if="r.reduce"><span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #C2410C; padding: 1px 6px; border-radius: 6px">감차 요청</span></template></span>
                   <span style="font-size: 12px; color: #4B5563">{{ r.phone }}</span><span v-if="v.aud('drivers', r.id)" class="jy-aud">{{ v.aud('drivers', r.id) }}</span>
                 </span>
                 <span v-if="!v.staffView" :style="r.docStyle">{{ r.docText }}</span>
-                <span style="font-size: 18px; color: #4B5563">›</span>
+                <span v-if="!v.callRow" style="font-size: 18px; color: #4B5563">›</span>
               </button>
+              <a v-if="v.callRow && r.phone" :href="'tel:' + r.phone.replace(/[^0-9+]/g, '')" :aria-label="r.name + ' 기사님께 전화 걸기'" class="jy-call" style="flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #E7F6EC; color: #15803D; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>전화</a>
+              </div>
             </template>
             <template v-if="v.noRows"><span style="font-size: 14px; color: #4B5563; padding: 16px 0">검색 결과가 없어요</span></template>
           </div>
@@ -2451,7 +2454,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v53 · 2026.12.16'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v54 · 2026.12.16'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -3563,7 +3566,7 @@ function build() {
     // 홈
     me: meView, stats: stats, rows: rows, noRows: rows.length === 0, pendingRows: pendingRows, noPending: pendingRows.length === 0,
     reduceRows: reduceRows, noReduce: reduceRows.length === 0,
-    memberWord: staffCo ? '직원' : '기사', staffView: staffView,
+    memberWord: staffCo ? '직원' : '기사', staffView: staffView, callRow: !isDriver && leaseCo,
     staffNav: !staffCo ? null : (s.tab === 'home'
       ? (isDriver ? { label: '내 정보', go: function () { S.tab = 'me'; S.meSub = 'menu'; } } : (s.mgrMode ? null : { label: '직원 관리', go: function () { S.tab = 'settings'; S.adminView = 'list'; S.search = ''; } }))
       : { label: '‹ 일정', go: function () { S.tab = 'home'; S.adminView = 'menu'; } }),
