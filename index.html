@@ -2029,7 +2029,17 @@ html .jy-root .jy-nav button span{background:none !important}
             <input type="date" :value="l.date" @input="l.onDate" :aria-label="l.src + ' 리스트 날짜'" style="flex: none; min-height: 42px; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 8px; font-family: inherit; font-size: 14px; font-weight: 700">
           </div>
           <span style="font-size: 13px; font-weight: 700; color: #1E3A8A">{{ l.info }}</span>
-          <span style="font-size: 12px; color: #475569">{{ l.outText }}</span>
+          <div class="jy-yday" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <label style="position: relative; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; background: #EEF1FB; border: 1px solid #A5B4E8; cursor: pointer">
+              <span style="font-size: 12px; font-weight: 700; color: #0D278D">야간 {{ l.nNight }}건 · 배차일</span>
+              <span style="font-size: 16px; font-weight: 800; color: #0F172A">{{ l.nightText }} <span style="font-size: 12px; color: #64748B">▼</span></span>
+              <input type="date" :value="l.out" @change="l.onOut" @click="v.openPicker" :aria-label="l.src + ' 야간 날짜'" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer">
+            </label>
+            <div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; background: #FFFBEB; border: 1px solid #FDE68A">
+              <span style="font-size: 12px; font-weight: 700; color: #92400E">주간 {{ l.nDay }}건 · 배차일</span>
+              <span style="font-size: 16px; font-weight: 800; color: #0F172A">{{ l.dayText }}</span>
+            </div>
+          </div>
           <span style="font-size: 12px; color: #475569">{{ l.drvText }}</span>
           <span v-for="w in l.warn" :key="w" style="font-size: 12px; font-weight: 700; color: #C2410C; background: #FFF7ED; border-radius: 8px; padding: 6px 8px">{{ w }}</span>
           <div v-if="l.diff" style="display: flex; flex-direction: column; gap: 4px; background: #FEF3C7; border-radius: 8px; padding: 8px 10px">
@@ -2475,7 +2485,7 @@ var S = Vue.reactive({
   addCoOpen: false, addCoName: '',
   splash: true, splashOut: false,
   adminMe: null, adminList: [], audit: {}, accPw: { cur: '', next: '', next2: '', err: '' }, admForm: null, admReset: null, admDel: null,
-  stops: [], dfees: {}, rfees: {}, yimp: null, settle: null, settleInfo: null, settleMonth: iso(addDays(new Date(today0().getFullYear(), today0().getMonth(), 1), -1)).slice(0, 7), dedForm: null, dedDel: null, bulkDed: null, slipSel: {}, slipPrev: null, slipDel: null, dtypeName: '', setFilter: '',
+  stops: [], listDates: {}, dfees: {}, rfees: {}, yimp: null, settle: null, settleInfo: null, settleMonth: iso(addDays(new Date(today0().getFullYear(), today0().getMonth(), 1), -1)).slice(0, 7), dedForm: null, dedDel: null, bulkDed: null, slipSel: {}, slipPrev: null, slipDel: null, dtypeName: '', setFilter: '',
   routes: [], dispatches: [], dreqs: [], homeDay: 0, dispDate: iso(today0()), dispSel: null, delAsk: null, reqArm: null,
   dispOpen: false, dispErr: '', dispForm: { id: null, work_date: iso(today0()), route_id: '', driver_id: '', fee: '', memo: '' },
   routeForm: { id: null, name: '', fee: '', memo: '' }, routeErr: '', routeDel: null,
@@ -2536,7 +2546,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v59 · 2026.12.24'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v60 · 2026.12.24'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2642,6 +2652,12 @@ async function loadDispatches() {
   var all = S.dispatches.map(function (d) { return d.id; }), st = [], fee = {};
   for (var i = 0; i < all.length; i += 150) st = st.concat(await q(sb.from('dispatch_stops').select('*').in('dispatch_id', all.slice(i, i + 150)).order('seq')));
   S.stops = st;
+  if (S.role === 'admin') { // 리스트 이름 표시용 — 실패해도 배차는 그대로
+    try {
+      var lid = {}; S.dispatches.forEach(function (d) { if (d.list_id) lid[d.list_id] = 1; }); lid = Object.keys(lid);
+      if (lid.length) { var ld = Object.assign({}, S.listDates); (await q(sb.from('yongcha_lists').select('id,list_date').in('id', lid))).forEach(function (x) { ld[x.id] = x.list_date; }); S.listDates = ld; }
+    } catch (e) { console.error(e); }
+  }
   if (S.role === 'admin' && !S.mgrMode) {
     for (var j = 0; j < all.length; j += 150) (await q(sb.from('dispatch_fees').select('dispatch_id,fee').in('dispatch_id', all.slice(j, j + 150)))).forEach(function (f) { fee[f.dispatch_id] = f.fee; });
   }
@@ -2716,8 +2732,8 @@ async function pickYongcha(e) {
   if (!files.length) return;
   S.yimp = { lists: [], auto: true, err: '', reading: true };
   try {
-    var have = await q(sb.from('yongcha_lists').select('id,list_date').eq('company_id', S.company));
-    var haveMap = {}; have.forEach(function (x) { haveMap[x.list_date] = x.id; });
+    var have = await q(sb.from('yongcha_lists').select('id,list_date,out_date').eq('company_id', S.company));
+    var haveMap = {}, haveOut = {}; have.forEach(function (x) { haveMap[x.list_date] = x.id; haveOut[x.list_date] = x.out_date; });
     var lists = [], prev = '';
     for (var i = 0; i < files.length; i++) {
       var wb = await readBook(files[i]);
@@ -2735,8 +2751,11 @@ async function pickYongcha(e) {
           cbm: p.runs.reduce(function (a, r) { return a + r.total_cbm; }, 0), warn: warn, include: true, exists: !!haveMap[d], diff: null });
       });
     }
+    // 야간 날짜: 처음 올리는 리스트 중 가장 가까운 것 = 올리는 날(오늘)
+    var first = lists.filter(function (l) { return l.date > iso(today0()) && !haveMap[l.date]; }).map(function (l) { return l.date; }).sort()[0];
+    lists.forEach(function (l) { l.out = nightDay(l.date, haveOut, l.date === first); });
     for (var k = 0; k < lists.length; k++) await diffList(lists[k], haveMap);
-    S.yimp = { lists: lists, auto: true, err: lists.length ? '' : '용차리스트 형식의 시트를 찾지 못했어요', reading: false, haveMap: haveMap };
+    S.yimp = { lists: lists, auto: true, err: lists.length ? '' : '용차리스트 형식의 시트를 찾지 못했어요', reading: false, haveMap: haveMap, haveOut: haveOut };
   } catch (err) { console.error(err); S.yimp = { lists: [], auto: true, err: '엑셀 파일을 읽지 못했어요', reading: false }; }
 }
 // 이미 올린 날짜면: 기존 배차와 비교해서 바뀐 것만 골라 둠
@@ -2774,7 +2793,7 @@ async function diffList(l, haveMap) {
     if (Math.abs(Number(d.total_cbm || 0) - rn.total_cbm) > 0.005) ch.push('CBM ' + cbm2(d.total_cbm) + ' → ' + cbm2(rn.total_cbm));
     if (d.cha !== rn.cha) ch.push('차수 ' + d.cha + ' → ' + rn.cha);
     if (d.shift !== rn.shift) ch.push(d.shift + ' → ' + rn.shift);
-    var nd0 = runDay(rn.shift, l.date); if (d.work_date !== nd0) ch.push('날짜 ' + mmddLabel(d.work_date) + ' → ' + mmddLabel(nd0));
+    var nd0 = runDay(rn.shift, l); if (d.work_date !== nd0) ch.push('날짜 ' + mmddLabel(d.work_date) + ' → ' + mmddLabel(nd0));
     if ((d.ton || '') !== (rn.ton || '')) ch.push('톤수 ' + (d.ton || '-') + ' → ' + (rn.ton || '-'));
     if ((d.load_note || '') !== (rn.load_note || '')) ch.push('상차 ' + (d.load_note || '-') + ' → ' + (rn.load_note || '-'));
     var oldNames = o.stops.map(function (x) { return x.store; }), newNames = rn.stores.map(function (x) { return x.store; });
@@ -2801,11 +2820,18 @@ function matchDriver(name, cid) {
   var c = S.drivers.filter(function (d) { return d.name === name && d.company_id === cid && d.status !== '퇴사'; });
   return c.length === 1 ? c[0].id : null;
 }
-// 배차 날짜(work_date) = 실제 배송하는 날: 야간은 인출일(파일 날짜 전 근무일), 주간은 파일 날짜
-function runDay(shift, listDate) { return shift === '야간' ? prevWork(listDate) : listDate; }
-function listMmdd(d) { return (d.out_date ? nextWork(d.out_date) : d.work_date).slice(5).replace('-', ''); }
+// 배차 날짜(work_date) = 실제 배송하는 날: 주간은 파일 날짜, 야간은 l.out(= 파일을 처음 올린 날 → 공휴일도 저절로 맞음)
+function runDay(shift, l) { return shift === '야간' ? l.out : l.date; }
+// 이미 올린 리스트 = 처음 정한 야간 날짜 유지 / 새 리스트 = 오늘 / 파일 날짜가 지났거나 여러 날치를 한꺼번에 올린 뒤쪽 리스트 = 전 근무일
+function nightDay(date, haveOut, useToday) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return '';
+  if (haveOut && haveOut[date]) return haveOut[date];
+  var t = iso(today0()); return useToday && t < date ? t : prevWork(date);
+}
+// 리스트 이름(파일 날짜). 야간은 리스트 표에서 찾고, 못 찾으면(기사 화면) 빈칸
+function listMmdd(d) { var x = d.shift === '야간' ? (S.listDates || {})[d.list_id] : (d.ship_date || d.work_date); return x ? x.slice(5).replace('-', '') : ''; }
 function runRow(rn, l, cid, out, listId, seq, drv) {
-  var day = runDay(rn.shift, l.date);
+  var day = runDay(rn.shift, l);
   return { company_id: cid, route_id: null, route_name: rn.cha + ' ' + rn.shift + ' · ' + rn.stores[0].store + (rn.stores.length > 1 ? ' 외 ' + (rn.stores.length - 1) + '곳' : ''),
     driver_id: drv, work_date: day, memo: '', list_id: listId, seq: seq, cha: rn.cha, shift: rn.shift, ton: rn.ton, load_note: rn.load_note,
     total_cbm: Math.round(rn.total_cbm * 1e4) / 1e4, list_driver: rn.driver, out_date: out, ship_date: day };
@@ -2825,13 +2851,14 @@ async function saveYongcha() {
   var im = S.yimp, pick = im.lists.filter(function (l) { return l.include; });
   if (!pick.length) { im.err = '올릴 리스트를 골라 주세요'; return; }
   var bad = pick.find(function (l) { return !/^\d{4}-\d{2}-\d{2}$/.test(l.date); }); if (bad) { im.err = bad.src + ' 날짜를 입력해 주세요'; return; }
+  var badO = pick.find(function (l) { return !/^\d{4}-\d{2}-\d{2}$/.test(l.out || '') || l.out >= l.date; }); if (badO) { im.err = badO.src + ' 야간 날짜는 주간 날짜보다 앞이어야 해요'; return; }
   var seen = {}, dup = pick.find(function (l) { if (seen[l.date]) return true; seen[l.date] = 1; return false; });
   if (dup) { im.err = dup.date + ' 날짜가 두 번 있어요. 날짜를 확인해 주세요'; return; }
   await run(async function () {
     try {
       var cid = S.company, nNew = 0, nUpd = 0, nDel = 0, nAuto = 0;
       for (var i = 0; i < pick.length; i++) {
-        var l = pick[i], out = prevWork(l.date), seqOf = function (rn) { return l.runs.indexOf(rn) + 1; };
+        var l = pick[i], out = l.out, seqOf = function (rn) { return l.runs.indexOf(rn) + 1; };
         S.yimp.err = ''; S.yimp.progress = (i + 1) + ' / ' + pick.length + ' 저장 중';
         var head = { title: l.title, source: l.src, runs: l.runs.length, stores: l.nStores, total_cbm: Math.round(l.cbm * 1e4) / 1e4, out_date: out };
         if (!l.diff) {
@@ -2842,6 +2869,7 @@ async function saveYongcha() {
         // 바뀐 것만 반영
         var df = l.diff, lid = df.listId;
         await q(sb.from('yongcha_lists').update(head).eq('id', lid));
+        if (im.haveOut && im.haveOut[l.date] !== out) await q(sb.from('dispatches').update({ out_date: out }).eq('list_id', lid));
         for (var c = 0; c < df.changed.length; c++) {
           var rn = df.changed[c].rn, o = df.changed[c].o, d = o.d;
           var up = runRow(rn, l, cid, out, lid, seqOf(rn), d.driver_id); delete up.company_id; delete up.route_id; delete up.memo;
@@ -2947,8 +2975,8 @@ async function runSettleCheck(fname, rows) {
   var ds = await q(sb.from('dispatches').select('*').eq('company_id', cid).not('list_id', 'is', null).gte('out_date', from).lte('out_date', to));
   var ids = ds.map(function (d) { return d.id; }), stops = [];
   for (var i = 0; i < ids.length; i += 150) stops = stops.concat(await q(sb.from('dispatch_stops').select('dispatch_id,seq,store').in('dispatch_id', ids.slice(i, i + 150))));
-  var lists = await q(sb.from('yongcha_lists').select('list_date,out_date').eq('company_id', cid).gte('out_date', from).lte('out_date', to));
-  var listOut = {}; lists.forEach(function (l) { listOut[l.out_date] = l.list_date; });
+  var lists = await q(sb.from('yongcha_lists').select('id,list_date,out_date').eq('company_id', cid).gte('out_date', from).lte('out_date', to));
+  var listOut = {}; S.listDates = Object.assign({}, S.listDates); lists.forEach(function (l) { listOut[l.out_date] = l.list_date; S.listDates[l.id] = l.list_date; });
   var stOf = {}; stops.forEach(function (s) { (stOf[s.dispatch_id] = stOf[s.dispatch_id] || []).push(s); });
   var pool = ds.map(function (d) { var st = (stOf[d.id] || []).sort(function (a, b) { return a.seq - b.seq; }).map(function (x) { return x.store; }); return { d: d, stores: st, key: d.out_date + '#' + yKey(st) }; });
   var drvName = function (d) { var x = S.drivers.find(function (y) { return y.id === d.driver_id; }); return x ? x.name : ''; };
@@ -2956,7 +2984,7 @@ async function runSettleCheck(fname, rows) {
   rows.forEach(function (r) {
     var exp = r.unit * r.qty + r.next, base = { row: r, out: r.out, ship: r.ship, shift: r.shift, stores: r.stores.join(' · '), driver: r.driver, cbmS: r.cbm, fare: r.fare, kinds: [], notes: [] };
     if (Math.abs(exp - r.fare) > 0) { base.kinds.push('운임 계산 다름'); base.notes.push('단가 ' + won(r.unit) + ' × ' + r.qty + ' + 명일착 ' + won(r.next) + ' = ' + won(exp) + '원인데 운임계는 ' + won(r.fare) + '원'); }
-    if (!listOut[r.out]) { base.kinds.push('리스트 없음'); base.notes.push('인출일 ' + mmddLabel(r.out) + ' 용차리스트(' + mmddLabel(nextWork(r.out)) + ')를 아직 안 올렸어요'); items.push(base); return; }
+    if (!listOut[r.out]) { base.kinds.push('리스트 없음'); base.notes.push('인출일 ' + mmddLabel(r.out) + ' 용차리스트를 아직 안 올렸어요'); items.push(base); return; }
     var k = r.out + '#' + yKey(r.stores), mi = pool.findIndex(function (p) { return p.key === k; });
     if (mi < 0) { base.kinds.push('정산에만 있음'); base.notes.push('같은 날 용차리스트에 이 매장 묶음이 없어요'); items.push(base); return; }
     var p = pool.splice(mi, 1)[0], d = p.d; base.dispatch = d;
@@ -2970,7 +2998,7 @@ async function runSettleCheck(fname, rows) {
   pool.forEach(function (p) {
     var d = p.d; if (!d.ship_date || d.ship_date.slice(0, 7) !== month) return; // 다른 달 배송분은 제외
     items.push({ out: d.out_date, ship: d.ship_date, shift: d.shift, stores: p.stores.join(' · '), driver: drvName(d) || d.list_driver, appDriver: drvName(d) || d.list_driver, cbmL: d.total_cbm, cbmS: null, fare: null, dispatch: d,
-      kinds: ['누락(정산에 없음)'], notes: ['용차리스트(' + listMmdd(d) + ')에는 있는데 정산에 없어요 — 청구 누락인지 확인해 주세요'] });
+      kinds: ['누락(정산에 없음)'], notes: ['용차리스트' + (listMmdd(d) ? '(' + listMmdd(d) + ')' : '') + '에는 있는데 정산에 없어요 — 청구 누락인지 확인해 주세요'] });
   });
   items.sort(function (a, b) { return SET_KINDS.indexOf(a.kinds[0]) - SET_KINDS.indexOf(b.kinds[0]) || String(a.out).localeCompare(String(b.out)); });
   S.settle = { file: fname, month: month, rows: rows, items: items, filter: '', err: '', saved: false, total: rows.reduce(function (a, r) { return a + r.fare; }, 0) };
@@ -3432,7 +3460,7 @@ function build() {
       mine: mine, isList: !!d.list_id, cha: d.cha, shift: d.shift, ton: d.ton ? d.ton + '톤' : '', loadNote: d.load_note,
       cbmText: d.total_cbm != null ? cbm2(d.total_cbm) : '',
       shiftStyle: d.shift === '야간' ? { background: '#0D278D', color: '#FFFFFF', padding: '4px 10px' } : { background: '#FEF3C7', color: '#92400E', padding: '4px 10px' },
-      shipText: d.list_id ? ('배송 ' + mmddLabel(d.ship_date || d.work_date) + ' · ' + listMmdd(d) + ' 리스트') : '',
+      shipText: d.list_id ? ('배송 ' + mmddLabel(d.ship_date || d.work_date) + (listMmdd(d) ? ' · ' + listMmdd(d) + ' 리스트' : '')) : '',
       listDriverNote: d.list_id && d.list_driver && d.list_driver !== driverShort(d.driver_id) ? '리스트 기사명: ' + d.list_driver : '',
       storeLine: (function () { var st = s.stops.filter(function (x) { return x.dispatch_id === d.id; }); return st.map(function (x) { return x.store; }).join(' → '); })(),
       runSteps: (function () {
@@ -4329,10 +4357,12 @@ function build() {
             none: !df.changed.length && !df.added.length && !df.removed.length,
             lines: df.changed.map(function (c) { return '바뀜 · ' + c.text; }).concat(df.added.map(function (r) { return '새로 · ' + runLabel(r) + (r.driver ? ' (' + r.driver + ')' : ''); })).concat(df.removed.map(function (r) { return '빠짐 · ' + r.text; })) } : null,
           info: '배차 ' + l.runs.length + '건 · 매장 ' + l.nStores + '곳 · CBM ' + cbm2(l.cbm),
-          outText: l.date ? (function () { var n = l.runs.filter(function (x) { return x.shift === '야간'; }).length; return '야간 ' + n + '건 → ' + mmddLabel(prevWork(l.date)) + ' 배차 · 주간 ' + (l.runs.length - n) + '건 → ' + mmddLabel(l.date) + ' 배차'; })() : '',
+          nNight: l.runs.filter(function (x) { return x.shift === '야간'; }).length, nDay: l.runs.filter(function (x) { return x.shift !== '야간'; }).length, out: l.out,
+          nightText: l.out ? mmddLabel(l.out) : '날짜 확인', dayText: l.date ? mmddLabel(l.date) : '날짜 확인',
+          onOut: function (e) { var L = S.yimp.lists[i]; L.out = e.target.value; L.include = true; if (S.yimp.haveMap) diffList(L, S.yimp.haveMap).catch(function (x) { console.error(x); }); },
           drvText: '기사 ' + drivers.length + '명 (' + drivers.join(', ') + ')' + (s.yimp.auto ? ' · 앱 기사와 이름이 같은 ' + matched + '건 자동 배정' : ''),
           cardStyle: { background: '#FFFFFF', borderRadius: '14px', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '6px', border: l.warn.length ? '2px solid #FB923C' : '1px solid #E5E7EB', opacity: l.include ? 1 : .55 },
-          onDate: function (e) { var L = S.yimp.lists[i]; L.date = e.target.value; L.warn = []; L.include = true; if (S.yimp.haveMap) diffList(L, S.yimp.haveMap).catch(function (x) { console.error(x); }); },
+          onDate: function (e) { var L = S.yimp.lists[i]; L.date = e.target.value; L.out = nightDay(L.date, S.yimp.haveOut, true); L.warn = []; L.include = true; if (S.yimp.haveMap) diffList(L, S.yimp.haveMap).catch(function (x) { console.error(x); }); },
           toggle: function () { S.yimp.lists[i].include = !S.yimp.lists[i].include; } };
       }),
       save: saveYongcha
