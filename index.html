@@ -2536,7 +2536,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v58 · 2026.12.17'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v59 · 2026.12.24'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2635,7 +2635,7 @@ async function loadRouteFees() {
   S.rfees = rf;
 }
 async function loadDispatches() {
-  var days = [iso(today0()), iso(addDays(today0(), 1))]; if (days.indexOf(S.dispDate) < 0) days.push(S.dispDate);
+  var days = [iso(addDays(today0(), -1)), iso(today0()), iso(addDays(today0(), 1))]; if (days.indexOf(S.dispDate) < 0) days.push(S.dispDate);
   S.dispatches = await q(sb.from('dispatches').select('*').in('work_date', days).order('created_at'));
   var ids = S.dispatches.filter(function (d) { return !d.driver_id; }).map(function (d) { return d.id; });
   S.dreqs = ids.length ? await q(sb.from('dispatch_requests').select('*').in('dispatch_id', ids).order('created_at')) : [];
@@ -2721,13 +2721,15 @@ async function pickYongcha(e) {
     var lists = [], prev = '';
     for (var i = 0; i < files.length; i++) {
       var wb = await readBook(files[i]);
-      wb.SheetNames.forEach(function (nm) {
-        var p = parseListRows(sheetRows(wb, nm));
-        if (!p.runs.length) return;
+      var sheets = wb.SheetNames.map(function (nm) { return { nm: nm, p: parseListRows(sheetRows(wb, nm)) }; }).filter(function (x) { return x.p.runs.length; });
+      var fm = sheets.length === 1 ? /^(\d{2})(\d{2})(?!\d)/.exec(files[i].name.trim()) : null, fd = fm ? mmddToIso(fm[1] + fm[2]) : '';
+      sheets.forEach(function (sh) {
+        var nm = sh.nm, p = sh.p;
         var d = p.mmdd ? mmddToIso(p.mmdd) : '', warn = [];
-        if (!d) { d = prev ? nextWork(prev) : ''; warn.push('제목에 날짜가 없어 앞 리스트 다음 날로 넣었어요. 맞는지 확인해 주세요'); }
+        if (fd) { if (d && d !== fd) warn.push('파일명은 ' + fm[1] + fm[2] + ', 엑셀 안 제목은 ' + p.mmdd + '예요. 파일명 날짜로 넣었어요. 맞는지 확인해 주세요'); d = fd; }
+        else if (!d) { d = prev ? nextWork(prev) : ''; warn.push('제목에 날짜가 없어 앞 리스트 다음 날로 넣었어요. 맞는지 확인해 주세요'); }
         else if (prev && d <= prev) { warn.push('제목 날짜(' + p.mmdd + ')가 앞 리스트보다 빨라 ' + nextWork(prev).slice(5).replace('-', '') + '로 바꿨어요. 맞는지 확인해 주세요'); d = nextWork(prev); }
-        if (d) prev = d;
+        if (d && d > prev) prev = d;
         var nStores = p.runs.reduce(function (a, r) { return a + r.stores.length; }, 0);
         lists.push({ key: files[i].name + '/' + nm, src: (files.length > 1 || wb.SheetNames.length > 1) ? files[i].name.replace(/\.xlsx?$/i, '') + ' · ' + nm : files[i].name, title: p.title, date: d, runs: p.runs, nStores: nStores,
           cbm: p.runs.reduce(function (a, r) { return a + r.total_cbm; }, 0), warn: warn, include: true, exists: !!haveMap[d], diff: null });
@@ -2772,6 +2774,7 @@ async function diffList(l, haveMap) {
     if (Math.abs(Number(d.total_cbm || 0) - rn.total_cbm) > 0.005) ch.push('CBM ' + cbm2(d.total_cbm) + ' → ' + cbm2(rn.total_cbm));
     if (d.cha !== rn.cha) ch.push('차수 ' + d.cha + ' → ' + rn.cha);
     if (d.shift !== rn.shift) ch.push(d.shift + ' → ' + rn.shift);
+    var nd0 = runDay(rn.shift, l.date); if (d.work_date !== nd0) ch.push('날짜 ' + mmddLabel(d.work_date) + ' → ' + mmddLabel(nd0));
     if ((d.ton || '') !== (rn.ton || '')) ch.push('톤수 ' + (d.ton || '-') + ' → ' + (rn.ton || '-'));
     if ((d.load_note || '') !== (rn.load_note || '')) ch.push('상차 ' + (d.load_note || '-') + ' → ' + (rn.load_note || '-'));
     var oldNames = o.stops.map(function (x) { return x.store; }), newNames = rn.stores.map(function (x) { return x.store; });
@@ -2798,10 +2801,14 @@ function matchDriver(name, cid) {
   var c = S.drivers.filter(function (d) { return d.name === name && d.company_id === cid && d.status !== '퇴사'; });
   return c.length === 1 ? c[0].id : null;
 }
+// 배차 날짜(work_date) = 실제 배송하는 날: 야간은 인출일(파일 날짜 전 근무일), 주간은 파일 날짜
+function runDay(shift, listDate) { return shift === '야간' ? prevWork(listDate) : listDate; }
+function listMmdd(d) { return (d.out_date ? nextWork(d.out_date) : d.work_date).slice(5).replace('-', ''); }
 function runRow(rn, l, cid, out, listId, seq, drv) {
+  var day = runDay(rn.shift, l.date);
   return { company_id: cid, route_id: null, route_name: rn.cha + ' ' + rn.shift + ' · ' + rn.stores[0].store + (rn.stores.length > 1 ? ' 외 ' + (rn.stores.length - 1) + '곳' : ''),
-    driver_id: drv, work_date: l.date, memo: '', list_id: listId, seq: seq, cha: rn.cha, shift: rn.shift, ton: rn.ton, load_note: rn.load_note,
-    total_cbm: Math.round(rn.total_cbm * 1e4) / 1e4, list_driver: rn.driver, out_date: out, ship_date: rn.shift === '야간' ? out : l.date };
+    driver_id: drv, work_date: day, memo: '', list_id: listId, seq: seq, cha: rn.cha, shift: rn.shift, ton: rn.ton, load_note: rn.load_note,
+    total_cbm: Math.round(rn.total_cbm * 1e4) / 1e4, list_driver: rn.driver, out_date: out, ship_date: day };
 }
 function stopRow(st, did, j) { return { dispatch_id: did, seq: j + 1, store: st.store, time_text: st.note, shift: st.shift, kind: st.kind, cbm: Math.round(st.cbm * 1e4) / 1e4 }; }
 async function insertRuns(runs, l, cid, out, listId, auto, seqOf) {
@@ -2963,7 +2970,7 @@ async function runSettleCheck(fname, rows) {
   pool.forEach(function (p) {
     var d = p.d; if (!d.ship_date || d.ship_date.slice(0, 7) !== month) return; // 다른 달 배송분은 제외
     items.push({ out: d.out_date, ship: d.ship_date, shift: d.shift, stores: p.stores.join(' · '), driver: drvName(d) || d.list_driver, appDriver: drvName(d) || d.list_driver, cbmL: d.total_cbm, cbmS: null, fare: null, dispatch: d,
-      kinds: ['누락(정산에 없음)'], notes: ['용차리스트(' + mmddLabel(d.work_date) + ')에는 있는데 정산에 없어요 — 청구 누락인지 확인해 주세요'] });
+      kinds: ['누락(정산에 없음)'], notes: ['용차리스트(' + listMmdd(d) + ')에는 있는데 정산에 없어요 — 청구 누락인지 확인해 주세요'] });
   });
   items.sort(function (a, b) { return SET_KINDS.indexOf(a.kinds[0]) - SET_KINDS.indexOf(b.kinds[0]) || String(a.out).localeCompare(String(b.out)); });
   S.settle = { file: fname, month: month, rows: rows, items: items, filter: '', err: '', saved: false, total: rows.reduce(function (a, r) { return a + r.fare; }, 0) };
@@ -3425,7 +3432,7 @@ function build() {
       mine: mine, isList: !!d.list_id, cha: d.cha, shift: d.shift, ton: d.ton ? d.ton + '톤' : '', loadNote: d.load_note,
       cbmText: d.total_cbm != null ? cbm2(d.total_cbm) : '',
       shiftStyle: d.shift === '야간' ? { background: '#0D278D', color: '#FFFFFF', padding: '4px 10px' } : { background: '#FEF3C7', color: '#92400E', padding: '4px 10px' },
-      shipText: d.list_id ? ('배송 ' + mmddLabel(d.ship_date || d.work_date) + ' · ' + d.work_date.slice(5).replace('-', '') + ' 리스트') : '',
+      shipText: d.list_id ? ('배송 ' + mmddLabel(d.ship_date || d.work_date) + ' · ' + listMmdd(d) + ' 리스트') : '',
       listDriverNote: d.list_id && d.list_driver && d.list_driver !== driverShort(d.driver_id) ? '리스트 기사명: ' + d.list_driver : '',
       storeLine: (function () { var st = s.stops.filter(function (x) { return x.dispatch_id === d.id; }); return st.map(function (x) { return x.store; }).join(' → '); })(),
       runSteps: (function () {
@@ -3473,6 +3480,12 @@ function build() {
         });
       }
     };
+  }
+  // 야간은 자정을 넘겨 끝나므로, 어제 야간 중 안 끝난 내 배차는 낮 12시까지 홈에 남겨 둠
+  function nightLeft() {
+    if (new Date().getHours() >= 12) return [];
+    var y = iso(addDays(today0(), -1));
+    return s.dispatches.filter(function (d) { return d.work_date === y && d.shift === '야간' && d.driver_id === s.uid && !d.done_at && String(d.memo || '').indexOf('[변경 리스트에서 빠짐]') < 0; });
   }
   function openFor(d) { return false; } // 기사에게는 자기 배차 외에는 절대 안 보임
   var dayDisp = s.dispatches.filter(function (d) { return d.work_date === s.dispDate && (isDriver ? (d.driver_id === s.uid || openFor(d)) : d.company_id === scopeId); });
@@ -4316,7 +4329,7 @@ function build() {
             none: !df.changed.length && !df.added.length && !df.removed.length,
             lines: df.changed.map(function (c) { return '바뀜 · ' + c.text; }).concat(df.added.map(function (r) { return '새로 · ' + runLabel(r) + (r.driver ? ' (' + r.driver + ')' : ''); })).concat(df.removed.map(function (r) { return '빠짐 · ' + r.text; })) } : null,
           info: '배차 ' + l.runs.length + '건 · 매장 ' + l.nStores + '곳 · CBM ' + cbm2(l.cbm),
-          outText: l.date ? '인출 ' + mmddLabel(prevWork(l.date)) + ' · 야간은 ' + mmddLabel(prevWork(l.date)) + ' 배송, 주간은 ' + mmddLabel(l.date) + ' 배송' : '',
+          outText: l.date ? (function () { var n = l.runs.filter(function (x) { return x.shift === '야간'; }).length; return '야간 ' + n + '건 → ' + mmddLabel(prevWork(l.date)) + ' 배차 · 주간 ' + (l.runs.length - n) + '건 → ' + mmddLabel(l.date) + ' 배차'; })() : '',
           drvText: '기사 ' + drivers.length + '명 (' + drivers.join(', ') + ')' + (s.yimp.auto ? ' · 앱 기사와 이름이 같은 ' + matched + '건 자동 배정' : ''),
           cardStyle: { background: '#FFFFFF', borderRadius: '14px', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '6px', border: l.warn.length ? '2px solid #FB923C' : '1px solid #E5E7EB', opacity: l.include ? 1 : .55 },
           onDate: function (e) { var L = S.yimp.lists[i]; L.date = e.target.value; L.warn = []; L.include = true; if (S.yimp.haveMap) diffList(L, S.yimp.haveMap).catch(function (x) { console.error(x); }); },
@@ -4479,11 +4492,11 @@ function build() {
     dayPrev: function () { shiftDay(-1); }, dayNext: function () { shiftDay(1); }, dayToday: function () { S.dispDate = iso(today0()); S.dispSel = null; run(loadDispatches); },
     dispStats: { count: dayDisp.length, done: dayDisp.filter(function (d) { return d.done_at; }).length, feeText: wonShort(dayDisp.reduce(function (a, d) { return a + Number(s.dfees[d.id] || 0); }, 0)), cbmText: cbm2(dayDisp.reduce(function (a, d) { return a + Number(d.total_cbm || 0); }, 0)), hasCbm: dayDisp.some(function (d) { return d.list_id; }) },
     todayDisp: todayRaw ? dispView(todayRaw) : null,
-    homeDays: [[0, '오늘의 노선', '#2337B8', EMO.truck, 'linear-gradient(180deg,#FFFFFF,#F5F7FF)', '#C7D2FE'], [1, '내일의 노선', '#A16207', EMO.cal, 'linear-gradient(180deg,#FFFFFF,#FFFBEB)', '#FDE68A']].map(function (x) {
+    homeDays: (isDriver && nightLeft().length ? [[-1, '어젯밤 야간 (진행 중)', '#0D278D', EMO.truck, 'linear-gradient(180deg,#FFFFFF,#EEF1FB)', '#A5B4E8']] : []).concat([[0, '오늘의 노선', '#2337B8', EMO.truck, 'linear-gradient(180deg,#FFFFFF,#F5F7FF)', '#C7D2FE'], [1, '내일의 노선', '#A16207', EMO.cal, 'linear-gradient(180deg,#FFFFFF,#FFFBEB)', '#FDE68A']]).map(function (x) {
       var day = iso(addDays(today0(), x[0]));
-      var list = isDriver ? s.dispatches.filter(function (d) { return d.work_date === day && d.driver_id === s.uid; }) : [];
+      var list = x[0] < 0 ? nightLeft() : isDriver ? s.dispatches.filter(function (d) { return d.work_date === day && d.driver_id === s.uid; }) : [];
       return { key: day, label: x[1], accent: x[2], emo: x[3], dateText: fmtDate(parseD(day)),
-        cardStyle: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px', minWidth: 0, padding: '14px', borderRadius: '18px', border: '1px solid ' + x[5], background: x[4], fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left', boxShadow: '0 1px 2px rgba(15,23,42,.04), 0 10px 26px -16px rgba(15,23,42,.3)' },
+        cardStyle: { gridColumn: x[0] < 0 ? '1 / -1' : 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px', minWidth: 0, padding: '14px', borderRadius: '18px', border: '1px solid ' + x[5], background: x[4], fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left', boxShadow: '0 1px 2px rgba(15,23,42,.04), 0 10px 26px -16px rgba(15,23,42,.3)' },
         items: list.map(function (d) { var v = dispView(d); return { id: d.id, route: d.route_name, statusText: v.statusText, statusStyle: v.statusStyle, statusEmo: v.statusEmo, lastTime: v.lastTime }; }),
         go: function () { S.tab = 'dispatch'; S.dispDate = day; S.dispSel = list[0] ? list[0].id : null; run(loadDispatches); } };
     }),
