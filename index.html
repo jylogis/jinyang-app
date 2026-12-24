@@ -592,6 +592,10 @@ html .jy-root .jy-nav button span{background:none !important}
             <button type="button" aria-label="다음날" @click="v.dayNext" style="width: 44px; height: 44px; border: none; background: transparent; font-size: 22px; cursor: pointer">›</button>
           </div>
 
+          <div v-if="v.centerTabs" role="tablist" aria-label="센터 고르기" class="jy-centers" style="display: flex; background: #E9ECF2; border-radius: 14px; padding: 4px; gap: 4px">
+            <button v-for="t in v.centerTabs" :key="t.key" type="button" role="tab" :aria-selected="t.on ? 'true' : 'false'" @click="t.pick" :style="t.style">{{ t.label }} <span :style="{ fontSize: '12px', opacity: .75 }">{{ t.count }}</span></button>
+          </div>
+
           <template v-if="v.isAdminRole">
             <div v-if="v.showFee" class="jy-kpi">
               <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 12px; color: #4B5563">배차</span><span style="font-size: 18px; font-weight: 800">{{ v.dispStats.count }}건</span></div>
@@ -619,8 +623,9 @@ html .jy-root .jy-nav button span{background:none !important}
                   <span v-if="d.reqCount" class="jy-pill" style="background: #FEE2E2; color: #B91C1C; padding: 4px 10px">신청 {{ d.reqCount }}명</span>
                   <span v-if="d.myReqPending" class="jy-pill" style="background: #DBEAFE; color: #1D4ED8; padding: 4px 10px">신청함 · 대기</span>
                   <template v-if="d.isList">
-                    <span class="jy-pill" style="background: #F1F5F9; color: #334155; padding: 4px 10px">{{ d.cha }}</span>
-                    <span class="jy-pill" :style="d.shiftStyle">{{ d.shift }}</span>
+                    <span v-if="d.center" class="jy-pill jy-center" :style="d.centerStyle">{{ d.center }}</span>
+                    <span v-if="d.cha" class="jy-pill" style="background: #F1F5F9; color: #334155; padding: 4px 10px">{{ d.cha }}</span>
+                    <span v-if="d.shift" class="jy-pill" :style="d.shiftStyle">{{ d.shift }}</span>
                     <span v-if="d.ton" class="jy-pill" style="background: #F1F5F9; color: #334155; padding: 4px 10px">{{ d.ton }}</span>
                   </template>
                 </span>
@@ -2009,10 +2014,14 @@ html .jy-root .jy-nav button span{background:none !important}
         <h2 id="yi-title" style="margin: 0; font-size: 19px; font-weight: 800; flex: 1">용차리스트 올리기</h2>
         <button type="button" @click="v.closeYimp" aria-label="닫기" style="width: 44px; height: 44px; border: none; background: transparent; font-size: 22px; cursor: pointer; color: #475569">✕</button>
       </div>
-      <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">다이소에서 받은 엑셀을 골라 주세요. 여러 파일·여러 시트를 한 번에 올려도 시트 1장을 하루치 리스트 1개로 봐요. 배차가 바뀌어 같은 날짜를 다시 올리면, 기존과 비교해서 바뀐 배차만 반영해요.</p>
+      <div v-if="v.yimp.centers.length" style="display: flex; gap: 8px">
+        <button v-for="c in v.yimp.centers" :key="c.key" type="button" @click="c.pick" :aria-pressed="c.on ? 'true' : 'false'" :style="c.style">{{ c.label }} <span style="font-size: 12px; font-weight: 700; opacity: .75">{{ c.sub }}</span></button>
+      </div>
+      <p v-if="v.yimp.sejong" style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">세종센터에서 받은 배차 이미지를 골라 주세요. 글자를 읽어서 아래에 보여드려요. 이미지와 맞는지 확인하고, 틀린 칸은 눌러서 고친 뒤 반영해 주세요. 여러 장을 한 번에 고르면 하루치 배차로 합쳐요.</p>
+      <p v-else style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">다이소에서 받은 엑셀을 골라 주세요. 여러 파일·여러 시트를 한 번에 올려도 시트 1장을 하루치 리스트 1개로 봐요. 배차가 바뀌어 같은 날짜를 다시 올리면, 기존과 비교해서 바뀐 배차만 반영해요.</p>
       <label style="position: relative; display: flex; align-items: center; justify-content: center; min-height: 56px; border: 2px dashed #94A3B8; border-radius: 14px; background: #FFFFFF; font-size: 15px; font-weight: 800; color: #1E3A8A; cursor: pointer">
-        {{ v.yimp.reading ? '엑셀 읽는 중…' : (v.yimp.has ? '다른 파일 고르기' : '엑셀 파일 고르기') }}
-        <input type="file" accept=".xlsx,.xls" multiple @change="v.pickYongcha" style="position: absolute; width: 1px; height: 1px; opacity: 0">
+        {{ v.yimp.sejong ? (v.yimp.reading ? '이미지 읽는 중…' : (v.yimp.has ? '다른 이미지 고르기' : '배차 이미지 고르기')) : (v.yimp.reading ? '엑셀 읽는 중…' : (v.yimp.has ? '다른 파일 고르기' : '엑셀 파일 고르기')) }}
+        <input type="file" :accept="v.yimp.sejong ? 'image/*' : '.xlsx,.xls'" :disabled="v.yimp.reading" multiple @change="v.pickYongcha" style="position: absolute; width: 1px; height: 1px; opacity: 0">
       </label>
       <template v-if="v.yimp.has">
         <button type="button" @click="v.yimp.toggleAuto" :aria-pressed="v.yimp.auto ? 'true' : 'false'" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid #C7D2FE; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #1E3A8A; cursor: pointer; text-align: left">
@@ -2040,6 +2049,26 @@ html .jy-root .jy-nav button span{background:none !important}
               <span style="font-size: 16px; font-weight: 800; color: #0F172A">{{ l.dayText }}</span>
             </div>
           </div>
+          <template v-if="l.edit">
+            <a v-for="(g, gi) in l.imgs" :key="gi" :href="g" target="_blank" rel="noopener" aria-label="이미지 크게 보기" style="display: block"><img :src="g" alt="올린 세종 배차 이미지" style="display: block; width: 100%; border: 1px solid #E5E7EB; border-radius: 8px"></a>
+            <div v-for="rn in l.edit" :key="rn.key" class="jy-sjrun" style="display: flex; flex-direction: column; gap: 8px; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px">
+              <div style="display: flex; align-items: center; gap: 8px">
+                <button type="button" @click="rn.flip" :style="rn.shiftStyle" aria-label="주간 야간 바꾸기">{{ rn.shift }}</button>
+                <input type="text" :value="rn.driver" @change="rn.onDriver" aria-label="기사 이름" placeholder="기사 이름" :style="{ flex: 1, minWidth: 0, minHeight: '40px', boxSizing: 'border-box', border: rn.ok ? '1px solid #D1D5DB' : '2px solid #FB923C', borderRadius: '10px', padding: '0 10px', fontFamily: 'inherit', fontSize: '16px', fontWeight: 800 }">
+                <span style="flex: none; font-size: 13px; font-weight: 700; color: #475569">{{ rn.ton ? rn.ton + '톤 · ' : '' }}{{ rn.sum }}</span>
+              </div>
+              <div v-for="x in rn.stores" :key="x.key" style="display: flex; flex-direction: column; gap: 2px">
+                <div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px 64px; gap: 6px">
+                  <input type="text" :value="x.store" @change="x.onStore" aria-label="매장" placeholder="매장" style="min-width: 0; min-height: 40px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 10px; font-family: inherit; font-size: 14px; font-weight: 700">
+                  <input type="text" :value="x.time" @change="x.onTime" aria-label="점착시간" placeholder="시간" style="min-width: 0; min-height: 40px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 6px; text-align: center; font-family: inherit; font-size: 14px">
+                  <input type="text" inputmode="decimal" :value="x.cbm" @change="x.onCbm" aria-label="CBM" placeholder="CBM" style="min-width: 0; min-height: 40px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 6px; text-align: center; font-family: inherit; font-size: 14px">
+                </div>
+                <span v-if="x.split" style="font-size: 12px; color: #64748B">{{ x.split }}</span>
+              </div>
+              <span v-if="rn.dock" style="font-size: 12px; color: #64748B">{{ rn.dock }}</span>
+            </div>
+            <span style="font-size: 12px; font-weight: 700; color: #1B2A6B; background: #E9ECF6; border-radius: 8px; padding: 6px 8px">이미지에는 날짜가 없어요. 위의 야간·주간 날짜가 맞는지 꼭 확인해 주세요</span>
+          </template>
           <span style="font-size: 12px; color: #475569">{{ l.drvText }}</span>
           <span v-for="w in l.warn" :key="w" style="font-size: 12px; font-weight: 700; color: #C2410C; background: #FFF7ED; border-radius: 8px; padding: 6px 8px">{{ w }}</span>
           <div v-if="l.diff" style="display: flex; flex-direction: column; gap: 4px; background: #FEF3C7; border-radius: 8px; padding: 8px 10px">
@@ -2486,7 +2515,7 @@ var S = Vue.reactive({
   splash: true, splashOut: false,
   adminMe: null, adminList: [], audit: {}, accPw: { cur: '', next: '', next2: '', err: '' }, admForm: null, admReset: null, admDel: null,
   stops: [], listDates: {}, dfees: {}, rfees: {}, yimp: null, settle: null, settleInfo: null, settleMonth: iso(addDays(new Date(today0().getFullYear(), today0().getMonth(), 1), -1)).slice(0, 7), dedForm: null, dedDel: null, bulkDed: null, slipSel: {}, slipPrev: null, slipDel: null, dtypeName: '', setFilter: '',
-  routes: [], dispatches: [], dreqs: [], homeDay: 0, dispDate: iso(today0()), dispSel: null, delAsk: null, reqArm: null,
+  routes: [], dispatches: [], dreqs: [], homeDay: 0, centerF: '', dispDate: iso(today0()), dispSel: null, delAsk: null, reqArm: null,
   dispOpen: false, dispErr: '', dispForm: { id: null, work_date: iso(today0()), route_id: '', driver_id: '', fee: '', memo: '' },
   routeForm: { id: null, name: '', fee: '', memo: '' }, routeErr: '', routeDel: null,
   lic: {}, veh: {}, contracts: [], dx: null, ctrForm: null, ctrView: null, ctrUrls: {}, ctrDel: null, pdfBusy: false,
@@ -2546,7 +2575,7 @@ function checkNoti() {
   if (S.notiDismissed) return;
   S.notiShow = e.perm !== 'granted';
 }
-var APP_VERSION = 'v60 · 2026.12.24'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
+var APP_VERSION = 'v61 · 2026.12.24'; // 배포할 때마다 sw.js 의 CACHE 번호와 같이 올리기
 var toastTimer = null, armTimer = null, reduceTimer = null;
 function flash(msg) { S.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { S.toast = ''; }, 2600); }
 function fail(e, fallback) { console.error(e); flash(fallback || '문제가 생겼어요. 잠시 후 다시 시도해 주세요'); }
@@ -2683,6 +2712,58 @@ function nextWork(d) { var x = addDays(parseD(d), 1); if (x.getDay() === 0) x = 
 function prevWork(d) { var x = addDays(parseD(d), -1); if (x.getDay() === 0) x = addDays(x, -1); return iso(x); }
 function mmddLabel(d) { var x = parseD(d); return (x.getMonth() + 1) + '/' + x.getDate() + '(' + '일월화수목금토'.charAt(x.getDay()) + ')'; }
 
+// ---------- 다이소 센터 (남사 = 엑셀, 세종 = 이미지) ----------
+var CENTERS = ['남사', '세종'];
+function hasCenters(cid) { var c = S.companies.find(function (x) { return x.id === cid; }); return !!c && /다이소/.test(c.name); }
+// 센터 칸이 생기기 전(v60까지) 올린 리스트 배차는 모두 남사
+function centerOf(d) { return d.center || (d.list_id ? '남사' : ''); }
+function centerPill(c) { return c === '세종' ? { background: '#E3F4EC', color: '#12633F', padding: '4px 10px' } : { background: '#E9ECF6', color: '#1B2A6B', padding: '4px 10px' }; }
+function loadSejong() {
+  if (window.JYSejong) return Promise.resolve();
+  return new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = 'sejong.js'; sc.onload = res; sc.onerror = function () { rej(new Error('이미지 읽기 기능을 불러오지 못했어요')); }; document.head.appendChild(sc); });
+}
+async function haveLists(center) {
+  var have = await q(sb.from('yongcha_lists').select('id,list_date,out_date').eq('company_id', S.company).eq('center', center));
+  var m = {}, o = {}; have.forEach(function (x) { m[x.list_date] = x.id; o[x.list_date] = x.out_date; });
+  return { map: m, out: o };
+}
+// 화면에서 고친 값까지 넣어 배차 합계·확인 문구를 다시 계산
+function sejongCalc(l) {
+  l.warn = (l.warn0 || []).slice();
+  l.runs.forEach(function (rn) {
+    rn.stores.forEach(function (x) { x.shift = rn.shift; x.note = (x.split ? '(' + x.split + ' 중 ' + x.cbm + ') ' : '') + x.time; });
+    var sum = Math.round(rn.stores.reduce(function (a, x) { return a + x.cbm; }, 0) * 100) / 100, nm = (rn.driver || '기사 없음') + ' ' + rn.shift;
+    // 이미지는 소수 한 자리로 보여 줘서 0.1~0.2 차이는 반올림
+    rn.total_cbm = rn.sum != null && Math.abs(rn.sum - sum) <= 0.2 ? rn.sum : sum;
+    if (rn.sum == null) l.warn.push(nm + ' — 합계(요약) 줄을 읽지 못했어요. CBM을 확인해 주세요');
+    else if (Math.abs(rn.sum - sum) > 0.2) l.warn.push(nm + ' — 매장 CBM을 더하면 ' + sum + '인데 이미지 합계는 ' + rn.sum + '이에요. CBM을 확인해 주세요');
+    if (rn.stores.some(function (x) { return !x.store || !x.time || !x.cbm; })) l.warn.push(nm + ' — 비어 있는 칸(매장·시간·CBM)을 채워 주세요');
+    if (!matchDriver(rn.driver, S.company)) l.warn.push(nm + ' — 앱에 같은 이름의 기사가 없어 미배정으로 들어가요');
+    var dk = []; rn.stores.forEach(function (x) { if (x.dock && dk.indexOf(x.dock) < 0) dk.push(x.dock); });
+    rn.load_note = dk.length ? '도크 ' + dk.join(', ') : '';
+  });
+  l.nStores = l.runs.reduce(function (a, r) { return a + r.stores.length; }, 0);
+  l.cbm = l.runs.reduce(function (a, r) { return a + r.total_cbm; }, 0);
+}
+async function pickSejong(e) {
+  var files = Array.prototype.slice.call(e.target.files || []); e.target.value = '';
+  if (!files.length) return;
+  S.yimp = { center: '세종', lists: [], auto: true, err: '', reading: true, progress: '' };
+  try {
+    var alive = function () { return S.yimp && S.yimp.reading && S.yimp.center === '세종'; };
+    await loadSejong();
+    var got = await window.JYSejong.read(files, function (t) { if (alive()) S.yimp.progress = t; });
+    var have = await haveLists('세종'), nam = await haveLists('남사');
+    if (!alive()) return;
+    if (!got.runs.length) { S.yimp = { center: '세종', lists: [], auto: true, err: '이미지에서 배차 표를 찾지 못했어요. 표가 크게 나온 원본 이미지로 다시 올려 주세요', reading: false }; return; }
+    // 이미지에는 날짜가 없음 → 오늘 뒤의 남사 리스트가 있으면 그 날짜(휴일도 저절로 맞음), 없으면 다음 근무일
+    var t = iso(today0()), d = Object.keys(nam.map).filter(function (x) { return x > t; }).sort()[0] || nextWork(t);
+    var l = { key: '세종/' + files[0].name, center: '세종', src: files.map(function (f) { return f.name; }).join(', '), title: '세종센터 배차', date: d, out: nightDay(d, have.out, true), runs: got.runs, warn0: got.warn, warn: [], include: true, exists: false, diff: null, imgs: files.map(function (f) { return URL.createObjectURL(f); }) };
+    sejongCalc(l); await diffList(l, have.map);
+    S.yimp = { center: '세종', lists: [l], auto: true, err: '', reading: false, haveMap: have.map, haveOut: have.out };
+  } catch (err) { console.error(err); if (S.yimp) S.yimp = { center: '세종', lists: [], auto: true, err: (err && err.message) || '이미지를 읽지 못했어요', reading: false }; }
+}
+
 // 시트 1장 = 용차리스트 1개
 function parseListRows(rows) {
   var title = '', hdr = null, col = { note: 1, store: 2, shift: 3, kind: 4, cbm: 5, ton: 6, driver: 7 }, runs = [], cur = [];
@@ -2730,10 +2811,9 @@ function sheetRows(wb, name) { return window.XLSX.utils.sheet_to_json(wb.Sheets[
 async function pickYongcha(e) {
   var files = Array.prototype.slice.call(e.target.files || []); e.target.value = '';
   if (!files.length) return;
-  S.yimp = { lists: [], auto: true, err: '', reading: true };
+  S.yimp = { center: '남사', lists: [], auto: true, err: '', reading: true };
   try {
-    var have = await q(sb.from('yongcha_lists').select('id,list_date,out_date').eq('company_id', S.company));
-    var haveMap = {}, haveOut = {}; have.forEach(function (x) { haveMap[x.list_date] = x.id; haveOut[x.list_date] = x.out_date; });
+    var hv = await haveLists('남사'), haveMap = hv.map, haveOut = hv.out;
     var lists = [], prev = '';
     for (var i = 0; i < files.length; i++) {
       var wb = await readBook(files[i]);
@@ -2747,7 +2827,7 @@ async function pickYongcha(e) {
         else if (prev && d <= prev) { warn.push('제목 날짜(' + p.mmdd + ')가 앞 리스트보다 빨라 ' + nextWork(prev).slice(5).replace('-', '') + '로 바꿨어요. 맞는지 확인해 주세요'); d = nextWork(prev); }
         if (d && d > prev) prev = d;
         var nStores = p.runs.reduce(function (a, r) { return a + r.stores.length; }, 0);
-        lists.push({ key: files[i].name + '/' + nm, src: (files.length > 1 || wb.SheetNames.length > 1) ? files[i].name.replace(/\.xlsx?$/i, '') + ' · ' + nm : files[i].name, title: p.title, date: d, runs: p.runs, nStores: nStores,
+        lists.push({ center: '남사', key: files[i].name + '/' + nm, src: (files.length > 1 || wb.SheetNames.length > 1) ? files[i].name.replace(/\.xlsx?$/i, '') + ' · ' + nm : files[i].name, title: p.title, date: d, runs: p.runs, nStores: nStores,
           cbm: p.runs.reduce(function (a, r) { return a + r.total_cbm; }, 0), warn: warn, include: true, exists: !!haveMap[d], diff: null });
       });
     }
@@ -2755,11 +2835,11 @@ async function pickYongcha(e) {
     var first = lists.filter(function (l) { return l.date > iso(today0()) && !haveMap[l.date]; }).map(function (l) { return l.date; }).sort()[0];
     lists.forEach(function (l) { l.out = nightDay(l.date, haveOut, l.date === first); });
     for (var k = 0; k < lists.length; k++) await diffList(lists[k], haveMap);
-    S.yimp = { lists: lists, auto: true, err: lists.length ? '' : '용차리스트 형식의 시트를 찾지 못했어요', reading: false, haveMap: haveMap, haveOut: haveOut };
-  } catch (err) { console.error(err); S.yimp = { lists: [], auto: true, err: '엑셀 파일을 읽지 못했어요', reading: false }; }
+    S.yimp = { center: '남사', lists: lists, auto: true, err: lists.length ? '' : '용차리스트 형식의 시트를 찾지 못했어요', reading: false, haveMap: haveMap, haveOut: haveOut };
+  } catch (err) { console.error(err); S.yimp = { center: '남사', lists: [], auto: true, err: '엑셀 파일을 읽지 못했어요', reading: false }; }
 }
 // 이미 올린 날짜면: 기존 배차와 비교해서 바뀐 것만 골라 둠
-function runLabel(rn) { return rn.cha + ' ' + rn.shift + ' ' + rn.stores.map(function (x) { return x.store; }).join('→'); }
+function runLabel(rn) { return (rn.cha ? rn.cha + ' ' : '') + rn.shift + ' ' + rn.stores.map(function (x) { return x.store; }).join('→'); }
 async function diffList(l, haveMap) {
   l.exists = !!haveMap[l.date]; l.diff = null;
   if (!l.exists) return;
@@ -2768,7 +2848,7 @@ async function diffList(l, haveMap) {
   for (var i = 0; i < ids.length; i += 150) st = st.concat(await q(sb.from('dispatch_stops').select('*').in('dispatch_id', ids.slice(i, i + 150)).order('seq')));
   var old = ds.map(function (d) { var ss = st.filter(function (x) { return x.dispatch_id === d.id; }); return { d: d, stops: ss, set: ss.map(function (x) { return x.store; }).slice().sort().join('|') }; });
   var pool = old.slice(), pairs = [], added = [];
-  l.runs.forEach(function (rn) { rn._set = rn.stores.map(function (x) { return x.store; }).slice().sort().join('|'); });
+  l.runs.forEach(function (rn) { rn._done = 0; rn._set = rn.stores.map(function (x) { return x.store; }).slice().sort().join('|'); });
   // 1) 매장 묶음이 똑같은 것끼리
   l.runs.forEach(function (rn) {
     var i = pool.findIndex(function (o) { return o.set === rn._set && o.d.shift === rn.shift; });
@@ -2810,7 +2890,7 @@ async function diffList(l, haveMap) {
   });
   var removed = pool.map(function (o) {
     var rec = !!(o.d.arrive_at || o.d.pickup_at || o.d.done_at || o.stops.some(function (x) { return x.arrive_at || x.pickup_at || x.done_at; }));
-    return { o: o, rec: rec, text: o.d.cha + ' ' + o.d.shift + ' ' + o.stops.map(function (x) { return x.store; }).join('→') + (o.d.list_driver ? ' (' + o.d.list_driver + ')' : '') + (rec ? ' — 이미 기록이 있어 지우지 않고 "리스트에서 빠짐" 표시만 해요' : '') };
+    return { o: o, rec: rec, text: (o.d.cha ? o.d.cha + ' ' : '') + o.d.shift + ' ' + o.stops.map(function (x) { return x.store; }).join('→') + (o.d.list_driver ? ' (' + o.d.list_driver + ')' : '') + (rec ? ' — 이미 기록이 있어 지우지 않고 "리스트에서 빠짐" 표시만 해요' : '') };
   });
   l.diff = { same: same, changed: changed, added: added, removed: removed, listId: haveMap[l.date] };
   if (!changed.length && !added.length && !removed.length) l.include = false;
@@ -2832,7 +2912,7 @@ function nightDay(date, haveOut, useToday) {
 function listMmdd(d) { var x = d.shift === '야간' ? (S.listDates || {})[d.list_id] : (d.ship_date || d.work_date); return x ? x.slice(5).replace('-', '') : ''; }
 function runRow(rn, l, cid, out, listId, seq, drv) {
   var day = runDay(rn.shift, l);
-  return { company_id: cid, route_id: null, route_name: rn.cha + ' ' + rn.shift + ' · ' + rn.stores[0].store + (rn.stores.length > 1 ? ' 외 ' + (rn.stores.length - 1) + '곳' : ''),
+  return { company_id: cid, route_id: null, center: l.center || '남사', route_name: (rn.cha ? rn.cha + ' ' : '') + rn.shift + ' · ' + rn.stores[0].store + (rn.stores.length > 1 ? ' 외 ' + (rn.stores.length - 1) + '곳' : ''),
     driver_id: drv, work_date: day, memo: '', list_id: listId, seq: seq, cha: rn.cha, shift: rn.shift, ton: rn.ton, load_note: rn.load_note,
     total_cbm: Math.round(rn.total_cbm * 1e4) / 1e4, list_driver: rn.driver, out_date: out, ship_date: day };
 }
@@ -2854,6 +2934,7 @@ async function saveYongcha() {
   var badO = pick.find(function (l) { return !/^\d{4}-\d{2}-\d{2}$/.test(l.out || '') || l.out >= l.date; }); if (badO) { im.err = badO.src + ' 야간 날짜는 주간 날짜보다 앞이어야 해요'; return; }
   var seen = {}, dup = pick.find(function (l) { if (seen[l.date]) return true; seen[l.date] = 1; return false; });
   if (dup) { im.err = dup.date + ' 날짜가 두 번 있어요. 날짜를 확인해 주세요'; return; }
+  var hole = pick.find(function (l) { return l.center === '세종' && l.runs.some(function (rn) { return !rn.stores.length || rn.stores.some(function (x) { return !x.store; }); }); }); if (hole) { im.err = '매장 이름이 비어 있는 칸을 채워 주세요'; return; }
   await run(async function () {
     try {
       var cid = S.company, nNew = 0, nUpd = 0, nDel = 0, nAuto = 0;
@@ -2862,7 +2943,7 @@ async function saveYongcha() {
         S.yimp.err = ''; S.yimp.progress = (i + 1) + ' / ' + pick.length + ' 저장 중';
         var head = { title: l.title, source: l.src, runs: l.runs.length, stores: l.nStores, total_cbm: Math.round(l.cbm * 1e4) / 1e4, out_date: out };
         if (!l.diff) {
-          var lr = await q(sb.from('yongcha_lists').insert(Object.assign({ company_id: cid, list_date: l.date }, head)).select('id').single());
+          var lr = await q(sb.from('yongcha_lists').insert(Object.assign({ company_id: cid, center: l.center || '남사', list_date: l.date }, head)).select('id').single());
           nAuto += await insertRuns(l.runs, l, cid, out, lr.id, im.auto, seqOf); nNew += l.runs.length;
           continue;
         }
@@ -2894,7 +2975,7 @@ async function saveYongcha() {
           nDel++;
         }
       }
-      S.yimp = null; S.dispDate = pick[pick.length - 1].date; S.dispSel = null; await loadDispatches();
+      S.yimp = null; S.centerF = ''; S.dispDate = pick[pick.length - 1].date; S.dispSel = null; await loadDispatches();
       flash('리스트 ' + pick.length + '개 반영 · 새 배차 ' + nNew + '건' + (nUpd ? ' · 바뀐 배차 ' + nUpd + '건' : '') + (nDel ? ' · 빠진 배차 ' + nDel + '건' : '') + (nAuto ? ' (기사 ' + nAuto + '건 자동 배정)' : ''));
     } catch (e) { S.yimp.progress = ''; S.yimp.err = '저장하지 못했어요: ' + (e.message || ''); console.error(e); }
   });
@@ -2998,7 +3079,7 @@ async function runSettleCheck(fname, rows) {
   pool.forEach(function (p) {
     var d = p.d; if (!d.ship_date || d.ship_date.slice(0, 7) !== month) return; // 다른 달 배송분은 제외
     items.push({ out: d.out_date, ship: d.ship_date, shift: d.shift, stores: p.stores.join(' · '), driver: drvName(d) || d.list_driver, appDriver: drvName(d) || d.list_driver, cbmL: d.total_cbm, cbmS: null, fare: null, dispatch: d,
-      kinds: ['누락(정산에 없음)'], notes: ['용차리스트' + (listMmdd(d) ? '(' + listMmdd(d) + ')' : '') + '에는 있는데 정산에 없어요 — 청구 누락인지 확인해 주세요'] });
+      kinds: ['누락(정산에 없음)'], notes: [centerOf(d) + ' 용차리스트' + (listMmdd(d) ? '(' + listMmdd(d) + ')' : '') + '에는 있는데 정산에 없어요 — 청구 누락인지 확인해 주세요'] });
   });
   items.sort(function (a, b) { return SET_KINDS.indexOf(a.kinds[0]) - SET_KINDS.indexOf(b.kinds[0]) || String(a.out).localeCompare(String(b.out)); });
   S.settle = { file: fname, month: month, rows: rows, items: items, filter: '', err: '', saved: false, total: rows.reduce(function (a, r) { return a + r.fare; }, 0) };
@@ -3048,7 +3129,7 @@ function buildSlip(driverId, si, opts) {
   var items = [];
   if (opts.fee) items.push({ label: '운송료 합계 (' + mine.length + '건)', amount: fee });
   if (opts.days) items.push({ label: '근무일수', text: Object.keys(days).length + '일' });
-  if (opts.runs) mine.forEach(function (d) { var x = parseD(d.ship_date || d.work_date); items.push({ label: (x.getMonth() + 1) + '/' + x.getDate() + ' ' + (d.shift ? d.shift + ' ' : '') + String(d.route_name || '').replace(/^\d차 (주간|야간) · /, ''), amount: Number(si.fees[d.id] || 0), small: true }); });
+  if (opts.runs) mine.forEach(function (d) { var x = parseD(d.ship_date || d.work_date); items.push({ label: (x.getMonth() + 1) + '/' + x.getDate() + ' ' + (d.shift ? d.shift + ' ' : '') + String(d.route_name || '').replace(/^(\d차 )?(주간|야간) · /, ''), amount: Number(si.fees[d.id] || 0), small: true }); });
   if (opts.deds) deds.forEach(function (x) { items.push({ label: x.name + (x.memo ? ' (' + x.memo + ')' : ''), amount: -Number(x.amount || 0) }); });
   else if (dsum) items.push({ label: '차감 합계', amount: -dsum });
   return { items: items, total: fee - dsum, fee: fee, n: mine.length };
@@ -3109,7 +3190,7 @@ async function loadAudit() {
   var r = await sb.rpc('audit_latest'); if (r.error) return;
   var m = {}; (r.data || []).forEach(function (x) { m[x.table_name + ':' + x.row_id] = x; }); S.audit = m;
 }
-var FIELD_KO = { list_id: '용차리스트', cha: '차수', shift: '주/야간', ton: '톤수', total_cbm: 'CBM', list_driver: '리스트 기사명', out_date: '인출일', ship_date: '배송일', store: '매장', cbm: 'CBM', amount: '금액', name: '이름', driver_id: '담당 기사', route_id: '노선', route_name: '노선', fee: '배송료', memo: '상세내용', work_date: '날짜', arrive_at: '입차', pickup_at: '상차완료', done_at: '배송완료',
+var FIELD_KO = { list_id: '용차리스트', center: '센터', cha: '차수', shift: '주/야간', ton: '톤수', total_cbm: 'CBM', list_driver: '리스트 기사명', out_date: '인출일', ship_date: '배송일', store: '매장', cbm: 'CBM', amount: '금액', name: '이름', driver_id: '담당 기사', route_id: '노선', route_name: '노선', fee: '배송료', memo: '상세내용', work_date: '날짜', arrive_at: '입차', pickup_at: '상차완료', done_at: '배송완료',
   title: '제목', body: '내용', must: '필독', starts_at: '시작일', ends_at: '종료일', status: '상태', rank: '직급', name: '이름', phone: '전화번호', sub_phone: '서브폰', address: '주소',
   company_id: '소속', license_type: '면허종류', license_no: '면허번호', cargo_cert_no: '자격번호', cert_date: '취득일', car_name: '차량명', car_year: '연식', car_no: '차량번호',
   files: '파일', start_date: '시작일', end_date: '종료일', enabled: '사용', notify: '알림', perms: '권한', rrn: '주민번호', path: '파일', camp: '캠프', teams_room: '팀즈방',
@@ -3457,6 +3538,7 @@ function build() {
           },
           clear: function () { setTime(d, x[0], null); } };
       }),
+      center: centerOf(d), centerStyle: centerPill(centerOf(d)),
       mine: mine, isList: !!d.list_id, cha: d.cha, shift: d.shift, ton: d.ton ? d.ton + '톤' : '', loadNote: d.load_note,
       cbmText: d.total_cbm != null ? cbm2(d.total_cbm) : '',
       shiftStyle: d.shift === '야간' ? { background: '#0D278D', color: '#FFFFFF', padding: '4px 10px' } : { background: '#FEF3C7', color: '#92400E', padding: '4px 10px' },
@@ -3516,7 +3598,8 @@ function build() {
     return s.dispatches.filter(function (d) { return d.work_date === y && d.shift === '야간' && d.driver_id === s.uid && !d.done_at && String(d.memo || '').indexOf('[변경 리스트에서 빠짐]') < 0; });
   }
   function openFor(d) { return false; } // 기사에게는 자기 배차 외에는 절대 안 보임
-  var dayDisp = s.dispatches.filter(function (d) { return d.work_date === s.dispDate && (isDriver ? (d.driver_id === s.uid || openFor(d)) : d.company_id === scopeId); });
+  var dayAll = s.dispatches.filter(function (d) { return d.work_date === s.dispDate && (isDriver ? (d.driver_id === s.uid || openFor(d)) : d.company_id === scopeId); });
+  var useCenter = !isDriver && hasCenters(scopeId), dayDisp = useCenter && s.centerF ? dayAll.filter(function (d) { return centerOf(d) === s.centerF; }) : dayAll;
   var dispRows = dayDisp.slice().sort(function (a, b) { return (a.driver_id ? 1 : 0) - (b.driver_id ? 1 : 0) || String(a.created_at).localeCompare(String(b.created_at)); }).map(dispView);
   var openList = isDriver ? s.dispatches.filter(function (d) { return openFor(d) && d.work_date >= iso(today0()); }) : [];
   var todayRaw = isDriver ? s.dispatches.find(function (d) { return d.work_date === iso(today0()) && d.driver_id === s.uid; }) : null;
@@ -3941,10 +4024,10 @@ function build() {
         var assigned = !!d.driver_id;
         return { id: d.id, name: assigned ? driverShort(d.driver_id) : '미배정',
           nameStyle: { flex: 'none', fontSize: '15px', fontWeight: 800, color: assigned ? '#111827' : '#C2410C' },
-          tag: d.list_id ? [d.cha, d.shift].filter(Boolean).join(' ') : (d.route_name || ''),
+          tag: d.list_id ? [centerOf(d), d.cha, d.shift].filter(Boolean).join(' ') : (d.route_name || ''),
           stores: st.length ? st.map(function (x) { return x.store; }).join(' → ') : (d.list_id ? '' : (d.memo || '')),
           stText: txt, stStyle: { flex: 'none', fontSize: '12px', fontWeight: 800, color: col[0], background: col[1], padding: '4px 9px', borderRadius: '999px', whiteSpace: 'nowrap' },
-          open: function () { S.tab = 'dispatch'; S.dispDate = day; S.dispSel = d.id; } };
+          open: function () { S.tab = 'dispatch'; S.centerF = ''; S.dispDate = day; S.dispSel = d.id; } };
       });
       var cbm = list.reduce(function (a, d) { return a + Number(d.total_cbm || 0); }, 0);
       return { count: list.length, done: nDone, unassigned: list.filter(function (d) { return !d.driver_id; }).length,
@@ -4323,6 +4406,11 @@ function build() {
         } };
     }),
     dispRows: dispRows,
+    centerTabs: useCenter ? [['', '전체']].concat(CENTERS.map(function (c) { return [c, c]; })).map(function (x) {
+      var on = (s.centerF || '') === x[0];
+      return { key: x[0] || 'all', label: x[1], on: on, count: x[0] ? dayAll.filter(function (d) { return centerOf(d) === x[0]; }).length : dayAll.length, pick: function () { S.centerF = x[0]; S.dispSel = null; },
+        style: { flex: 1, minHeight: '44px', border: 'none', borderRadius: '11px', fontFamily: 'inherit', fontSize: '15px', fontWeight: 800, cursor: 'pointer', background: on ? '#FFFFFF' : 'transparent', color: on ? '#1B2A6B' : '#5B6472', boxShadow: on ? '0 1px 3px rgba(15,23,42,.18)' : 'none' } };
+    }) : null,
     openCount: leaseCo ? 0 : openList.length,
     goOpen: function () { var f = openList.slice().sort(function (a, b) { return a.work_date.localeCompare(b.work_date); })[0]; S.tab = 'dispatch'; S.dispDate = f ? f.work_date : iso(today0()); S.dispSel = f ? f.id : null; run(loadDispatches); },
     dispDateText: fmtDate(parseD(s.dispDate)), isToday: s.dispDate === iso(today0()),
@@ -4340,10 +4428,15 @@ function build() {
     hasListToday: dayDisp.some(function (d) { return d.list_id && (!isDriver || d.driver_id === s.uid); }),
     // 용차리스트 올리기
     yimpOpen: !!s.yimp,
-    openYimp: function () { S.yimp = { lists: [], auto: true, err: '', reading: false }; },
+    openYimp: function () { S.yimp = { center: S.centerF || '남사', lists: [], auto: true, err: '', reading: false }; },
     closeYimp: function () { if (!S.busy) S.yimp = null; },
-    pickYongcha: pickYongcha,
+    pickYongcha: function (e) { return (S.yimp && S.yimp.center === '세종' ? pickSejong : pickYongcha)(e); },
     yimp: s.yimp ? {
+      sejong: s.yimp.center === '세종', centers: hasCenters(s.company) ? CENTERS.map(function (c) {
+        var on = s.yimp.center === c;
+        return { key: c, label: c + '센터', sub: c === '세종' ? '이미지' : '엑셀', on: on, pick: function () { if (S.busy || S.yimp.reading || on) return; S.yimp = { center: c, lists: [], auto: true, err: '', reading: false }; },
+          style: { flex: 1, minHeight: '52px', borderRadius: '12px', border: on ? '2px solid #1B2A6B' : '1px solid #D1D5DB', background: on ? '#E9ECF6' : '#FFFFFF', color: on ? '#1B2A6B' : '#475569', fontFamily: 'inherit', fontSize: '15px', fontWeight: 800, cursor: 'pointer' } };
+      }) : [],
       reading: s.yimp.reading, err: s.yimp.err, progress: s.yimp.progress || '', auto: s.yimp.auto, has: s.yimp.lists.length > 0,
       toggleAuto: function () { S.yimp.auto = !S.yimp.auto; },
       count: s.yimp.lists.filter(function (l) { return l.include; }).length,
@@ -4362,7 +4455,18 @@ function build() {
           onOut: function (e) { var L = S.yimp.lists[i]; L.out = e.target.value; L.include = true; if (S.yimp.haveMap) diffList(L, S.yimp.haveMap).catch(function (x) { console.error(x); }); },
           drvText: '기사 ' + drivers.length + '명 (' + drivers.join(', ') + ')' + (s.yimp.auto ? ' · 앱 기사와 이름이 같은 ' + matched + '건 자동 배정' : ''),
           cardStyle: { background: '#FFFFFF', borderRadius: '14px', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '6px', border: l.warn.length ? '2px solid #FB923C' : '1px solid #E5E7EB', opacity: l.include ? 1 : .55 },
-          onDate: function (e) { var L = S.yimp.lists[i]; L.date = e.target.value; L.out = nightDay(L.date, S.yimp.haveOut, true); L.warn = []; L.include = true; if (S.yimp.haveMap) diffList(L, S.yimp.haveMap).catch(function (x) { console.error(x); }); },
+          onDate: function (e) { var L = S.yimp.lists[i]; L.date = e.target.value; L.out = nightDay(L.date, S.yimp.haveOut, true); if (L.center === '세종') sejongCalc(L); else L.warn = []; L.include = true; if (S.yimp.haveMap) diffList(L, S.yimp.haveMap).catch(function (x) { console.error(x); }); },
+          imgs: l.imgs || [], edit: l.center === '세종' ? l.runs.map(function (rn, ri) {
+            var redo = function () { var L = S.yimp.lists[i]; sejongCalc(L); L.include = true; if (S.yimp.haveMap) diffList(L, S.yimp.haveMap).catch(function (x) { console.error(x); }); };
+            return { key: ri, driver: rn.driver, shift: rn.shift, ton: rn.ton, sum: cbm2(rn.total_cbm), dock: rn.load_note, ok: !!matchDriver(rn.driver, s.company),
+              onDriver: function (e) { S.yimp.lists[i].runs[ri].driver = e.target.value.trim(); redo(); },
+              flip: function () { var R = S.yimp.lists[i].runs[ri]; R.shift = R.shift === '야간' ? '주간' : '야간'; redo(); },
+              shiftStyle: { minHeight: '40px', padding: '0 14px', borderRadius: '10px', border: 'none', fontFamily: 'inherit', fontSize: '14px', fontWeight: 800, cursor: 'pointer', background: rn.shift === '야간' ? '#0D278D' : '#FEF3C7', color: rn.shift === '야간' ? '#FFFFFF' : '#92400E' },
+              stores: rn.stores.map(function (x, xi) {
+                var set = function (f) { return function (e) { var y = S.yimp.lists[i].runs[ri].stores[xi], val = e.target.value.trim(); y[f] = f === 'cbm' ? ynum(val) : val; redo(); }; };
+                return { key: xi, store: x.store, time: x.time, cbm: x.cbm, split: x.split ? '나눠 싣는 매장 · 전체 ' + x.split + ' 중 ' + x.cbm : '', onStore: set('store'), onTime: set('time'), onCbm: set('cbm') };
+              }) };
+          }) : null,
           toggle: function () { S.yimp.lists[i].include = !S.yimp.lists[i].include; } };
       }),
       save: saveYongcha
